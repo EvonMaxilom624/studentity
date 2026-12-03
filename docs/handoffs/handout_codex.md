@@ -808,3 +808,212 @@ for the owner before an authorized candidate freeze and hosted run.
   and `activationAllowed=false`. The immutable runtime and artifact scope,
   SBOM, signing/provenance authority, retention, and institutional signoff
   remain open. M0 is incomplete.
+
+### Authorized M0-08 hosted candidate verification
+
+- The owner authorized the candidate commit, push, and manual hosted run.
+  The 52 reviewed paths were committed as
+  `c8cd2f815ed2fe91832cb7408fb50f97df46e421` and pushed to `origin/master`.
+  Git normalized five changed source files to LF. The acceptance packet
+  records the canonical identity contract checksum required by the clean
+  checkout. The five pre-existing working-copy newline differences in
+  unchanged MongoDB proposal JSON files were checked against the commit.
+- The canonical local rerun passed **801 tests / 5,225 assertions**. The
+  default Vite loader hit the Windows sandbox access error. The separate
+  native-loader build passed and the 324 selected inputs matched across
+  that run. Evidence is under
+  `storage/app/private/local-verification/97cac3f00a336ff147317fcb620efa93/`.
+- [GitHub Actions run 45969372182](https://github.com/EvonMaxilom624/studentity/actions/runs/45969372182)
+  passed on that exact commit. Job 140405749289 verified the new checkout
+  pin, both fresh MongoDB catalogues and their migration ledgers, both Vite
+  builds, and **801 tests / 5,237 assertions** under strict PHPUnit.
+  The workflow reported unchanged selected inputs and `deployable=false`.
+  Saved metadata and log excerpts are under
+  `storage/app/private/m0-08-hosted-candidate-5601ea2081fe4a40a65e8772a6db2f6f/`.
+- Hosted candidate verification is satisfied for this commit. Eight
+  operational readiness blockers, signed release evidence, and written
+  institutional acceptance remain open.
+
+### M0 reviewer handoff and M1 preparation (3 December 2026)
+
+Use the [M0 acceptance packet](../proposals/m0_candidate_acceptance_packet_v1.md)
+and [hosted run 45969372182](https://github.com/EvonMaxilom624/studentity/actions/runs/45969372182)
+for the review of `c8cd2f8`. Ask the institutional review coordinator to
+name a decision owner for each item below and return the decision, evidence
+location, and target review date. Owner assignments and approvals are pending.
+
+| Decision | Evidence to request |
+|---|---|
+| Permanent issuer | Approved System ID format, issuer ownership, nonrecycling policy, and durable allocation and lookup proof |
+| Security recovery | Named independent recovery authority and proof that restoring older state cannot restore revoked access |
+| Proof key custody | Approved trust roots and custodians, with key rotation and revocation evidence |
+| Trusted clock | Approved clock and skew policy, with synchronization and rollback evidence |
+| Approved notices | Named approvers, exact versioned notices and terms, and the approved legal basis |
+| Session transport | Accepted first-party cookie and CSRF configuration, shared encrypted sessions, and two-instance revocation and MFA proof |
+| Durable delivery | Approved sender, encrypted envelope custody, approved templates, and purpose and recipient binding evidence |
+| Deployment acceptance | Approved hosting, region, budget and ownership, plus encrypted off-site restore evidence against approved recovery targets |
+
+Request an explicit decision on artifact scope, SBOM and provenance, signing
+authority, and written M0 acceptance. The hosted result is evidence for the
+review. The formal M1 transition follows M0 foundation acceptance.
+
+#### Proposed synthetic M1 acceptance backlog
+
+| Slice | Acceptance checks |
+|---|---|
+| Registration | Valid synthetic enrollment input creates a provisional account. Rejected or duplicate attempts preserve account state. Retried ID issuance resolves to the original ID. |
+| Role assignment | Only an authorized actor may grant an allowed role in the requested scope. A denied grant leaves role records unchanged. The single-active-administrator invariant holds. |
+| Session revocation | Logout or revocation prevents the previous session from resuming. A revoked session stays rejected after synthetic restore and on a second application instance. When latency or a partition prevents an instance from confirming current authorization, access is denied. Recheck denial after connectivity returns. |
+
+Review disposition. The office names suggested by Claude are routing
+suggestions pending institutional confirmation. The readiness report has
+overall status `blocked` and eight blocker records marked `unaccepted`.
+M1 backlog preparation can proceed. Formal M1 identity and role
+implementation follows M0 foundation validation under the original plan.
+SBOM, signing, and provenance belong to the existing release acceptance
+decision. Use fixture-scoped cleanup for synthetic tests where applicable.
+Automated retention and disposal policy remains a separate institutional
+decision.
+
+**Claude in Antigravity.** Independently review the table against the original
+M0 plan, acceptance packet, readiness inspector, and hosted result. Return
+missing owners or evidence, any discrepancy in the M1 entry criteria, and
+whether M0 is fully complete. Keep the workspace read-only and cite sources.
+
+#### M0 acceptance closeout disposition
+
+- **Verified engineering evidence:** Hosted run 45969372182 passed on
+  `c8cd2f8`. The result establishes the synthetic candidate baseline.
+- **Synthetic work that can continue:** M0 lab tests, fixture-only previews,
+  and M1 backlog and acceptance-test design. Use fake issuers, keys, clocks,
+  notices and recipients, isolated sessions, and simulated recovery.
+  Formal M1 implementation remains subject to M0 foundation validation.
+- **Required for production:** All eight decisions in the reviewer table
+  remain unaccepted. Issuer and notices govern real registration. Security
+  recovery, key custody, clock policy, and session transport govern trusted
+  identity and access. Durable delivery governs live notifications.
+  Deployment acceptance governs hosting and recovery readiness.
+- **Signed release evidence remains open:** An authorized release owner
+  must select the exact artifact and builder, produce the artifact-bound
+  SBOM and provenance, and arrange signing, independent verification, and
+  retention. The hosted test record is engineering evidence.
+- **Institutional sign-off remains open:** The review coordinator must
+  identify decision owners, record their evidence-backed dispositions,
+  and obtain written acceptance stating the approved scope. Record the
+  M0 foundation decision and any production authorization explicitly.
+
+#### Permanent System ID format decision
+
+The project owner selected a short Studentity prefix, issuance year, and
+random code for the permanent System ID. Use `STY-YYYY-XXXXXXXX` as the
+working format, for example `STY-2026-7K4M9T2Q`. The year is the year of
+first issuance. The proposed eight-character code uses uppercase letters
+and digits, excluding lookalike characters. The school-issued student ID
+continues to be stored as a separate verified identifier.
+
+Acceptance evidence still needed: durable uniqueness and nonreassignment,
+collision handling, and lookup that returns the original ID on retry.
+
+#### Security recovery ownership decision
+
+The project owner selected Studentity-managed recovery records. The records
+must remain current when the application database is restored. The project
+owner assigned the System Administrator as the responsible operator.
+Independent storage and restore evidence are pending.
+
+#### Proof key custody decision
+
+Studentity uses keys from a protected key store. The System Administrator
+approves rotation and revocation. The key store, trust configuration, and
+rotation and revocation evidence are pending.
+
+#### Trusted clock decision
+
+The project owner approved synchronized server time in UTC for session
+and verification-code expiry. The System Administrator oversees clock
+synchronization. If clock drift or rollback makes expiry uncertain,
+Studentity rejects the affected operation until server time can be
+verified again. The synchronization source, permitted skew, and
+multi-instance expiry and rollback evidence are pending.
+
+#### Privacy notice and terms decision
+
+Use the Philippines' [Data Privacy Act of 2012 (RA 10173)](https://privacy.gov.ph/data-privacy-act/)
+as the privacy reference. Inform users about the processing of their personal
+data before collecting it and require explicit acceptance of the Terms and
+Conditions during registration. Record the notice and terms versions presented
+and the time of acceptance. Where consent is the approved basis for a specific
+processing purpose, obtain and record that consent separately. The final
+wording, applicable lawful bases, and institutional review remain open.
+
+#### Session transport decision
+
+The project owner approved secure first-party cookies, a shared encrypted
+session store, and mandatory MFA for Coordinators and System Administrators.
+Logout and revocation must take effect across all Studentity instances.
+The session store, MFA method, cookie and CSRF configuration, and
+multi-instance revocation and restore evidence remain pending.
+
+#### Durable delivery sender
+
+The project owner designated `projectstudentity@gmail.com` as the proposed
+Studentity sender address. Transport selection and approval, sender control,
+template approval, encrypted message custody, and delivery verification
+remain pending.
+
+#### Deployment platform decision
+
+The project owner selected Render with Docker as Studentity's hosting
+target. The first deployment is for synthetic staging. The container
+must run the accepted Laravel and PHP stack with the MongoDB extension
+and connect to a replica-set-capable MongoDB deployment. Verify the
+container build, boot, health checks, and database transactions.
+
+Production acceptance requires an approved Render plan, data region,
+budget, and service owner, plus approved database and private file storage
+and encrypted off-site backup and restore evidence. The signed release
+and written institutional acceptance decisions remain open.
+
+#### Release approval and signing decision
+
+The project owner approved signing the exact Docker image by digest.
+Build it from a reviewed Git commit and bind its SBOM and build provenance
+to the image digest. The System Administrator approves the release, an
+authorized CI signing job signs the image, and a separate reviewer verifies
+the signature and evidence. The signing identity, independent reviewer,
+artifact retention policy, and the actual signed release evidence remain
+pending.
+
+#### M0 foundation acceptance role
+
+The project owner assigned the System Administrator to review the M0
+foundation evidence and record the written decision on entry to synthetic
+M1 work. The acceptance record must identify the reviewed commit, the
+evidence considered, and the approved scope. Written acceptance and any
+production authorization remain pending.
+
+#### Render synthetic staging container
+
+The repository now contains a staging `Dockerfile` and an allowlisted
+`.dockerignore`. The image builds the Vite assets from the npm lockfile,
+installs the locked PHP runtime with MongoDB support, serves Laravel from
+`public/`, and takes its HTTP port from `PORT` (default `10000`). The
+build context excludes local environment files, storage, and cached builds.
+Use `/m0/health` for the Render health check. Docker Desktop's Linux engine
+started successfully on 3 December. A build failure exposed cached host
+Laravel providers in the build context. The Dockerfile now copies the
+bootstrap and public entry files explicitly, and the context excludes
+host caches and frontend build output.
+
+The rebuilt `studentity-m0:local` image
+(`sha256:6393945aa68a8fde016e6b5d52e03ac1af76211e4d3dbc4fa0363b91e7385225`)
+passed local loopback smoke at an overridden container port. The M0 health
+endpoint reported `synthetic-only`, the root and bundled assets returned
+HTTP 200, and PHP loaded the MongoDB extension. The successful build log
+is `storage/app/private/studentity-docker-build-verified.log`. Hosted
+staging and its isolated MongoDB transaction checks remain pending.
+
+On Windows, use `studentity-docker.cmd` for the local Build, Run, Stop, and
+Logs menu. To run an updated image, stop the old container, build, then run.
+The launcher build and run checks passed against the local Linux engine, and
+`/m0/health` returned `synthetic-only`.
