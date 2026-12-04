@@ -189,3 +189,11 @@ Finalized source hashes recorded read-only:
 - Blueprint v0.1 DOCX: 0D4664F47D90479D13D211AF09A7AE3D254A75E0D2A7194F5978192F72950903
 
 Owner approved this design and M1 execution in chat. See the canonical handoff for tested increments and the pending runtime composition decision.
+
+
+## Execution update (4 December 2026)
+
+Owner approved the isolated synthetic composition. See the current canonical
+handoff checkpoint and the two execution CSVs for tested runtime coverage at
+`7fc28d9fbe79bb89c54d6a48c1c80cc605348408`. The original inspection table above is historical to its
+starting revision. Full M1 acceptance and production readiness remain pending.

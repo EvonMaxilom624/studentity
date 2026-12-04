@@ -1,5 +1,69 @@
 # Studentity canonical development handoff
 
+## Current execution checkpoint: synthetic M1 runtime (4 December 2026)
+
+Owner approved an explicitly synthetic local runtime with isolated stores and test
+authorities. No further general runtime-composition approval is pending.
+Implementation commit: `7fc28d9fbe79bb89c54d6a48c1c80cc605348408` on master. Nothing pushed or deployed.
+
+Registered only when STUDENTITY_SYNTHETIC_M1=true in local/testing:
+- POST /api/v1/auth/sessions/password
+- GET /api/v1/me
+- DELETE /api/v1/auth/sessions/current
+- POST /api/v1/me/notice-acknowledgments
+
+FND-03a core: promoted the reviewed staged/encrypted transport; historical test
+classes alias the same code. Cookie-only identity, session and CSRF rotation,
+retired/unknown cookie denial, Origin validation, loopback host/client restriction,
+production refusal and owned-session logout are tested on the registered routes.
+FND-03b core: current grants/epochs and MFA-pending denial are enforced. Scoped
+staff can read only their own account through the narrow self-account rule; this
+does not broaden program resource permissions. /me projects the immutable context
+actually approved by the middleware. Legacy program and single-admin proofs remain.
+Full MFA enrollment, privileged verification and identity resource endpoints remain
+IAM work, not claimed implemented by the foundation tests.
+
+Continued FND-04: MongoDB-shared fixed-window login limiting, closed audit payloads,
+atomic login security-session/audit writes and rollback-on-audit-failure test.
+Continued FND-05: original noticeVersion/termsVersion/acknowledged DTO, exact current
+synthetic pins and hashes, atomic idempotent acknowledgments, no inferred consent.
+Fixture pins are namespaced so tests cannot overwrite runtime pins. This does not
+publish institutional legal text or implement all material-renewal workflows.
+
+Separate databases: studentity_synthetic_m1_security, studentity_synthetic_m1_sessions,
+studentity_synthetic_m1_authority. The authority is a same-server SIMULATION of
+independent state, not approved disaster-recovery independence. First fixture login
+pins account epoch/grant digest; subsequent login cannot silently overwrite it.
+Current checkpoint and session binding reject old epochs and independently revoked
+sessions. Administrative checkpoint changes remain part of later authorized workflows.
+
+Full strict verification: **821 tests / 5,419 assertions**, 1m49.177s; Vite 35
+modules passed (916ms). Second build passed (724ms), TypeScript noEmit passed,
+Pint/diff checks passed, protected hashes unchanged. Accepted dev/test catalogues
+remain 62 collections / 128 defined indexes / 190 physical indexes each.
+Final source verification evidence: `storage/app/private/local-verification/f410760e402f7d5d66690bc2217d1d24/`.
+Earlier intermediate runs are superseded by this exact final-source run.
+
+Initializer: in a dedicated local terminal set STUDENTITY_SYNTHETIC_M1=true and
+APP_URL to the exact loopback URL, then run explicit PHP8.4
+`artisan studentity:synthetic-m1:init`. It creates only the nine needed synthetic
+schema collections, never accounts, approval records or accepted M0 collections.
+Unknown existing validators/index options fail closed; no automatic repair.
+Serve only on 127.0.0.1. Clear the synthetic flag in terminals running M0 verification.
+Existing React remains the synthetic preview; this slice does not wire UI login.
+
+Execution matrices: [20 API rows](../proposals/m1_api_execution_status.csv) and
+[26 acceptance rows](../proposals/m1_acceptance_execution_status.csv).
+Two operations are synthetic-implemented, two partial, sixteen not implemented.
+No overall M1 acceptance case is marked passed from baseline or standalone totals.
+No v1.0 release package or technical/institutional signoff is claimed.
+
+Next approved work: IAM-01 registration/email challenge and nonrecycled ID issuance,
+then remaining password aliases, OTP/reset, actual TOTP/invitations/role mutations,
+manual identity/duplicate review and lost-email/custodian recovery. Continue with
+real registered-route, transaction/concurrency and security-negative tests.
+
+
 ## Current owner decision: M0 accepted; M1 inspection (4 December 2026)
 
 The project owner explicitly closed and accepted M0 and authorized M1 Identity and
