@@ -1,6 +1,10 @@
 <?php
 
 use App\Domain\Security\SecurityStateUnavailable;
+use App\Infrastructure\Http\FoundationProblemIntegration;
+use App\Infrastructure\Http\Identity\IdentityApiScope;
+use App\Infrastructure\SyntheticM1\RequireSyntheticRuntime;
+use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -15,8 +19,15 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
+        $middleware->prependToPriorityList(AuthenticatesRequests::class,
+            RequireSyntheticRuntime::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        if (config('synthetic_m1.enabled') === true) {
+            FoundationProblemIntegration::register($exceptions,
+                fn (Request $request): bool => IdentityApiScope::matches($request) || ($request->isMethod('POST') && $request->getPathInfo() === '/api/v1/me/notice-acknowledgments'));
+        }
+
         $exceptions->render(function (SecurityStateUnavailable $exception, Request $request) {
             $correlation = $request->attributes->get('authorization.correlation_id');
             $correlation = is_string($correlation) && Str::isUuid($correlation) ? $correlation : (string) Str::uuid();

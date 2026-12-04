@@ -54,15 +54,17 @@ final class AccessDecisionService
         if (! $mfa) {
             return new AccessDecision(false, 'mfa_required');
         }
+        $selfAccount = $ability === 'account.read' && $resource->type === 'account'
+            && $resource->id === $context->userId && $resource->ownerUserId === $context->userId;
         $scoped = false;
         foreach ($context->grants as $grant) {
             if ($grant->role !== $context->kind || ($grant->permissions[$ability] ?? false) !== true || $ability === '') {
                 continue;
             }
-            if ($grant->programId !== null && $grant->programId !== $resource->programId) {
+            if (! $selfAccount && $grant->programId !== null && $grant->programId !== $resource->programId) {
                 continue;
             }
-            if ($context->kind === UserKind::Coordinator && ($resource->programId === null || $grant->programId !== $resource->programId)) {
+            if (! $selfAccount && $context->kind === UserKind::Coordinator && ($resource->programId === null || $grant->programId !== $resource->programId)) {
                 continue;
             }
             if ($context->kind === UserKind::Student && $resource->ownerUserId !== $context->userId) {

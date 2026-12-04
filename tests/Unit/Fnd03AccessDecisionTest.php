@@ -212,4 +212,13 @@ final class Fnd03AccessDecisionTest extends TestCase
             }
         }
     }
+
+    public function test_scoped_staff_can_read_only_their_own_account_without_widening_program_access(): void
+    {
+        $context = $this->context(['grants' => [new RoleGrant('staff', UserKind::Coordinator, 'program-a', ['account.read' => true, 'profile.read' => true])]]);
+        $service = $this->service($context);
+        self::assertTrue($service->decide($context, new ResourceScope('account', $context->userId, null, $context->userId), 'account.read', self::NOW)->allowed);
+        self::assertFalse($service->decide($context, new ResourceScope('account', 'other', null, 'other'), 'account.read', self::NOW)->allowed);
+        self::assertFalse($service->decide($context, new ResourceScope('profile', 'other', 'program-b', 'other'), 'profile.read', self::NOW)->allowed);
+    }
 }

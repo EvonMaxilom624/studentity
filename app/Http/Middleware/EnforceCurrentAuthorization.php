@@ -54,6 +54,8 @@ final class EnforceCurrentAuthorization
             return response()->json(['type' => 'about:blank', 'title' => $decision->status === 503 ? 'Security state unavailable' : 'Access denied', 'status' => $decision->status, 'code' => $code, 'correlationId' => $correlation], $decision->status, ['Content-Type' => 'application/problem+json']);
         }
 
+        $request->attributes->set('authorization.context', $context);
+
         return $next($request);
     }
 }
