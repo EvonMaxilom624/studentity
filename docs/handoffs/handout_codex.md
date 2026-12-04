@@ -1,5 +1,33 @@
 # Studentity canonical development handoff
 
+## Current owner decision: M0 accepted; M1 inspection (4 December 2026)
+
+The project owner explicitly closed and accepted M0 and authorized M1 Identity and
+Access development on 4 December. This supersedes historical M0-incomplete and
+M1-entry-hold statements below. Production and M1 technical acceptance remain
+separate; no institutional signature or missing operational evidence is invented.
+
+Starting master revision: 1ebb8d319a233420f76558ac5e2122b76fd66226; clean working tree.
+The M1 v0.2 extracted candidate is not installed. Its 46 manifest entries match;
+92 standalone domain checks and 25 synthetic-flow checks pass. Current strict
+repository baseline: 801 tests / 5,226 assertions, Vite 35 modules passed; second
+Vite build and TypeScript noEmit also passed. Read-only dev/test catalogue checks
+passed at 62 collections / 128 defined indexes / 190 physical indexes each.
+Evidence: storage/app/private/local-verification/5e5e9ce2228e0bd78fa88361b3cdbb2c/.
+
+Read [M1 inspection and integration design](../proposals/m1_identity_access_integration_v1.md)
+for the reuse map, thirteen conflicts, execution order and acceptance conditions.
+Next: design review, then FND-03a and FND-03b integration with actual-route tests.
+Keep the existing master workflow, protected bytes and source documents unchanged.
+No M1 runtime code, route, migration or dependency was modified in this inspection.
+
+The Render environment-only repair earlier on 4 December added the missing
+application key and synthetic staging settings and deployed the existing image.
+Render reported Live; health, root and referenced JS/CSS returned HTTP 200.
+This establishes synthetic preview availability, not M1 session/database acceptance.
+
+## Historical development record
+
 Updated 27 November 2026 (Asia/Shanghai). Repository master, starting HEAD d4b3086.
 Owner authorized committing/pushing reviewed changes to master and deleting the other
 branch on20November2026. Preserve all commits; never force-push or rewrite history.
