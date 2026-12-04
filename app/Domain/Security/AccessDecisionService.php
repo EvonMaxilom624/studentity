@@ -15,7 +15,14 @@ final class AccessDecisionService
     {
         $active = $context->accountState === 'active'
             || ($context->kind === UserKind::Student && $context->accountState === 'provisional');
-        if (! $active) {
+        // FR-ACT-015/017: restricted status permits only explicitly granted,
+        // self-owned history/security/reactivation. All current authority and
+        // session checks below still apply; this is not a privilege bypass.
+        $restrictedSelf = $context->kind === UserKind::Student
+            && in_array($context->accountState, ['inactive', 'withdrawn', 'graduated'], true)
+            && $resource->ownerUserId === $context->userId
+            && in_array($ability, ['history.read', 'account.read', 'account.security', 'account.reactivation'], true);
+        if (! $active && ! $restrictedSelf) {
             return new AccessDecision(false, 'account_inactive');
         }
         $sessionValid = $context->securityEpoch >= 0

@@ -182,4 +182,34 @@ final class Fnd03AccessDecisionTest extends TestCase
         $changed = $this->context(['grants' => [new RoleGrant('grant-a', UserKind::Coordinator, 'program-a', ['profile.read' => true, 'profile.write' => true]), $b]]);
         self::assertNotSame($original->authorizationDigest(), $changed->authorizationDigest());
     }
+
+    public function test_former_students_retain_only_explicit_self_history_security_and_reactivation_permissions(): void
+    {
+        foreach (['inactive', 'withdrawn', 'graduated'] as $state) {
+            foreach (['history.read', 'account.read', 'account.security', 'account.reactivation'] as $ability) {
+                $context = $this->context(['kind' => UserKind::Student, 'accountState' => $state, 'mfaVerifiedAt' => null,
+                    'grants' => [new RoleGrant('student-self', UserKind::Student, null, [$ability => true])]]);
+                $service = $this->service($context);
+                self::assertTrue($service->decide($context, new ResourceScope('account', $context->userId, null, $context->userId), $ability, self::NOW)->allowed, $state.' '.$ability);
+                self::assertFalse($service->decide($context, new ResourceScope('account', 'other', null, 'other'), $ability, self::NOW)->allowed);
+                self::assertFalse($service->decide($context, new ResourceScope('account'), $ability, self::NOW)->allowed);
+                self::assertFalse($service->decide($context, new ResourceScope('account', $context->userId, null, $context->userId), 'profile.write', self::NOW)->allowed);
+                self::assertFalse($this->service($context, ['revoked' => true])->decide($context, new ResourceScope('account', $context->userId, null, $context->userId), $ability, self::NOW)->allowed);
+            }
+        }
+    }
+
+    public function test_restricted_student_exceptions_do_not_admit_disabled_students_or_inactive_staff(): void
+    {
+        foreach ([UserKind::Student, UserKind::Coordinator, UserKind::SystemAdmin] as $kind) {
+            foreach (['disabled', 'unknown', 'inactive'] as $state) {
+                if ($kind === UserKind::Student && $state === 'inactive') {
+                    continue;
+                }
+                $context = $this->context(['kind' => $kind, 'accountState' => $state,
+                    'grants' => [new RoleGrant('self', $kind, null, ['account.read' => true])]]);
+                self::assertFalse($this->service($context)->decide($context, new ResourceScope('account', $context->userId, null, $context->userId), 'account.read', self::NOW)->allowed);
+            }
+        }
+    }
 }

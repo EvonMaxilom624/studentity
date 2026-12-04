@@ -1,6 +1,6 @@
 # M1 Identity and Access: repository inspection and integration design
 
-Date: 4 December 2026 (Asia/Shanghai). Status: design review; implementation candidate, not an M1 release.
+Date: 4 December 2026 (Asia/Shanghai). Status: owner-approved design; implementation in progress, not an M1 release.
 
 ## Owner decision and baseline
 
@@ -188,5 +188,4 @@ Finalized source hashes recorded read-only:
 - SRS v1.1 DOCX: 7FCF5302872249A32C0326271530779094CC2A15E75C94F5A34784A08679E0AE
 - Blueprint v0.1 DOCX: 0D4664F47D90479D13D211AF09A7AE3D254A75E0D2A7194F5978192F72950903
 
-Design review is required before runtime implementation under the active
-brainstorming skill. This is a design review checkpoint, not a request to reopen M0.
+Owner approved this design and M1 execution in chat. See the canonical handoff for tested increments and the pending runtime composition decision.

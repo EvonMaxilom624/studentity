@@ -324,6 +324,26 @@ final class Fnd03FoundationTest extends TestCase
         $this->withCookie(config('session.cookie'), $this->cookie)->protectedRequest()->assertUnauthorized();
     }
 
+    public function test_restricted_student_history_uses_current_grants_and_independent_authority(): void
+    {
+        $this->login(UserKind::Student);
+        Route::middleware(['web', ResolveFnd03Resource::class, EnforceCurrentAuthorization::class.':history.read'])
+            ->get('/_fnd/history', fn () => response()->json(['history' => true]));
+        $this->db->selectCollection('users')->updateOne(['_id' => $this->userId], ['$set' => ['account_state' => 'graduated']]);
+        $this->db->selectCollection('role_grants')->updateOne(['_id' => $this->grantId], ['$set' => ['permission_set' => (object) ['history.read' => true]]]);
+        // Even an allowed restricted action cannot reuse a stale authorization proof.
+        $this->protectedRequest('/_fnd/history')->assertUnauthorized();
+        $context = $this->app->make(MongoAuthorizationRepository::class)->context($this->userId, $this->sessionDigest);
+        $this->authority->trust($context);
+        $this->protectedRequest('/_fnd/history')->assertOk()->assertJsonPath('history', true);
+        $this->protectedRequest()->assertForbidden();
+        $this->app->instance('fnd03.scope', new ResourceScope('profile', 'other-student', null, 'other-student'));
+        $this->protectedRequest('/_fnd/history')->assertForbidden();
+        $this->app->instance('fnd03.scope', new ResourceScope('profile', $this->userId, null, $this->userId));
+        $this->db->selectCollection('role_grants')->updateOne(['_id' => $this->grantId], ['$set' => ['is_active' => false]]);
+        $this->protectedRequest('/_fnd/history')->assertUnauthorized();
+    }
+
     private function failIdentityRehydration(): void
     {
         $provider = \Mockery::mock(UserProvider::class);

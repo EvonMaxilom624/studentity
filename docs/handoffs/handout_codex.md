@@ -1045,3 +1045,35 @@ On Windows, use `studentity-docker.cmd` for the local Build, Run, Stop, and
 Logs menu. To run an updated image, stop the old container, build, then run.
 The launcher build and run checks passed against the local Linux engine, and
 `/m0/health` returned `synthetic-only`.
+
+### Approved M1 implementation: restricted student access (4 December 2026)
+
+Owner approved selective integration and execution through M1. Design review is
+satisfied; no further general design approval is required for that scope.
+Implemented the first bounded FND-03b correction in AccessDecisionService:
+inactive/withdrawn/graduated students may use explicitly granted self-owned
+history.read, account.read, account.security and account.reactivation actions.
+All existing epoch, expiry, independent authority, grant and ownership checks
+remain mandatory. Disabled students, inactive staff, unknown states, ordinary
+edits, other owners and revoked/stale authorization remain denied.
+
+RED: former-student history unit regression failed before implementation.
+GREEN: focused unit/HTTP/Mongo suites 49 tests / 245 assertions. Full strict
+verification 804 tests / 5,301 assertions; Vite 35 modules passed; source inputs
+unchanged. Evidence:
+storage/app/private/local-verification/a5199d75a2236d6fbc6b87f37d02826d/.
+Pint and diff checks passed; protected file hashes unchanged.
+
+This is a FND-03b increment, not FND-03a/b or M1 completion. No M1 API route was
+registered and no production session/authority provider was enabled. Actual route
+integration and fresh privileged MFA remain unfinished. The HTTP test uses the
+existing in-memory fixture routes with real local MongoDB and authority fixtures.
+
+Pending owner input requested in chat: name approved shared encrypted session
+and independent revocation authority services, or authorize an explicitly synthetic
+local runtime composition with isolated test stores/authorities. Render's array
+sessions are unsuitable for live M1 authentication; the existing encrypted session
+schema explicitly admits only the local activation test database. Do not bypass
+that restriction or substitute a restored application journal for independent state.
+Next dependent work is runtime composition and actual /me/logout route integration;
+remaining FND-04/FND-05/IAM work stays on the approved integration checklist.
