@@ -1,5 +1,142 @@
 # Studentity canonical development handoff
 
+## Current execution checkpoint: IAM-04 synthetic integration (5 December 2026)
+
+Implementation: 6e7ca1122c309f95c21c62210265bec2b87bfe0b on master. Final strict
+verification: **959 tests / 7,141 assertions**, 2m53.075s, no skips/issues; Vite
+35 modules passed (751ms), source manifests unchanged, deployable=false.
+Evidence: storage/app/private/local-verification/23b5226cbbff25e49ca34adeab24b80f/.
+Second Vite build passed (716ms); TypeScript noEmit, Pint and diff checks passed.
+Accepted dev/test catalogues remain 62 collections / 128 defined indexes / 190
+physical indexes each. Protected Identity/M0-live-test and finalized SRS/Blueprint
+hashes are unchanged. Dependencies, lockfiles and approved migrations unchanged.
+Nothing pushed or deployed.
+
+Original contract routes now integrated in the opt-in local/testing runtime:
+- POST /api/v1/auth/sessions/mfa-verifications: original MfaInput/SessionResult.
+  Optional challengeId, if supplied, identifies the enrolled credential.
+- POST /api/v1/admin/coordinator-invitations: original InvitationInput, returns
+  an opaque Record ID only; the token is delivered only to the encrypted test mailbox.
+- POST /api/v1/admin/role-grants/{grantId}/revoke: original DecisionInput/ActionResult.
+  decision must be revoke. Sole active administrator removal is denied.
+
+Supplemental synthetic routes (not added to frozen OpenAPI or its 20 source rows):
+- POST /api/v1/me/mfa-enrollments {password} -> {challengeId,provisioningUri}
+- POST /api/v1/me/mfa-enrollments/{enrollmentId}/confirm {oneTimeCode} -> SessionResult
+- POST /api/v1/auth/coordinator-invitation-acceptances {token,newPassword} -> ActionResult
+All retain loopback/Origin/real CSRF/cookie-only boundaries. Enrollment/confirmation
+need current active staff identity; invitation acceptance is anonymous and never
+creates an authenticated session. Provisioning URI is intentionally disclosed only
+to the authenticated owner after password proof and authority permit, with no-store.
+
+TOTP: SHA1, six digits, thirty-second period and +/-one-step window. RFC 6238 SHA1
+vectors (including large timestamps), adjacent/outer-window tests pass:
+https://www.rfc-editor.org/rfc/rfc6238 . Seeds are random 160-bit values, encrypted
+with a dedicated key; no seed/code in audit/error/log output. Enrollment needs an
+explicit current synthetic authority permit, never just a password or first login.
+A consumed permit and independent MFA credential/generation/ciphertext pin prevent
+silent reenrollment. Replay high-water marks and shared account attempt limits
+live in the separate test authority. Restoring application counters cannot reset them.
+
+Enrollment confirmation and subsequent verification rotate cookie/CSRF and atomically
+revoke the old security/authority session, advance replay state, issue the new
+session/authority MFA binding and audit. /me rejects local-only MFA timestamps.
+Privileged mutations recheck active global system_admin grant, exact current
+checkpoint/session and authority-backed MFA within five minutes INSIDE transactions.
+Staff with OTP/password alone remains pending. New coordinator acceptance issues
+its own first-enrollment permit; it cannot bypass MFA.
+
+Invitations are fifteen-minute, high-entropy, HMAC-bound one-use proofs with an
+independent consumed/attempt fence. The protected scope binds issuer epoch/grants,
+pinned synthetic program and allowlisted account.read/student.read/identity.review.
+Acceptance rechecks issuer and program, creates only a new coordinator with its own
+password and scoped grant, and bootstraps authority in the same audit transaction.
+No existing student/staff is linked/promoted, no System ID/admin role is issued.
+Revocation preserves the grant row, marks it inactive, advances target epoch and
+checkpoint, invalidates its sessions and outstanding proofs/permits. If no active
+coordinator grant remains, the account becomes inactive. Other scope grants remain
+historical/current as applicable, but all prior sessions require reauthentication.
+
+Review/fix ledger:
+- Read-only review found one Important TOTP validation-to-consumption timing gap.
+  Two RED clock-advance tests confirmed expired proof became fresh MFA; checks now
+  revalidate the selected step inside each transaction and immediately at step-up.
+- A combined run exposed a second-boundary timestamp ordering failure. A deterministic
+  server-offset test reproduced it RED; new session creation, expiry and MFA binding
+  now share one server instant. All three timing regressions pass.
+- Replay negative fixture now uses the actually consumed step, avoiding wall-clock
+  boundary assumptions. The old runtime test that locally set an MFA timestamp now
+  requires denial; real positive routes are covered by SyntheticM1StaffTest.
+- 42 staff feature cases and seven TOTP unit cases are included in the final full run.
+  Real PHP processes race enrollment, TOTP reuse across sessions, same invitation,
+  competing invitations for one email and revocation. Exactly one shared mutation wins.
+- Negatives cover missing/expired permits, wrong password/code, cipher/state/epoch/
+  session substitutions, MFA freshness, missing key, duplicate credentials, restored
+  grants/users/invitations, permission/program escalation, single-admin uniqueness,
+  partial-write/audit rollback and retry, and actual secret-safe failures/logs.
+- Earlier 959-test pre-format verification is superseded by the final exact-source
+  evidence above. Assertion counts can vary with a valid IAM-03 race branch.
+- No actual network partition, unknown-commit failpoint or real authority/provider
+  custody proof is claimed; production operational and supplemental API acceptance
+  are still gated. MFA recovery/secret rotation remains IAM-06/07, not a reset bypass.
+
+Setup delta:
+- Supply a separate base64-encoded 32-byte SYNTHETIC_M1_MFA_KEY through local
+  environment custody. Never print/commit/overwrite it or fall back to APP_KEY.
+  Authentication/registration keys retain their existing separate purposes.
+- Run the existing explicit local initializer with synthetic flag and PHP8.4. It
+  adds coordinator_invitations only to the isolated security schema (12 catalogued
+  collections total), and five strict authority collections: mfa_bootstrap_permits_v1,
+  mfa_enrollments_v1, mfa_credentials_v1, mfa_attempt_limits_v1, staff_invitations_v1.
+  No automatic validator repair, accepted migration or real admin seed is performed.
+- Existing staff without an approved synthetic bootstrap permit remains blocked;
+  do not manufacture permits from restored application state. Production bootstrap,
+  recovery appointments, key custody, real mail and independent failure domains
+  remain separate institutional/operational decisions. React stays the preview.
+
+Next approved slice: IAM-05 manual corroborated identity verification and duplicate
+review/provenance, then IAM-06/07 lost-email/custodian recovery; frontend integration
+and release acceptance follow. Matrices: twelve synthetic-implemented original API
+operations, one partial notice workflow, seven unimplemented; three supplemental
+routes are documented separately above. No M1 v1.0 release/signoff is claimed.
+
+## IAM-04 authorized implementation plan (5 December 2026)
+
+Scope: current isolated synthetic runtime on master; no real users/mail/providers,
+deployment, dependency update, accepted schema migration or source-document edit.
+
+- [x] RFC 6238 SHA1 vectors and six-digit/30s bounded-window tests RED -> GREEN.
+- [x] Password plus explicit test-authority permit for first staff MFA enrollment;
+  encrypted secret, one-use enrollment, authority credential/replay pin, transactional
+  rotating session step-up; original MFA verification DTO and pending-session denial.
+- [x] Fresh (five-minute) MFA and exact current global system_admin grant for
+  invitation/revocation, rechecked inside the mutation transaction.
+- [x] Original InvitationInput; pinned synthetic program, narrow permission allowlist,
+  encrypted synthetic delivery, one-use expiring acceptance; new coordinator only,
+  no linking/promoting an existing account, no automatic authenticated session.
+- [x] Original DecisionInput for role revocation; preserve grant history, advance
+  target epoch/checkpoint, revoke sessions/proofs. Reject removal of sole active admin.
+- [x] Registered-route security negatives, RFC vectors, multi-process enrollment/
+  TOTP/invitation/revocation races, rollback/restore and secret-safe failures.
+- [x] Fresh review, strict full regression, both builds, TypeScript/Pint, protected
+  hashes/catalogues, execution matrices and selected-file commits; no push.
+
+Ruling: original OpenAPI omits enrollment and invitation acceptance. Add only
+documented synthetic extensions: POST /me/mfa-enrollments {password}, POST
+/me/mfa-enrollments/{enrollmentId}/confirm {oneTimeCode}, and POST
+/auth/coordinator-invitation-acceptances {token,newPassword}. Frozen OpenAPI unchanged.
+Cost: these extension contracts require final API acceptance before production/UI use.
+Ruling: staff/admin first MFA requires an explicit authority bootstrap permit, issued
+only by owned test fixtures or a verified invitation acceptance. No automatic admin
+seed, missing-authority repair or password-only privileged bootstrap.
+Ruling: SHA1/6 digits/30 seconds, +/-one step, independent replay high-water mark;
+fresh privileged MFA five minutes, enrollment five minutes, invitations fifteen
+minutes and five proof guesses are bounded synthetic policy, not operational signoff.
+Ruling: coordinator allowlist is account.read/student.read/identity.review; no
+browser-supplied administrator role or arbitrary permission. Broader permissions
+remain future reviewed scope. Sole-admin revocation is denied until recovery/transfer.
+Rollback: disable synthetic flag/revert code after review; never restore old grants,
+epochs, MFA credentials or consumed invitations as an operational rollback.
 ## Current execution checkpoint: IAM-03 synthetic integration (5 December 2026)
 
 Implementation commit: f971f15073d276367b1a13cf549cca2eb1913e7d on master.
