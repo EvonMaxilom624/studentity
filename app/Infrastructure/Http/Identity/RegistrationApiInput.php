@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Infrastructure\Http\Identity;
 
 use App\Domain\Registration\RegistrationIntent;
+use App\Domain\Registration\RegistrationPayload;
 use Illuminate\Contracts\Hashing\Hasher;
 use Illuminate\Validation\ValidationException;
 
@@ -79,6 +80,27 @@ final readonly class RegistrationApiInput
             'yearLevel' => (string) $this->data['yearLevel'], 'classification' => $this->data['classification'],
             'termsVersion' => $this->data['termsVersion'], 'termsHash' => $termsHash, 'noticeVersion' => $this->data['noticeVersion'], 'noticeHash' => $noticeHash,
             'acknowledged' => true, 'passwordHash' => isset($this->data['password']) ? $hasher->make($this->data['password']) : null,
+        ]);
+    }
+
+    /** Construct a new protected payload; existing signed/stored v1 intent bytes are never rewritten. */
+    public function toPayload(string $id, array $terms, array $privacy, Hasher $hasher, \DateTimeImmutable $at): RegistrationPayload
+    {
+        if ($this->data['termsVersion'] !== $terms['version_label'] || $this->data['noticeVersion'] !== $privacy['version_label']) {
+            self::reject();
+        }
+        $intent = $this->data;
+        unset($intent['password']);
+        $intent['id'] = $id;
+        $intent['yearLevel'] = (string) $intent['yearLevel'];
+        $intent['termsHash'] = bin2hex($terms['content_hash']->getData());
+        $intent['noticeHash'] = bin2hex($privacy['content_hash']->getData());
+        $intent['passwordHash'] = isset($this->data['password']) ? $hasher->make($this->data['password']) : null;
+
+        return new RegistrationPayload([
+            'purpose' => 'studentity.registration.intent-payload.v1', 'schemaVersion' => 1, 'intent' => $intent,
+            'terms_notice_id' => $terms['_id'], 'privacy_notice_id' => $privacy['_id'],
+            'acknowledged_at' => $at->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d\TH:i:s.v\Z'),
         ]);
     }
 

@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'registration_key' => env('SYNTHETIC_M1_REGISTRATION_KEY'),
     'enabled' => env('STUDENTITY_SYNTHETIC_M1', false),
     'uri' => 'mongodb://127.0.0.1:27017/?replicaSet=rs0',
     'database' => 'studentity_synthetic_m1_security',

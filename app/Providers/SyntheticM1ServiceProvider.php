@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Domain\Identifiers\SystemIdIssuer;
 use App\Domain\Security\SecurityStateAuthority;
 use App\Infrastructure\SyntheticM1\InitializeSyntheticM1;
 use App\Infrastructure\SyntheticM1\SyntheticAuthority;
 use App\Infrastructure\SyntheticM1\SyntheticCredentialProvider;
 use App\Infrastructure\SyntheticM1\SyntheticSessionStart;
+use App\Infrastructure\SyntheticM1\SyntheticSystemIdIssuer;
 use App\Models\AuthenticatedUser;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Session\SessionManager;
@@ -39,6 +41,7 @@ final class SyntheticM1ServiceProvider extends ServiceProvider
             'database.connections.mongodb.dsn' => config('synthetic_m1.uri'),
             'auth.providers.users.driver' => 'synthetic-m1', 'session.driver' => 'array',
             'session.cookie' => 'studentity_synthetic_m1', 'session.serialization' => 'json']);
+        $this->app->bind(SystemIdIssuer::class, fn ($app) => new SyntheticSystemIdIssuer($app['db']->connection('mongodb')->getDatabase()));
         $this->app->singleton(SyntheticAuthority::class, fn () => new SyntheticAuthority((new Client(config('synthetic_m1.uri')))->selectDatabase(config('synthetic_m1.authority'))));
         $this->app->bind(SecurityStateAuthority::class, fn ($app) => $app->make(SyntheticAuthority::class));
         $this->app->bind(StartSession::class, fn ($app) => request()->is('api/v1/*', 'sanctum/csrf-cookie')

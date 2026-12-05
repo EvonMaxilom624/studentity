@@ -24,15 +24,7 @@ final class SyntheticNoticeController
         $input = $request->validate(['noticeVersion' => 'required|string|max:40', 'termsVersion' => 'required|string|max:40', 'acknowledged' => 'required|accepted']);
         $db = app('db')->connection('mongodb')->getDatabase();
         $authority = (new Client(config('synthetic_m1.uri')))->selectDatabase(config('synthetic_m1.authority'));
-        $notices = [];
-        foreach (['privacy_notice' => 'noticeVersion', 'terms' => 'termsVersion'] as $kind => $key) {
-            $pin = $authority->selectCollection('notices')->findOne(['_id' => config('synthetic_m1.notice_namespace', 'runtime').':'.$kind]);
-            abort_if($pin === null, 503);
-            $notice = $db->selectCollection('official_notice_versions')->findOne(['_id' => $pin['version_id'], 'document_kind' => $kind, 'version_label' => $input[$key], 'status' => 'active']);
-            abort_if($notice === null || $notice['effective_at']->toDateTime()->getTimestamp() > time()
-                || ! hash_equals($pin['content_hash'], bin2hex($notice['content_hash']->getData())), 409);
-            $notices[] = $notice;
-        }
+        $notices = SyntheticNoticeVersions::resolve($db, $authority, $input['termsVersion'], $input['noticeVersion']);
         $session = $db->getManager()->startSession();
         try {
             $session->startTransaction();
