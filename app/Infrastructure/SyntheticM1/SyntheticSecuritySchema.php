@@ -11,7 +11,7 @@ use MongoDB\Driver\ReadPreference;
 /** Explicit additive initialization of the synthetic namespace, never an accepted catalogue migration. */
 final class SyntheticSecuritySchema
 {
-    private const NAMES = ['users', 'user_emails', 'credentials', 'role_grants', 'user_sessions', 'audit_events', 'official_notice_versions', 'notice_acknowledgments', 'processing_consents', 'auth_challenges', 'student_identifiers'];
+    private const NAMES = ['users', 'user_emails', 'credentials', 'role_grants', 'user_sessions', 'audit_events', 'official_notice_versions', 'notice_acknowledgments', 'processing_consents', 'auth_challenges', 'student_identifiers', 'coordinator_invitations'];
 
     public static function check(Database $database, bool $initialize = false): void
     {
@@ -81,5 +81,6 @@ final class SyntheticSecuritySchema
         }
         SyntheticRegistrationSchema::check($database, $initialize);
         SyntheticAuthSchema::check($database, $initialize);
+        SyntheticStaffSchema::check($database, $initialize);
     }
 }

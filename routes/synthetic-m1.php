@@ -7,9 +7,18 @@ use App\Infrastructure\SyntheticM1\SyntheticAuthChallengeController;
 use App\Infrastructure\SyntheticM1\SyntheticNoticeController;
 use App\Infrastructure\SyntheticM1\SyntheticRegistrationController;
 use App\Infrastructure\SyntheticM1\SyntheticSessionController;
+use App\Infrastructure\SyntheticM1\SyntheticStaffController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('api/v1')->middleware(RequireSyntheticRuntime::class)->group(function (): void {
+    Route::post('/auth/coordinator-invitation-acceptances', [SyntheticStaffController::class, 'accept']);
+    Route::middleware('auth:sanctum')->group(function (): void {
+        Route::post('/me/mfa-enrollments', [SyntheticStaffController::class, 'startEnrollment']);
+        Route::post('/me/mfa-enrollments/{enrollmentId}/confirm', [SyntheticStaffController::class, 'confirmEnrollment']);
+        Route::post('/auth/sessions/mfa-verifications', [SyntheticStaffController::class, 'verify']);
+        Route::post('/admin/coordinator-invitations', [SyntheticStaffController::class, 'invite']);
+        Route::post('/admin/role-grants/{grantId}/revoke', [SyntheticStaffController::class, 'revoke']);
+    });
     Route::post('/auth/sessions/otp-challenges', [SyntheticAuthChallengeController::class, 'startLogin']);
     Route::post('/auth/sessions/otp-verifications', [SyntheticAuthChallengeController::class, 'login']);
     Route::post('/auth/password-reset-requests', [SyntheticAuthChallengeController::class, 'startReset']);

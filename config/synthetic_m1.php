@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'mfa_key' => env('SYNTHETIC_M1_MFA_KEY'),
     'authentication_key' => env('SYNTHETIC_M1_AUTHENTICATION_KEY'),
     'registration_key' => env('SYNTHETIC_M1_REGISTRATION_KEY'),
     'enabled' => env('STUDENTITY_SYNTHETIC_M1', false),

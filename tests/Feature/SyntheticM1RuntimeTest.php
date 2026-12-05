@@ -71,9 +71,9 @@ final class SyntheticM1RuntimeTest extends SyntheticM1TestCase
         $this->authorizeFixtureState();
         [$id] = $this->signIn();
         $this->getJson('/api/v1/me')->assertForbidden();
-        // Fixture simulates a verified second factor; actual MFA verification is IAM-04.
+        // Local-only timestamps are not proof. IAM-04 positive coverage uses real TOTP and authority-bound step-up.
         $this->db->selectCollection('user_sessions')->updateOne(['user_id' => $this->id], ['$set' => ['mfa_verified_at' => new UTCDateTime]]);
-        $this->getJson('/api/v1/me')->assertOk()->assertJsonPath('systemId', null)->assertJsonPath('effectiveRoles.0', 'coordinator');
+        $this->getJson('/api/v1/me')->assertUnauthorized();
     }
 
     public function test_shared_throttle_is_enforced_across_limiter_instances(): void
