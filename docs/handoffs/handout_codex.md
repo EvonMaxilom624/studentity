@@ -1,5 +1,125 @@
 # Studentity canonical development handoff
 
+## Current execution checkpoint: IAM-03 synthetic integration (5 December 2026)
+
+Implementation commit: f971f15073d276367b1a13cf549cca2eb1913e7d on master.
+Final strict verification: **910 tests / 6,254 assertions**, 2m29.491s,
+no skipped/issues; Vite 35 modules passed (736ms), unchanged source manifests,
+deployable=false. Evidence: storage/app/private/local-verification/94d4c4c14081e84db6414d7ebb506fa0/.
+Second Vite build passed (748ms), TypeScript noEmit, Pint and diff checks passed.
+Read-only accepted dev/test catalogues remain 62 collections / 128 defined indexes /
+190 physical indexes each. Protected identity/M0 test and SRS/Blueprint hashes are
+unchanged. No dependency/lockfile/approved migration change, push or deployment.
+
+Four new registered API operations, only with the existing local/testing synthetic
+flag and loopback/Origin/CSRF boundaries:
+- POST /api/v1/auth/sessions/otp-challenges (202 neutral Challenge)
+- POST /api/v1/auth/sessions/otp-verifications (200 original SessionResult)
+- POST /api/v1/auth/password-reset-requests (202 neutral accepted ActionResult)
+- POST /api/v1/auth/password-reset-completions (200 accepted ActionResult)
+
+OTP uses a purpose-bound keyed digest and AES-GCM protected payload; reset tokens
+contain a UUID plus 256 random bits. The local encrypted mailbox is not real email.
+Unknown/unverified/disabled starts have neutral public shapes and inert proofs.
+Five-minute expiry is enforced against MongoDB time. Independent synthetic proof
+fences reserve each guess atomically before comparison, with five shared attempts;
+restoring the application attempt count or pending proof cannot revive consumption.
+Shared per-route/IP limits and a keyed per-recipient thirty-second resend cooldown
+apply. Exact statistical timing indistinguishability is not claimed.
+
+Consumption rechecks verified current nonretired email, account eligibility, epoch,
+grants and authority checkpoint, with conditional writes in the transaction.
+Password and OTP sessions share one issuer: security session, independent synthetic
+anchor, checkpoint lock and audit commit together. Native cookie/CSRF rotation is
+retained and unsuccessful session creation clears authenticated transport state.
+Staff OTP remains MFA-pending and cannot read protected /me without MFA.
+
+Student reset atomically invalidates old password credentials, inserts one current
+hash, advances account epoch/authority/fingerprint, revokes local and independently
+anchored sessions, consumes outstanding OTP/reset proofs and records verified actor
+audit. No automatic login is granted. Ordinary staff/admin reset is inert, leaving
+privileged MFA/custodian recovery for IAM-04/07; this is not claimed full staff recovery.
+
+Review/fix ledger:
+- Fresh read-only review found an Important credential-only restore vulnerability.
+  RED reproduced old password login (200); fixed authority credential fingerprint,
+  advanced atomically on reset; regression now rejects old restored credential
+  while current user/authority epochs remain advanced.
+- Missing-checkpoint first-login fallback was also reproduced RED and removed.
+  Explicit new registration now bootstraps the authority in its provisioning
+  transaction. Test fixtures explicitly establish their own current authority.
+  No login, challenge start or recovery silently rebuilds missing authority.
+- A further RED interleaving test restored the current credential during password
+  checking: admission had compared a later database reread. It now fingerprints
+  the exact credential records used in password verification; test passes.
+- Four recovery regressions passed; combined M1 suites before the last added
+  interleaving test passed 104 tests / 943 assertions. Final strict run above includes
+  all 44 IAM-03 cases and all existing M0/M1 regression tests.
+- Real PHP process races cover same OTP, same reset, different reset tokens,
+  OTP versus reset, and six parallel guesses. Exactly one shared-proof consumer
+  wins; concurrent reset cannot leave an old-epoch session active.
+- Negative coverage includes expiry, purpose/cipher tampering, wrong/exhausted code,
+  stale email/state/grants/epoch, restore/replay, missing key/checkpoint, audit and
+  dependency rollback/retry, strict DTO/CSRF/real-email refusal, staff MFA boundaries,
+  passwordless student reset, neutral starts and actual secret-safe failure logs.
+- Deferred review coverage: a separate start-versus-reset process race and individual
+  challenge-ID/payload-hash/token-digest/key-ID substitution fixtures are not run.
+  Actual network partition and driver UnknownTransactionCommitResult failpoints
+  are not injected. No operational independence or exhaustive timing proof claimed.
+  Earlier 906- and 909-test runs are superseded by the final 910-test source run.
+
+Runtime setup changes:
+- Supply a dedicated base64-encoded 32-byte SYNTHETIC_M1_AUTHENTICATION_KEY through
+  local environment custody. It is separate from the registration key/APP_KEY,
+  has no fallback, is never printed/stored in Git, and must not be overwritten.
+- Rerun the opt-in local initializer to add only authentication_mailbox_v1 and
+  authentication_challenges_v1 in studentity_synthetic_m1_authority. The eleven
+  isolated catalogued security collections remain; accepted M0 schemas are untouched.
+- Historical synthetic accounts without credential_fingerprint/current checkpoint
+  fail closed. No automatic backfill/repair is supplied from potentially restored
+  application data. Use new synthetic registration or explicitly reviewed fixture
+  enrollment/reconciliation. Missing authority must not be called a first login.
+- Authority stores remain a same-server separate-database SIMULATION, not an
+  approved production recovery domain. The encrypted mailbox has no real delivery
+  provider. React remains the preview; frontend auth integration is later work.
+
+Next approved slice: IAM-04 fresh TOTP/replay protection, coordinator invitations,
+current scope grants/revocation and single-admin tests; then IAM-05 and IAM-06/07.
+Matrices contain nine synthetic-implemented API operations, one partial notice
+workflow and ten unimplemented operations. Overall acceptance rows remain PARTIAL
+or not run; no M1 v1.0 release, real provider/custody or institutional signoff claimed.
+
+## IAM-03 authorized work plan (5 December 2026)
+
+Scope: four original API operations for email OTP and password reset, synthetic
+local/testing only. Reuse Sanctum/CSRF/encrypted transport; no frontend, provider,
+production activation, SRS/Blueprint or accepted catalogue changes.
+
+- [x] Write failing registered-route tests for neutral starts, OTP login and reset.
+- [x] Implement dedicated authentication key and purpose-separated encrypted proofs,
+  encrypted test mailbox, shared cooldown/IP limits and separate-authority proof
+  fences. Never expose OTP/reset secrets through HTTP or logs.
+- [x] Share atomic security-session issuance; bind consumption to current verified
+  email, account epoch/grants and authority checkpoint. Staff OTP stays MFA-pending.
+- [x] Reset student-owned passwords atomically with audit, epoch/checkpoint advance,
+  old-session revocation and outstanding login/reset proof invalidation.
+- [x] Add process races, replay/restore/expiry/exhaustion, alias/state-change,
+  cross-purpose, missing-key/tamper, rollback/outage and secret-negative tests.
+- [x] Fresh read-only review, full strict regression, two frontend builds,
+  TypeScript, formatting, catalogue/protected hashes; commit selected changes.
+
+Ruling: ordinary email reset is student-only in this slice; staff/admin recovery
+must not bypass the later privileged MFA/custodian requirements. Starts remain
+neutral for ineligible accounts. Cost if wrong: eligible staff must use their
+separate recovery workflow until that slice is implemented.
+Ruling: the separate synthetic authority participates in same-server transactions
+and stores consumed-proof/attempt fences. This tests application-backup isolation,
+not production disaster-recovery independence. Production custody remains gated.
+Ruling: synthetic policy uses five attempts and five-minute proofs, thirty-second
+per-recipient resend cooldown plus five-per-minute route/IP limits. These bounded
+test policies are not an institutional retention or production security acceptance.
+Rollback: disable the opt-in runtime/revert code after review; never restore
+credentials/epochs from old application data or delete accepted collections.
 ## Current execution checkpoint: IAM-01 and IAM-02 (5 December 2026)
 
 Owner-authorized synthetic development continues on master. IAM-01 implementation
