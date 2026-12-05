@@ -135,6 +135,7 @@ final class SyntheticM1PasswordAliasTest extends SyntheticM1TestCase
     public function test_former_students_can_log_in_for_restricted_self_access(string $state): void
     {
         $this->db->selectCollection('users')->updateOne(['_id' => $this->id], ['$set' => ['account_state' => $state]]);
+        $this->authorizeFixtureState();
         $this->cookie($this->attempt()->assertOk());
         $this->getJson('/api/v1/me')->assertOk()->assertJsonPath('id', $this->id);
     }

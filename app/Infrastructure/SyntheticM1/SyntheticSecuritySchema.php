@@ -80,5 +80,6 @@ final class SyntheticSecuritySchema
             }
         }
         SyntheticRegistrationSchema::check($database, $initialize);
+        SyntheticAuthSchema::check($database, $initialize);
     }
 }

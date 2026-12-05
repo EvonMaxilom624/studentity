@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
+use App\Infrastructure\SyntheticM1\SyntheticAccountState;
 use App\Infrastructure\SyntheticM1\SyntheticSecuritySchema;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Env;
@@ -12,6 +13,7 @@ use Illuminate\Support\Str;
 use MongoDB\BSON\Int64;
 use MongoDB\BSON\UTCDateTime;
 use MongoDB\Client;
+use MongoDB\Database;
 use Tests\TestCase;
 
 abstract class SyntheticM1TestCase extends TestCase
@@ -44,6 +46,29 @@ abstract class SyntheticM1TestCase extends TestCase
         $this->db->selectCollection('user_emails')->insertOne(['_id' => (string) Str::uuid(), 'user_id' => $this->id, 'email' => $this->id.'@example.invalid', 'email_normalized' => $this->id.'@example.invalid', 'is_current' => true, 'is_primary' => true, 'verified_at' => $now, 'created_at' => $now, 'schema_version' => 1]);
         $this->db->selectCollection('credentials')->insertOne(['_id' => (string) Str::uuid(), 'user_id' => $this->id, 'credential_type' => 'password', 'secret_hash' => Hash::make('synthetic-password-only'), 'created_at' => $now, 'schema_version' => 1]);
         $this->db->selectCollection('role_grants')->insertOne(['_id' => (string) Str::uuid(), 'user_id' => $this->id, 'role_name' => 'student', 'permission_set' => (object) ['account.read' => true], 'is_active' => true, 'granted_at' => $now, 'schema_version' => 1]);
+        $this->authorizeFixtureState();
+    }
+
+    /** Explicit fixture authority, never a runtime first-login or recovery fallback. */
+    protected function authorizeFixtureState(): void
+    {
+        $database = app('db')->connection('mongodb')->getDatabase();
+        $session = $database->getManager()->startSession();
+        try {
+            $session->startTransaction();
+            $context = (new SyntheticAccountState($database))->context($this->id, $session);
+            (new Database($database->getManager(), 'studentity_synthetic_m1_authority'))->selectCollection('accounts')->replaceOne(
+                ['_id' => $this->id],
+                ['_id' => $this->id, 'epoch' => $context->securityEpoch, 'authorization' => $context->authorizationDigest(),
+                    'credential_fingerprint' => SyntheticAccountState::credentialFingerprint($database, $this->id, $session)],
+                ['session' => $session, 'upsert' => true]);
+            $session->commitTransaction();
+        } finally {
+            if ($session->isInTransaction()) {
+                $session->abortTransaction();
+            }
+            $session->endSession();
+        }
     }
 
     protected function tearDown(): void

@@ -68,6 +68,7 @@ final class SyntheticM1RuntimeTest extends SyntheticM1TestCase
     {
         $this->db->selectCollection('users')->updateOne(['_id' => $this->id], ['$set' => ['kind' => 'coordinator'], '$unset' => ['system_id' => '']]);
         $this->db->selectCollection('role_grants')->updateOne(['user_id' => $this->id], ['$set' => ['role_name' => 'coordinator', 'program_id' => (string) Str::uuid()]]);
+        $this->authorizeFixtureState();
         [$id] = $this->signIn();
         $this->getJson('/api/v1/me')->assertForbidden();
         // Fixture simulates a verified second factor; actual MFA verification is IAM-04.

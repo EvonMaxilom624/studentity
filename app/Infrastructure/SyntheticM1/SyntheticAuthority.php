@@ -10,7 +10,6 @@ use App\Domain\Security\SecurityStateAuthority;
 use App\Domain\Security\SecurityStateUnavailable;
 use MongoDB\BSON\UTCDateTime;
 use MongoDB\Database;
-use MongoDB\Operation\FindOneAndUpdate;
 
 /** Independent database only SIMULATES a separate recovery domain; never production authority. */
 final class SyntheticAuthority implements SecurityStateAuthority
@@ -19,13 +18,11 @@ final class SyntheticAuthority implements SecurityStateAuthority
 
     public function trust(AuthorizationContext $context): void
     {
-        // First synthetic login pins the fixture account. Later logins must not
-        // silently bless restored grants/epochs. Explicit checkpoint changes are
-        // part of the subsequent authorized role/recovery workflows.
-        $checkpoint = $this->database->selectCollection('accounts')->findOneAndUpdate(
-            ['_id' => $context->userId],
-            ['$setOnInsert' => ['epoch' => $context->securityEpoch, 'authorization' => $context->authorizationDigest()]],
-            ['upsert' => true, 'returnDocument' => FindOneAndUpdate::RETURN_DOCUMENT_AFTER]);
+        // Enrollment is explicit. Missing authority must never be recreated from application state.
+        $checkpoint = $this->database->selectCollection('accounts')->findOne(['_id' => $context->userId]);
+        if ($checkpoint === null) {
+            throw new SecurityStateUnavailable('Synthetic checkpoint unavailable.');
+        }
         if ((int) $checkpoint['epoch'] !== $context->securityEpoch || ! hash_equals($checkpoint['authorization'], $context->authorizationDigest())) {
             throw new SecurityStateUnavailable('Synthetic checkpoint mismatch.');
         }

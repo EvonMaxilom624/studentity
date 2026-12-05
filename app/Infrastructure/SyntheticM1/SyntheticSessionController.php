@@ -5,14 +5,9 @@ declare(strict_types=1);
 namespace App\Infrastructure\SyntheticM1;
 
 use App\Domain\Authentication\SelfUserProfile;
-use App\Infrastructure\Security\MongoAuthorizationRepository;
 use App\Infrastructure\Security\SessionRevocationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str;
-use MongoDB\BSON\Binary;
-use MongoDB\BSON\Int64;
-use MongoDB\BSON\UTCDateTime;
 
 final class SyntheticSessionController
 {
@@ -33,27 +28,14 @@ final class SyntheticSessionController
         $request->session()->regenerateToken();
         $user = Auth::guard('web')->user();
         $digest = hash('sha256', $request->session()->getId());
-        $transaction = $db->getManager()->startSession();
         try {
-            $transaction->startTransaction();
-            $db->selectCollection('user_sessions')->insertOne([
-                '_id' => (string) Str::uuid(), 'user_id' => (string) $user->getAuthIdentifier(), 'session_digest' => new Binary(hex2bin($digest)),
-                'security_epoch' => new Int64((int) $user->security_epoch), 'created_at' => new UTCDateTime,
-                'expires_at' => new UTCDateTime((time() + 600) * 1000), 'schema_version' => 1,
-            ], ['session' => $transaction]);
-            app(SyntheticAuthenticationAudit::class)->record($db, true, (string) $user->getAuthIdentifier(), $transaction);
-            $transaction->commitTransaction();
+            (new SyntheticSessionIssuer($db))->issue((string) $user->getAuthIdentifier(), (int) $user->security_epoch, $digest);
         } catch (\Throwable $error) {
-            if ($transaction->isInTransaction()) {
-                $transaction->abortTransaction();
-            }
+            Auth::guard('web')->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
             throw $error;
-        } finally {
-            $transaction->endSession();
         }
-
-        $context = app(MongoAuthorizationRepository::class)->context((string) $user->getAuthIdentifier(), $digest);
-        app(SyntheticAuthority::class)->trust($context);
 
         return response()->json(['authenticated' => $user->kind === 'student', 'mfaPending' => $user->kind !== 'student']);
     }

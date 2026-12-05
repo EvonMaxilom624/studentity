@@ -12,14 +12,17 @@ final class SyntheticLoginLimiter
 {
     public function __construct(private Database $database) {}
 
-    public function attempt(string $key): bool
+    public function attempt(string $key, int $limit = 5, int $seconds = 60): bool
     {
+        if ($limit < 1 || $limit > 5 || $seconds < 1 || $seconds > 60) {
+            throw new \LogicException('Unsupported synthetic limit.');
+        }
         $expired = ['$lte' => [['$ifNull' => ['$expires', '$$NOW']], '$$NOW']];
         $row = $this->database->selectCollection('login_limits')->findOneAndUpdate(['_id' => $key], [['$set' => [
-            'attempts' => ['$cond' => [$expired, 1, ['$min' => [6, ['$add' => [['$ifNull' => ['$attempts', 0]], 1]]]]]],
-            'expires' => ['$cond' => [$expired, ['$dateAdd' => ['startDate' => '$$NOW', 'unit' => 'second', 'amount' => 60]], '$expires']],
+            'attempts' => ['$cond' => [$expired, 1, ['$min' => [$limit + 1, ['$add' => [['$ifNull' => ['$attempts', 0]], 1]]]]]],
+            'expires' => ['$cond' => [$expired, ['$dateAdd' => ['startDate' => '$$NOW', 'unit' => 'second', 'amount' => $seconds]], '$expires']],
         ]]], ['upsert' => true, 'returnDocument' => FindOneAndUpdate::RETURN_DOCUMENT_AFTER]);
 
-        return $row['attempts'] <= 5;
+        return $row['attempts'] <= $limit;
     }
 }

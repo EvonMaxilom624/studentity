@@ -182,6 +182,8 @@ final class SyntheticRegistrationService
                 $db->selectCollection('notice_acknowledgments')->insertOne(['_id' => (string) Str::uuid(), 'user_id' => $id, 'notice_version_id' => $notice['_id'],
                     'acknowledged_at' => new UTCDateTime(new \DateTimeImmutable($payload->fields()['acknowledged_at'])), 'evidence_digest' => new Binary(hex2bin($payload->intent->noticeBundleFingerprint())), 'schema_version' => 1], ['session' => $session]);
             }
+            $accountState = new SyntheticAccountState($db);
+            $accountState->bootstrap($accountState->context($id, $session), $session);
             $ledger->issued($allocation, $session);
             app(AccessDecisionAuditRecorder::class)->record(null, new ResourceScope('registration', $id), 'registration.verify', new AccessDecision(true, 'provisioned', 200), (string) Str::uuid(), $session);
             $session->commitTransaction();

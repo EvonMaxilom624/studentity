@@ -7,6 +7,7 @@ namespace App\Infrastructure\SyntheticM1;
 use App\Models\AuthenticatedUser;
 use Illuminate\Auth\EloquentUserProvider;
 use Illuminate\Contracts\Auth\Authenticatable;
+use MongoDB\Database;
 
 final class SyntheticCredentialProvider extends EloquentUserProvider
 {
@@ -66,7 +67,11 @@ final class SyntheticCredentialProvider extends EloquentUserProvider
         $validPassword = is_string($password) && strlen($password) <= 72;
         $matches = $this->hasher->check($validPassword ? $password : '', $validHash ? $stored : $dummy);
 
-        return $user instanceof AuthenticatedUser && $user->exists && $validHash && $validPassword && $matches;
+        $database = app('db')->connection('mongodb')->getDatabase();
+        $checkpoint = (new Database($database->getManager(), 'studentity_synthetic_m1_authority'))->selectCollection('accounts')->findOne(['_id' => (string) $user->getAuthIdentifier()]);
+        $currentCredential = $checkpoint && hash_equals($checkpoint['credential_fingerprint'] ?? '', SyntheticAccountState::fingerprint($rows));
+
+        return $user instanceof AuthenticatedUser && $user->exists && $validHash && $validPassword && $matches && $currentCredential;
     }
 
     public function rehashPasswordIfRequired(Authenticatable $user, #[\SensitiveParameter] array $credentials, bool $force = false) {}
