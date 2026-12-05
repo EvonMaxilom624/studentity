@@ -1,5 +1,99 @@
 # Studentity canonical development handoff
 
+## Current execution checkpoint: IAM-01 and IAM-02 (5 December 2026)
+
+Owner-authorized synthetic development continues on master. IAM-01 implementation
+commit: 3326a99a0fb3cd513a6de1695e9bc5462184c0e7. IAM-02 implementation commit: 1fcabccbece8c6b8abe2e308e658c16e7479d26b.
+These supersede the older "next IAM-01" instruction below. No push or deployment.
+
+IAM-01 is integrated into the opt-in local/testing runtime:
+- POST /api/v1/auth/registrations: closed original DTO; current synthetic notice
+  and academic pins; encrypted pending payload and isolated encrypted mailbox.
+  No user, permanent System ID or authentication session before confirmation.
+- POST /api/v1/auth/email-verifications: purpose-bound one-use OTP; provisional
+  account, verified personal email, optional password credential, student self
+  grant, exact notice acknowledgments, issuer-issued state and audit in one local
+  transaction. Academic identity remains unverified; no inferred processing consent.
+- The same-server synthetic issuer reserves after valid proof, retains reservation
+  on rollback, rejects changed intent/reissued identities and enforces unique IDs.
+  Restoring the pending challenge cannot reissue an already-issued identity.
+- Two real PHP processes race after proof/reservation: exactly one succeeds and
+  one conflicts, leaving one identity/email/credential/grant and two acknowledgments.
+  Also tested wrong/expired/exhausted/replayed code, purpose/cipher substitution,
+  duplicate-email challenges, issuer outage, audit rollback/retry and secret-safe
+  actual failure logs. All six provisional classification values are exercised.
+- Review identified a notice-pin race. RED reproduced stale acceptance; conditional
+  notice/academic pin writes now serialize consumption in the same synthetic
+  transaction. Both validation-to-consumption pin-change tests pass.
+  This is a same-server simulation, not an external authority acceptance protocol.
+  No actual driver UnknownTransactionCommitResult failpoint was injected.
+
+IAM-02 hardens the existing password endpoint:
+- Verified current nonretired email; student System ID; verified current nonretired
+  university_id alias. Distinct account matches across namespaces deny generically.
+  Same-account aliases deduplicate. Student-only aliases cannot authenticate staff.
+- Inactive staff cannot start an MFA-pending session. Former students may log in,
+  retaining all existing restricted self-access and current-authorization checks.
+- Duplicate active credentials fail closed; invalidated credentials are ignored.
+  Malformed or nonconfigured hash algorithms deny; no credential is auto-repaired.
+- Missing/ambiguous/disabled identities use an unsaved model and cannot authenticate,
+  even with the known dummy password. Every candidate pays a hash creation and
+  verification; Laravel's failed-attempt timebox remains. Public failure shape is
+  neutral. Exact constant timing/statistical indistinguishability is not claimed.
+- University alias lookup uses the stored normalized value exactly after trimming;
+  no institutional case/format policy is invented. Email remains case-normalized.
+- Review found no confirmed Critical/Important defect. Coverage was tightened so
+  current-but-unverified aliases and matching-dummy-password cases are tested.
+  Recognized alternate-algorithm and malformed bcrypt-shaped hash fixtures, and
+  per-category cost instrumentation beyond missing/wrong-password, remain unmeasured.
+
+Verification and Git evidence:
+- IAM-01 strict run: 844 tests / 5,684 assertions; Vite passed; unchanged source
+  manifests. Evidence: storage/app/private/local-verification/f6d54dfc39d5fe31761a5602bd74a955/.
+- Final IAM-02 strict run: 866 tests / 5,805 assertions, 2m32.997s, no skipped/issues;
+  Vite 35 modules passed (1.03s); unchanged source manifests; deployable=false.
+  Evidence: storage/app/private/local-verification/8bb47138151e3c7d88f3169a60185710/.
+- Second Vite build passed (1.06s); TypeScript noEmit, Pint and diff checks passed. Read-only accepted dev/test
+  catalogues each remain 62 collections / 128 defined indexes / 190 physical indexes.
+  Protected UserKind.php and M0MongoLiveIntegrationTest.php hashes are unchanged.
+  Dependencies and approved migrations are unchanged.
+- Earlier IAM-01 run 597dc504244b06863478e3354c87d013 failed at the final manifest
+  command despite green tests/build; a separate diagnostic matched the original
+  digest. The successful final IAM-01 strict run above supersedes it; no verifier
+  timeout or acceptance rule was weakened. Intermediate IAM-02 runs are superseded
+  by the exact final-source run above.
+
+Runtime setup delta:
+- Six opt-in API routes now exist. Initialize the eleven needed catalogued
+  collections only in studentity_synthetic_m1_security; registration issuer and
+  encrypted mailbox are isolated synthetic-authority collections. No M0 schema edit.
+- Supply a dedicated base64-encoded 32-byte SYNTHETIC_M1_REGISTRATION_KEY through
+  local environment custody; never commit it or fall back to APP_KEY. Do not
+  overwrite an existing key. Tests use per-fixture synthetic keys. Pending
+  challenges fail closed if their dedicated key is unavailable or changed.
+- Rerun artisan studentity:synthetic-m1:init with explicit PHP8.4 and the synthetic
+  flag in a dedicated local terminal. Keep the server loopback-only and clear the
+  flag in M0 verification terminals. React is still the synthetic preview.
+
+Next approved execution order (no new general approval needed for synthetic work):
+1. IAM-03: email OTP login and self-service password reset. Preserve original DTOs
+   and neutral starts; domain-separate encrypted test delivery and challenge keys;
+   recheck current alias/account/epoch at consume; share reviewed session lifecycle;
+   atomic consume/audit/session writes; wrong/expired/replayed/parallel attempts,
+   rollback/outage, and old-session/reset-token invalidation against current
+   synthetic authority. Do not treat OTP as privileged staff MFA.
+2. IAM-04: fresh TOTP and replay protection, invitations, scope grants/deactivation;
+   exact current-authorization and single-admin negative/concurrency tests.
+3. IAM-05 then IAM-06/07: manual corroborated identity/duplicate review and
+   provenance-preserving recovery with current independent test authorities.
+4. Frontend authentication integration; complete all 20 API/26 acceptance rows;
+   full regression/security/build evidence and technical acceptance before v1.0.
+
+Execution matrices now show five synthetic-implemented API operations, one partial
+notice workflow and fourteen unimplemented operations. Acceptance rows remain
+PARTIAL or not implemented; no complete M1 scenario/release or real authority,
+mail provider, legal text, hosting, signing or institutional approval is invented.
+
 ## Current execution checkpoint: synthetic M1 runtime (4 December 2026)
 
 Owner approved an explicitly synthetic local runtime with isolated stores and test
