@@ -54,6 +54,10 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    // Same-origin asset paths survive TLS termination without trusting proxy headers.
+    // ASSET_URL remains available for an explicitly configured HTTPS CDN.
+    'asset_url' => env('ASSET_URL', '/'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone
