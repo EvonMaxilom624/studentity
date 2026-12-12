@@ -85,6 +85,7 @@ abstract class SyntheticM1TestCase extends TestCase
                     $this->db->selectCollection($name)->deleteMany(['user_id' => $this->id]);
                 }
                 $client->selectDatabase('studentity_synthetic_m1_authority')->selectCollection('accounts')->deleteOne(['_id' => $this->id]);
+                $client->selectDatabase('studentity_synthetic_m1_authority')->selectCollection('mfa_credentials_v1')->deleteOne(['_id' => $this->id]);
                 $this->db->selectCollection('notice_acknowledgments')->deleteMany(['user_id' => $this->id]);
                 $this->db->selectCollection('official_notice_versions')->deleteMany(['version_label' => $this->id]);
                 $client->selectDatabase('studentity_synthetic_m1_authority')->selectCollection('notices')->deleteMany(['fixture_owner' => $this->id]);

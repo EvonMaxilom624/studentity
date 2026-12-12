@@ -18,6 +18,18 @@ final class FoundationProblemResponse
 {
     public static function render(\Throwable $error): JsonResponse
     {
+        // IAM-06/07 §2: an uncertain transaction commit (dropped commit request or
+        // dropped successful commit reply) must never be answered 200 and must not
+        // echo the raw driver exception or any private message. Surface it as a
+        // distinct RFC 7807 problem so the client can treat it as "result unknown —
+        // reconcile" and re-issue the same request (the §1 idempotency key dedups it).
+        if ($error instanceof \MongoDB\Driver\Exception\Exception && $error->hasErrorLabel('UnknownTransactionCommitResult')) {
+            return new JsonResponse([
+                'type' => 'about:blank', 'title' => 'Transaction commit result unknown', 'status' => 503,
+                'code' => 'transaction_result_unknown', 'correlationId' => (string) Str::uuid(),
+            ], 503, ['Content-Type' => 'application/problem+json', 'Cache-Control' => 'no-store']);
+        }
+
         $status = match (true) {
             $error instanceof SecurityStateUnavailable, $error instanceof FileSecurityUnavailable => 503,$error instanceof TokenMismatchException => 419,$error instanceof AuthenticationException => 401,$error instanceof ValidationException => 422,$error instanceof HttpExceptionInterface => $error->getStatusCode(),default => 500
         };

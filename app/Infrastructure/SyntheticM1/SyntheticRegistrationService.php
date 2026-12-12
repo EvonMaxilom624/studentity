@@ -151,15 +151,7 @@ final class SyntheticRegistrationService
             $filter = $this->pending($id) + ['token_digest' => new Binary($digest), 'intent_fingerprint' => $payload->intent->fingerprint()];
             $consumed = $db->selectCollection('auth_challenges')->updateOne($filter, ['$set' => ['consumed_at' => $now]], ['session' => $session]);
             abort_unless($consumed->getMatchedCount() === 1, 409);
-            // Serialize against authority publication in this same-server simulation.
-            // A changed pin causes rollback of consumption rather than admitting stale metadata.
-            foreach ($notices as $kind => $notice) {
-                $locked = $this->authority()->selectCollection('notices')->updateOne([
-                    '_id' => config('synthetic_m1.notice_namespace', 'runtime').':'.$kind,
-                    'version_id' => $notice['_id'], 'content_hash' => bin2hex($notice['content_hash']->getData()),
-                ], ['$inc' => ['admission_revision' => 1]], ['session' => $session]);
-                abort_unless($locked->getMatchedCount() === 1, 409);
-            }
+            SyntheticNoticeVersions::lock($db, $this->authority(), $notices, $session);
             $academic = $this->authority()->selectCollection('academic_catalogue')->updateOne([
                 '_id' => config('synthetic_m1.notice_namespace', 'runtime'),
                 'programDepartments.'.$data['programId'] => $data['departmentId'], 'yearLevels' => (int) $data['yearLevel'],
@@ -184,6 +176,7 @@ final class SyntheticRegistrationService
             }
             $accountState = new SyntheticAccountState($db);
             $accountState->bootstrap($accountState->context($id, $session), $session);
+            app(SyntheticIdentityRegistry::class)->bootstrap($id, $data['programId'], $session);
             $ledger->issued($allocation, $session);
             app(AccessDecisionAuditRecorder::class)->record(null, new ResourceScope('registration', $id), 'registration.verify', new AccessDecision(true, 'provisioned', 200), (string) Str::uuid(), $session);
             $session->commitTransaction();

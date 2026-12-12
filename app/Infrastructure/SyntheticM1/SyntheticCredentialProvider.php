@@ -69,7 +69,7 @@ final class SyntheticCredentialProvider extends EloquentUserProvider
 
         $database = app('db')->connection('mongodb')->getDatabase();
         $checkpoint = (new Database($database->getManager(), 'studentity_synthetic_m1_authority'))->selectCollection('accounts')->findOne(['_id' => (string) $user->getAuthIdentifier()]);
-        $currentCredential = $checkpoint && hash_equals($checkpoint['credential_fingerprint'] ?? '', SyntheticAccountState::fingerprint($rows));
+        $currentCredential = SyntheticAccountState::emailSafe($database, (string) $user->getAuthIdentifier()) && $checkpoint && hash_equals($checkpoint['credential_fingerprint'] ?? '', SyntheticAccountState::fingerprint($rows));
 
         return $user instanceof AuthenticatedUser && $user->exists && $validHash && $validPassword && $matches && $currentCredential;
     }

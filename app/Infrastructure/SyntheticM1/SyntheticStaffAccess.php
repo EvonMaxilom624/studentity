@@ -7,6 +7,7 @@ namespace App\Infrastructure\SyntheticM1;
 use App\Domain\Security\AccessDecision;
 use App\Domain\Security\AuthorizationContext;
 use App\Domain\Security\ResourceScope;
+use App\Domain\Security\SecurityStateUnavailable;
 use App\Infrastructure\Security\AccessDecisionAuditRecorder;
 use Illuminate\Support\Str;
 use MongoDB\BSON\Binary;
@@ -36,24 +37,80 @@ final class SyntheticStaffAccess
         return $this->clock ? ($this->clock)() : iterator_to_array($this->db()->command(['hello' => 1]), false)[0]['localTime'];
     }
 
+    /** Existing mutations retain their original, non-replayed transaction behavior. */
     public function run(callable $action): mixed
     {
-        $session = $this->db()->getManager()->startSession();
-        try {
-            $session->startTransaction(['readConcern' => new ReadConcern(ReadConcern::SNAPSHOT), 'writeConcern' => new WriteConcern(WriteConcern::MAJORITY)]);
-            $result = $action($session);
-            $session->commitTransaction();
+        return $this->transaction($action, false)[0];
+    }
 
-            return $result;
+    /** Immutable notice pins and unique acknowledgments; never replay the write body. */
+    public function runNoticeAcknowledgment(callable $action): mixed
+    {
+        return $this->transaction($action, true)[0];
+    }
+
+    /** A recovered audit commit does not authorize disclosure of a cached read DTO. */
+    public function runIdentityRead(callable $action): mixed
+    {
+        [$result, $recovered] = $this->transaction($action, true);
+
+        // One fresh read rechecks current authority and produces its own audit.
+        // No recursive recovery: an uncertain refresh is returned as HTTP503.
+        return $recovered ? $this->transaction($action, false, true)[0] : $result;
+    }
+
+    /** @return array{mixed, bool} */
+    private function transaction(callable $action, bool $recoverCommit, bool $freshRead = false): array
+    {
+        $manager = $this->db()->getManager();
+        $session = $manager->startSession();
+        $observation = $recoverCommit || $freshRead ? new SyntheticCommitObservation($session) : null;
+        if ($observation !== null) {
+            $manager->addSubscriber($observation);
+        }
+        try {
+            $options = ['readConcern' => new ReadConcern(ReadConcern::SNAPSHOT), 'writeConcern' => new WriteConcern(WriteConcern::MAJORITY)];
+            if ($recoverCommit || $freshRead) {
+                $options['maxCommitTimeMS'] = 1500;
+            }
+            $session->startTransaction($options);
+            $result = $action($session);
+            $recovered = false;
+            $attempts = $recoverCommit ? 3 : 1;
+            for ($attempt = 1; $attempt <= $attempts; $attempt++) {
+                try {
+                    $session->commitTransaction();
+
+                    if ($freshRead && $observation->failed) {
+                        throw new SecurityStateUnavailable('Fresh identity read encountered commit recovery.');
+                    }
+
+                    return [$result, $recovered || ($observation?->failed ?? false)];
+                } catch (Exception $error) {
+                    if (! $error->hasErrorLabel('UnknownTransactionCommitResult') || $attempt === $attempts) {
+                        throw $error;
+                    }
+                    // The driver may retry internally too. Retain this session
+                    // and transaction identity; never rerun an uncertain mutation.
+                    $recovered = true;
+                }
+            }
+            throw new \LogicException('Commit attempt bound exhausted.');
         } catch (\Throwable $error) {
-            if ($session->isInTransaction()) {
+            $uncertain = $error instanceof Exception && $error->hasErrorLabel('UnknownTransactionCommitResult');
+            if ($session->isInTransaction() && ! $uncertain) {
                 $session->abortTransaction();
             }
-            if ($error instanceof Exception && in_array($error->getCode(), [11000, 112], true)) {
+            if (! $uncertain && $error instanceof Exception && in_array($error->getCode(), [11000, 112], true)) {
                 abort(409);
             }
+            // Preserve unknown-commit labels for the closed HTTP problem mapping.
+            // Missing visible writes are not proof that this transaction aborted.
             throw $error;
         } finally {
+            if ($observation !== null) {
+                $manager->removeSubscriber($observation);
+            }
             $session->endSession();
         }
     }
@@ -80,6 +137,20 @@ final class SyntheticStaffAccess
             $age = $this->now()->toDateTime()->getTimestamp() - $local['mfa_verified_at']->toDateTime()->getTimestamp();
             abort_unless($age >= 0 && $age <= 300, 403);
         }
+
+        // Fence the exact sessions against concurrent logout/revocation, not only
+        // the account. Re-reading within a snapshot cannot observe later revokes.
+        $localFilter = ['_id' => $local['_id'], 'user_id' => $userId,
+            'session_digest' => new Binary(hex2bin($digest)), 'security_epoch' => $context->securityEpoch,
+            'revoked_at' => ['$exists' => false], '$expr' => ['$gt' => ['$expires_at', '$$NOW']]];
+        $authorityFilter = ['_id' => $digest, 'user' => $userId, 'epoch' => $context->securityEpoch,
+            'authorization' => $context->authorizationDigest(), 'revoked' => false,
+            '$expr' => ['$gt' => ['$expires', '$$NOW']]];
+        $localLock = $this->db()->selectCollection('user_sessions')->updateOne($localFilter,
+            ['$inc' => ['auth_admission_revision' => 1]], ['session' => $transaction]);
+        $authorityLock = $this->authority()->selectCollection('sessions')->updateOne($authorityFilter,
+            ['$inc' => ['auth_admission_revision' => 1]], ['session' => $transaction]);
+        abort_unless($localLock->getMatchedCount() === 1 && $authorityLock->getMatchedCount() === 1, 401);
 
         return $context;
     }

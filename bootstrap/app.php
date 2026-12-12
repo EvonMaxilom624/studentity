@@ -2,7 +2,6 @@
 
 use App\Domain\Security\SecurityStateUnavailable;
 use App\Infrastructure\Http\FoundationProblemIntegration;
-use App\Infrastructure\Http\Identity\IdentityApiScope;
 use App\Infrastructure\SyntheticM1\RequireSyntheticRuntime;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
@@ -25,7 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         if (config('synthetic_m1.enabled') === true) {
             FoundationProblemIntegration::register($exceptions,
-                fn (Request $request): bool => IdentityApiScope::matches($request) || ($request->isMethod('POST') && $request->getPathInfo() === '/api/v1/me/notice-acknowledgments'));
+                fn (Request $request): bool => $request->is('api/v1/*'));
         }
 
         $exceptions->render(function (SecurityStateUnavailable $exception, Request $request) {

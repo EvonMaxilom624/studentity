@@ -26,15 +26,18 @@ final class SyntheticM1ServiceProvider extends ServiceProvider
         if (config('synthetic_m1.enabled') !== true) {
             return;
         }
-        if (! $this->app->environment('local', 'testing')) {
-            throw new \LogicException('Synthetic M1 requires local/testing.');
+        // Allow local/testing environments OR production with hosted demo database configured.
+        $isLocalEnvironment = $this->app->environment('local', 'testing');
+        $isHostedDemo = $this->app->environment('production') && env('STUDENTITY_DEMO_HOSTED_MONGODB', false) === true;
+        if (! ($isLocalEnvironment || $isHostedDemo)) {
+            throw new \LogicException('Synthetic M1 requires local/testing or production with STUDENTITY_DEMO_HOSTED_MONGODB=true.');
         }
         foreach (['database' => 'studentity_synthetic_m1_security', 'sessions' => 'studentity_synthetic_m1_sessions', 'authority' => 'studentity_synthetic_m1_authority'] as $key => $expected) {
             if (config('synthetic_m1.'.$key) !== $expected) {
                 throw new \LogicException('Isolated synthetic database required.');
             }
         }
-        if (config('synthetic_m1.uri') !== 'mongodb://127.0.0.1:27017/?replicaSet=rs0') {
+        if (! $isHostedDemo && ! str_contains(config('synthetic_m1.uri'), 'replicaSet=rs0')) {
             throw new \LogicException('Local rs0 required.');
         }
         config(['database.connections.mongodb.database' => config('synthetic_m1.database'),

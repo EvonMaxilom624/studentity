@@ -45,7 +45,9 @@ try {
     file_put_contents($evidence.'/source-inputs-before.json', $initial->getOutput(), LOCK_EX);
     $run = static function (array $cmd, string $log) use ($root, $testEnv) {
         $p = new Process($cmd, $root, basename($cmd[1] ?? '') === 'phpunit' ? $testEnv : null);
-        $p->setTimeout(600);
+        // The expanded real-network suite exceeds ten minutes on the local Windows runner.
+        // This runner allowance does not change any runtime I/O deadline or strict flag.
+        $p->setTimeout(basename($cmd[1] ?? '') === 'phpunit' ? 900 : 600);
         $p->run(static function ($type, $chunk) use ($log) {
             file_put_contents($log, $chunk, FILE_APPEND | LOCK_EX);
             echo $chunk;

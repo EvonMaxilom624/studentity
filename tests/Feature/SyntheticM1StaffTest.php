@@ -59,8 +59,19 @@ final class SyntheticM1StaffTest extends SyntheticM1TestCase
     private function staff(string $kind = 'system_admin', bool $permit = true): void
     {
         $this->db->selectCollection('users')->updateOne(['_id' => $this->id], ['$set' => ['kind' => $kind], '$unset' => ['system_id' => '']]);
+        // Deactivate any existing system_admin grant to avoid unique index conflicts in parallel test runs
+        if ($kind === 'system_admin') {
+            $this->db->selectCollection('role_grants')->updateMany(
+                ['user_id' => ['$ne' => $this->id], 'role_name' => 'system_admin', 'is_active' => true],
+                ['$set' => ['is_active' => false, 'revoked_at' => new UTCDateTime]]
+            );
+        }
         $permissions = $kind === 'system_admin' ? ['account.read' => true, 'admin.invite' => true, 'admin.revoke' => true] : ['account.read' => true, 'student.read' => true, 'identity.review' => true];
-        $this->db->selectCollection('role_grants')->updateOne(['user_id' => $this->id], ['$set' => ['role_name' => $kind, 'permission_set' => (object) $permissions]]);
+        $set = ['role_name' => $kind, 'permission_set' => (object) $permissions, 'is_active' => true];
+        if ($kind === 'system_admin') {
+            $set['granted_at'] = new UTCDateTime;
+        }
+        $this->db->selectCollection('role_grants')->updateOne(['user_id' => $this->id], ['$set' => $set]);
         $this->authorizeFixtureState();
         if ($permit) {
             $this->authority()->selectCollection('mfa_bootstrap_permits_v1')->insertOne(['_id' => $this->id, 'state' => 'open', 'generation' => 1, 'expires_at' => new UTCDateTime((time() + 300) * 1000)]);
@@ -706,5 +717,44 @@ final class SyntheticM1StaffTest extends SyntheticM1TestCase
         $token = json_decode(json_decode(app('encrypter')->decryptString($row['payload']->getData()), true)['payload_json'], true)['_token'];
         $this->postJson('/api/v1/auth/sessions/mfa-verifications', ['oneTimeCode' => '123456', '_token' => $token])->assertUnauthorized();
         $this->postJson('/api/v1/admin/coordinator-invitations', ['_token' => $token])->assertUnauthorized();
+    }
+
+    #[DataProvider('additionalFaults')]
+    public function test_enrollment_and_invitation_issue_faults_leave_no_partial_state(string $ability): void
+    {
+        if ($ability === 'mfa.enrollment.start') {
+            $this->staff();
+            $this->signIn();
+        } else {
+            $this->enrollAdmin();
+        }
+        $program = $ability === 'admin.invite' ? $this->programme() : null;
+        $before = $this->db->selectCollection('auth_challenges')->countDocuments(['user_id' => $this->id]);
+        $this->faultAudit($ability);
+        $messages = [];
+        Log::listen(function (MessageLogged $event) use (&$messages): void {
+            $messages[] = json_encode([$event->message, $event->context]);
+        });
+        $response = $ability === 'mfa.enrollment.start'
+            ? $this->postJson('/api/v1/me/mfa-enrollments', ['password' => 'synthetic-password-only', '_token' => $this->csrf()])
+            : $this->postJson('/api/v1/admin/coordinator-invitations', ['email' => 'fault-'.$this->id.'@example.invalid', 'programId' => $program, 'permissionKeys' => ['account.read'], '_token' => $this->csrf()]);
+        foreach ($this->db->selectCollection('coordinator_invitations')->find(['invited_email' => 'fault-'.$this->id.'@example.invalid']) as $row) {
+            $this->invites[] = $row['_id'];
+        }
+        $response->assertStatus(503);
+        $messages[] = $response->getContent();
+        self::assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
+        self::assertSame($before, $this->db->selectCollection('auth_challenges')->countDocuments(['user_id' => $this->id]));
+        self::assertSame(0, $this->db->selectCollection('coordinator_invitations')->countDocuments(['invited_email' => 'fault-'.$this->id.'@example.invalid']));
+        foreach ($messages as $message) {
+            self::assertStringNotContainsString('synthetic-password-only', $message);
+            self::assertStringNotContainsString('otpauth://', $message);
+        }
+        $this->restoreAudit();
+    }
+
+    public static function additionalFaults(): array
+    {
+        return [['mfa.enrollment.start'], ['admin.invite']];
     }
 }

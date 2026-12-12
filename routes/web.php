@@ -11,3 +11,11 @@ Route::get('/m0/health', fn () => response()->json([
 ]))->name('m0.health');
 
 Route::view('/', 'studentity-m0');
+
+// M1: synthetic auth & identity console (IAM-01â€¦IAM-05). Only mounts when the synthetic
+// M1 routes are registered; otherwise the console renders an inert "runtime unavailable" block.
+Route::view('/synthetic/m1', 'studentity-m1');
+
+// Working local student demonstration, preserving both existing previews.
+Route::view('/demo', 'student-demo');
+Route::redirect('/demo/start', '/demo');

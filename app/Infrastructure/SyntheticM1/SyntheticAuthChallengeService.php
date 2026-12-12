@@ -75,7 +75,7 @@ final class SyntheticAuthChallengeService
             $context = $user && SyntheticAccountState::eligible($user, $kind === 'reset') ? (new SyntheticAccountState($this->db()))->context($user['_id'], $session) : null;
             if ($context) {
                 $checkpoint = $this->authority()->selectCollection('accounts')->findOne(['_id' => $context->userId], ['session' => $session]);
-                if (! $checkpoint || (int) $checkpoint['epoch'] !== $context->securityEpoch || ! hash_equals($checkpoint['authorization'], $context->authorizationDigest()) || ! hash_equals($checkpoint['credential_fingerprint'] ?? '', SyntheticAccountState::credentialFingerprint($this->db(), $context->userId, $session))) {
+                if (! SyntheticAccountState::emailSafe($this->db(), $context->userId, $session) || ! $checkpoint || (int) $checkpoint['epoch'] !== $context->securityEpoch || ! hash_equals($checkpoint['authorization'], $context->authorizationDigest()) || ! hash_equals($checkpoint['credential_fingerprint'] ?? '', SyntheticAccountState::credentialFingerprint($this->db(), $context->userId, $session))) {
                     $context = null; // Neutral inert start; never bless restored authorization.
                 } else {
                     (new SyntheticAccountState($this->db()))->checkpoint($context, $session);

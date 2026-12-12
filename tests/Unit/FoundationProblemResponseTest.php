@@ -174,4 +174,64 @@ final class FoundationProblemResponseTest extends TestCase
         $data = $response->getData(true);
         self::assertSame('permission_denied', $data['code']);
     }
+
+    /**
+     * §2 (IAM-06/07 uncertain-commit): a driver exception carrying the
+     * `UnknownTransactionCommitResult` label must be surfaced as a distinct 503
+     * RFC 7807 problem, never a 200, and never echo the raw driver message.
+     */
+    public function test_uncertain_commit_result_maps_to_503_transaction_problem(): void
+    {
+        $error = self::labeledDriverException('UnknownTransactionCommitResult', 'commit result unknown; internal detail');
+        $response = FoundationProblemResponse::render($error);
+
+        self::assertInstanceOf(JsonResponse::class, $response);
+        self::assertSame(503, $response->getStatusCode());
+        self::assertSame('application/problem+json', $response->headers->get('Content-Type'));
+        self::assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
+        $data = $response->getData(true);
+        self::assertSame('about:blank', $data['type']);
+        self::assertSame('Transaction commit result unknown', $data['title']);
+        self::assertSame(503, $data['status']);
+        self::assertSame('transaction_result_unknown', $data['code']);
+        self::assertTrue(Str::isUuid($data['correlationId']));
+        // Never echo the raw driver exception or any private message.
+        self::assertStringNotContainsString('internal detail', $response->getContent());
+    }
+
+    /** A driver exception labeled with something other than unknown-commit must not hit the branch. */
+    public function test_other_driver_label_falls_through_to_500(): void
+    {
+        $error = self::labeledDriverException('TransientTransactionError', 'transient detail');
+        $response = FoundationProblemResponse::render($error);
+
+        self::assertSame(500, $response->getStatusCode());
+        $data = $response->getData(true);
+        self::assertSame('internal_error', $data['code']);
+    }
+
+    /** Unlabeled driver exception behaves exactly as the pre-§2 floor: a 500. */
+    public function test_unlabeled_driver_exception_falls_through_to_500(): void
+    {
+        $response = FoundationProblemResponse::render(new \MongoDB\Driver\Exception\RuntimeException('driver detail'));
+
+        self::assertSame(500, $response->getStatusCode());
+        self::assertSame('internal_error', $response->getData(true)['code']);
+    }
+
+    /**
+     * Construct a concrete driver `RuntimeException` and attach the driver error
+     * label via its private `errorLabels` property (the driver interface has no
+     * public label factory), so `hasErrorLabel()` reports true exactly as it
+     * would for a real dropped-reply commit.
+     */
+    private static function labeledDriverException(string $label, string $message): \MongoDB\Driver\Exception\RuntimeException
+    {
+        $error = new \MongoDB\Driver\Exception\RuntimeException($message);
+        $property = new \ReflectionProperty($error, 'errorLabels');
+        $property->setAccessible(true);
+        $property->setValue($error, [$label]);
+
+        return $error;
+    }
 }

@@ -1,4 +1,7 @@
-FROM node:24-bookworm-slim AS frontend
+# Base images pinned to the current multi-arch manifest-list digest (10 Dec 2026, Docker Hub).
+# Two builds of the same commit now resolve to identical base images on any platform,
+# making the owner's "sign the exact image by digest" decision reproducible.
+FROM node:24-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8 AS frontend
 WORKDIR /build
 
 COPY package.json package-lock.json ./
@@ -7,9 +10,9 @@ COPY vite.config.ts tsconfig.json ./
 COPY resources/ resources/
 RUN npm run build && test -f public/build/manifest.json
 
-FROM composer:2 AS composer
+FROM composer:2@sha256:faffbcaa22e8687143d4d26d474105f78a9ab13cd2835e3292b52d2768d75e50 AS composer
 
-FROM php:8.4-apache-bookworm
+FROM php:8.4-apache-bookworm@sha256:4920870fe522bc33b79781364545992d5a2c7f2a80ae06ff3ac657c486f2b8fb
 WORKDIR /var/www/html
 
 RUN apt-get update \

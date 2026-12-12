@@ -9,6 +9,7 @@ use App\Infrastructure\Security\MongoAuthorizationRepository;
 use App\Infrastructure\SyntheticM1\SyntheticAuthenticationAudit;
 use App\Infrastructure\SyntheticM1\SyntheticAuthority;
 use App\Infrastructure\SyntheticM1\SyntheticLoginLimiter;
+use App\Infrastructure\SyntheticM1\SyntheticNoticeVersions;
 use App\Infrastructure\SyntheticM1\SyntheticSecuritySchema;
 use App\Providers\SyntheticM1ServiceProvider;
 use Illuminate\Support\Str;
@@ -132,7 +133,7 @@ final class SyntheticM1RuntimeTest extends SyntheticM1TestCase
             $this->db->selectCollection('official_notice_versions')->insertOne(['_id' => $version, 'document_kind' => $kind, 'version_label' => $this->id,
                 'content_hash' => new Binary($hash), 'effective_at' => new UTCDateTime((time() - 10) * 1000),
                 'approval_id' => (string) Str::uuid(), 'stored_object_id' => (string) Str::uuid(), 'status' => 'active', 'schema_version' => 1]);
-            $authority->selectCollection('notices')->updateOne(['_id' => $this->id.':'.$kind], ['$set' => ['version_id' => $version, 'content_hash' => bin2hex($hash), 'fixture_owner' => $this->id]], ['upsert' => true]);
+            $authority->selectCollection('notices')->updateOne(['_id' => $this->id.':'.$kind], ['$set' => ['version_id' => $version, 'content_hash' => bin2hex($hash), 'metadata_hash' => SyntheticNoticeVersions::metadataHash($this->db->selectCollection('official_notice_versions')->findOne(['_id' => $version])), 'fixture_owner' => $this->id]], ['upsert' => true]);
         }
         $body = ['noticeVersion' => $this->id, 'termsVersion' => $this->id, 'acknowledged' => true, '_token' => $token];
         $this->postJson('/api/v1/me/notice-acknowledgments', $body)->assertOk();

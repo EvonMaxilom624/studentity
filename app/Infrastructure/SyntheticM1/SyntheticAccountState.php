@@ -70,8 +70,19 @@ final class SyntheticAccountState
         ], ['session' => $session]);
     }
 
+    /** Recovery pins survive application-only restores; legacy enrolled fixtures have no email pin. */
+    public static function emailSafe(Database $database, string $userId, ?Session $session = null): bool
+    {
+        $row = (new Database($database->getManager(), 'studentity_synthetic_m1_authority'))->selectCollection('accounts')->findOne(['_id' => $userId], $session ? ['session' => $session] : []);
+
+        return $row && ! isset($row['recovery_hold']) && (! isset($row['email_fingerprint']) || hash_equals($row['email_fingerprint'], SyntheticRecoveryService::emails($database, $userId, $session)));
+    }
+
     public function checkpoint(AuthorizationContext $context, Session $session): void
     {
+        if (! self::emailSafe($this->database, $context->userId, $session)) {
+            throw new SecurityStateUnavailable('Recovered email checkpoint mismatch.');
+        }
         $accounts = (new Database($this->database->getManager(), 'studentity_synthetic_m1_authority'))->selectCollection('accounts');
         $locked = $accounts->updateOne([
             '_id' => $context->userId, 'epoch' => $context->securityEpoch, 'authorization' => $context->authorizationDigest(),

@@ -11,6 +11,7 @@ use App\Domain\Security\AuthorizationContext;
 use App\Domain\Security\ResourceScope;
 use App\Domain\Security\SecurityStateUnavailable;
 use App\Infrastructure\Security\AccessDecisionAuditRecorder;
+use App\Infrastructure\SyntheticM1\SyntheticNoticeVersions;
 use App\Infrastructure\SyntheticM1\SyntheticRegistrationCrypto;
 use App\Infrastructure\SyntheticM1\SyntheticRegistrationService;
 use Illuminate\Support\Facades\Log;
@@ -23,6 +24,7 @@ use Monolog\Handler\TestHandler;
 use Monolog\Logger;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpKernel\Exception\HttpException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\Process\Process;
 use Tests\Support\SyntheticM1TestCase;
 
@@ -48,7 +50,7 @@ final class SyntheticM1RegistrationTest extends SyntheticM1TestCase
             $this->db->selectCollection('official_notice_versions')->insertOne(['_id' => $version, 'document_kind' => $kind, 'version_label' => $this->id,
                 'content_hash' => new Binary($hash), 'effective_at' => new UTCDateTime((time() - 10) * 1000), 'approval_id' => (string) Str::uuid(),
                 'stored_object_id' => (string) Str::uuid(), 'status' => 'active', 'schema_version' => 1]);
-            $this->authority->selectCollection('notices')->insertOne(['_id' => $this->id.':'.$kind, 'version_id' => $version, 'content_hash' => bin2hex($hash), 'fixture_owner' => $this->id]);
+            $this->authority->selectCollection('notices')->insertOne(['_id' => $this->id.':'.$kind, 'version_id' => $version, 'content_hash' => bin2hex($hash), 'metadata_hash' => SyntheticNoticeVersions::metadataHash($this->db->selectCollection('official_notice_versions')->findOne(['_id' => $version])), 'fixture_owner' => $this->id]);
         }
         $this->input = ['email' => 'registration-'.$this->id.'@example.invalid', 'password' => 'synthetic-registration-password', 'programId' => $program,
             'departmentId' => $department, 'yearLevel' => 1, 'classification' => 'Incoming Freshman', 'termsVersion' => $this->id, 'noticeVersion' => $this->id, 'acknowledged' => true];
@@ -66,6 +68,7 @@ final class SyntheticM1RegistrationTest extends SyntheticM1TestCase
                         (new Client(config('synthetic_m1.uri')))->selectDatabase(config('synthetic_m1.sessions'))->selectCollection('envelopes_v1')->deleteOne(['_id' => $digest]);
                     }
                     $this->authority->selectCollection('accounts')->deleteOne(['_id' => $id]);
+                    $this->authority->selectCollection('identity_subjects_v1')->deleteOne(['_id' => $id]);
                     foreach (['user_emails', 'credentials', 'role_grants', 'notice_acknowledgments', 'user_sessions'] as $name) {
                         $this->db->selectCollection($name)->deleteMany(['user_id' => $id]);
                     }
@@ -418,6 +421,36 @@ final class SyntheticM1RegistrationTest extends SyntheticM1TestCase
         self::assertFalse(isset($this->db->selectCollection('auth_challenges')->findOne(['_id' => $id])['consumed_at']));
     }
 
+    #[DataProvider('localNoticeChanges')]
+    public function test_local_notice_change_after_resolution_cannot_provision_a_student(string $kind): void
+    {
+        [$id] = $this->begin();
+        $code = $this->code($id);
+        $service = new SyntheticRegistrationService(app(SyntheticRegistrationCrypto::class), app(SystemIdIssuer::class), function () use ($kind): void {
+            $pin = $this->authority->selectCollection('notices')->findOne(['_id' => $this->id.':terms']);
+            $change = match ($kind) {
+                'retired' => ['status' => 'retired'],
+                'content' => ['content_hash' => new Binary(hash('sha256', 'different-test-content', true))],
+                'future' => ['effective_at' => new UTCDateTime((time() + 300) * 1000)],
+            };
+            $this->db->selectCollection('official_notice_versions')->updateOne(['_id' => $pin['version_id']], ['$set' => $change]);
+        });
+        $status = 200;
+        try {
+            $service->verify($id, $code);
+        } catch (HttpExceptionInterface $e) {
+            $status = $e->getStatusCode();
+        }
+        self::assertSame(409, $status);
+        self::assertNull($this->db->selectCollection('users')->findOne(['_id' => $id]));
+        self::assertFalse(isset($this->db->selectCollection('auth_challenges')->findOne(['_id' => $id])['consumed_at']));
+    }
+
+    public static function localNoticeChanges(): array
+    {
+        return [['retired'], ['content'], ['future']];
+    }
+
     public function test_issuer_outage_leaves_the_challenge_unconsumed_and_no_account(): void
     {
         [$id,$token] = $this->begin();
@@ -438,5 +471,35 @@ final class SyntheticM1RegistrationTest extends SyntheticM1TestCase
         self::assertNull($this->db->selectCollection('users')->findOne(['_id' => $id]));
         self::assertFalse(isset($this->db->selectCollection('auth_challenges')->findOne(['_id' => $id])['consumed_at']));
         self::assertNull($this->authority->selectCollection('system_ids_v1')->findOne(['_id' => $id]));
+    }
+
+    #[DataProvider('publicationMetadata')]
+    public function test_registration_rejects_locally_substituted_publication_metadata(string $field): void
+    {
+        $pin = $this->authority->selectCollection('notices')->findOne(['_id' => $this->id.':terms']);
+        $value = match ($field) {
+            'version_label' => 'substituted-'.substr($this->id, 0, 20),'effective_at' => new UTCDateTime((time() - 120) * 1000),default => (string) Str::uuid()
+        };
+        $this->db->selectCollection('official_notice_versions')->updateOne(['_id' => $pin['version_id']], ['$set' => [$field => $value]]);
+        $input = $this->input;
+        if ($field === 'version_label') {
+            $input['termsVersion'] = $value;
+        }
+        try {
+            $r = $this->postJson('/api/v1/auth/registrations', $input + ['_token' => $this->csrf()]);
+            if ($r->status() === 200) {
+                $this->registrations[] = $r->json('challengeId');
+            }
+            $r->assertStatus(409);
+        } finally {
+            if ($field === 'version_label') {
+                $this->db->selectCollection('official_notice_versions')->deleteOne(['_id' => $pin['version_id']]);
+            }
+        }
+    }
+
+    public static function publicationMetadata(): array
+    {
+        return [['approval_id'], ['stored_object_id'], ['version_label'], ['effective_at']];
     }
 }

@@ -31,8 +31,11 @@ final class SyntheticSessionStart extends StartSession
 
     public function handle($request, Closure $next)
     {
-        if (! config('synthetic_m1.enabled') || ! app()->environment('local', 'testing')) {
-            throw new \LogicException('Encrypted HTTP lab requires testing.');
+        // Allow local/testing environments OR production with hosted demo database configured.
+        $isLocalEnvironment = app()->environment('local', 'testing');
+        $isHostedDemo = app()->environment('production') && env('STUDENTITY_DEMO_HOSTED_MONGODB', false) === true;
+        if (! config('synthetic_m1.enabled') || ! ($isLocalEnvironment || $isHostedDemo)) {
+            throw new \LogicException('Encrypted HTTP lab requires testing or production with STUDENTITY_DEMO_HOSTED_MONGODB=true.');
         }
         RequireSyntheticRuntime::admit($request);
         $request->attributes->set('lab.starts', $request->attributes->get('lab.starts', 0) + 1);
@@ -42,16 +45,26 @@ final class SyntheticSessionStart extends StartSession
                     throw new SessionFenceRejected('Unsupported session request.');
                 }
 
-                return parent::handle($request, fn ($request) => (new BindSyntheticGuard)->handle($request, function ($request) use ($next) {
+                $response = parent::handle($request, fn ($request) => (new BindSyntheticGuard)->handle($request, function ($request) use ($next) {
                     $response = $next($request);
                     $exception = $response->exception ?? null;
-                    if ($exception instanceof SessionFenceRejected || $exception instanceof MongoDriverException) {
+                    if ($exception instanceof SessionFenceRejected || ($exception instanceof MongoDriverException && ! $exception->hasErrorLabel('UnknownTransactionCommitResult'))) {
                         throw $exception;
                     }
                     $this->persist = $response->getStatusCode() < 500;
 
                     return $response;
                 }));
+                // Session and CSRF middleware may attach cookies after exception
+                // rendering. Close error transport at this outer session boundary.
+                if ($response->getStatusCode() >= 400) {
+                    foreach ($response->headers->getCookies() as $cookie) {
+                        $response->headers->removeCookie($cookie->getName(), $cookie->getPath(), $cookie->getDomain());
+                    }
+                    $response->headers->set('Cache-Control', 'no-store');
+                }
+
+                return $response;
             } finally {
                 $this->handler?->close();
             }
@@ -94,6 +107,6 @@ final class SyntheticSessionStart extends StartSession
 
     private function problem(int $status, string $code): Response
     {
-        return response()->json(['type' => 'about:blank', 'title' => 'Session unavailable', 'status' => $status, 'code' => $code, 'correlationId' => (string) Str::uuid()], $status, ['Content-Type' => 'application/problem+json']);
+        return response()->json(['type' => 'about:blank', 'title' => 'Session unavailable', 'status' => $status, 'code' => $code, 'correlationId' => (string) Str::uuid()], $status, ['Content-Type' => 'application/problem+json', 'Cache-Control' => 'no-store']);
     }
 }

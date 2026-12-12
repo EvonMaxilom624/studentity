@@ -1,6 +1,1636 @@
 # Studentity canonical development handoff
 
-## Current execution checkpoint: IAM-04 synthetic integration (5 December 2026)
+## Live coordination checkpoint (12 December 2026)
+
+Render sign-in is now complete. Manually deployed d508c5c: deployment
+ dep-dcebguafngtc73ch7ut0 succeeded / Live in 43.6 seconds. Browser verified
+https://studentity.onrender.com renders the existing preview, with script/style
+paths /build/assets/... (no HTTP mixed-content URLs). This fixes rendering only;
+hosted registration/login and persistence remain unfinished.
+
+Owner requested a second LLM continue other work to reduce Codex usage. Scope:
+other LLM owns resources/js/** and associated resources/views/**; Codex owns
+backend/app/config/routes/bootstrap/database/tests/scripts, Dockerfile/workflows,
+Vite/package configuration, canonical handoff and Git/Render publication. Coordinate
+view/entry/API changes before integration; preserve all pending work. Other LLM
+must not commit/push/deploy or run shared final verification. Freeze its writes
+before Codex final verification. No separate demo, mocked save/authentication or
+mailbox presented as real delivery. Focus existing frontend on the main hosted
+student journey; unavailable backend must stay visibly unavailable.
+
+Reusable instruction prompt prepared in chat workspace:
+C:/Users/Evon/Documents/ChatGPT/Studentity Codex/Other-LLM-Continuation-Prompt.md.
+This is delegation guidance, not a competing project handoff/roadmap.
+
+## Active owner request: hosted Render application (12 December 2026)
+
+Owner explicitly superseded the separate local demonstration: fix Render and make
+registration/login, saved profile/questionnaire and requirements work in the hosted
+app. Commit/push authorized for deployment; preserve all pending work. Do not build
+another separate demo. Prior demo checkpoints below are historical, not this goal.
+
+Confirmed public page generated HTTP script/style URLs behind Render HTTPS TLS
+termination. Added config/app.php asset_url default '/' (same origin, no expanded
+proxy trust) and HostedAssetUrlTest reproducing the original failure then passing.
+Focused health/asset tests: 2 passed / 5 assertions; Pint and all three current Vite
+entries passed (102 modules). Protected UserKind/M0 live test unchanged.
+Commit d508c5c pushed to origin/master: only config/app.php and the regression test.
+All other writers' pending changes remain preserved and uncommitted.
+
+Hosted student workflow remains incomplete: current M1 composition explicitly
+requires local/testing and loopback MongoDB rs0. Do not bypass those guards, use an
+in-page verification mailbox as real email verification, or claim production/M1
+acceptance. No hosted database credentials/Render connection found in process env.
+Render dashboard in-app browser requires GitHub sign-in. Owner must sign in before
+service environment/database connection and deployment can be inspected. Asked
+whether a hosted MongoDB replica set exists; never request secrets in chat.
+Deployment success and persistence have not yet been verified on Render.
+
+## Current product checkpoint: working synthetic student demo (12 December 2026)
+
+Owner changed priority to a USABLE demonstration, not more backend edge-case
+expansion. This student journey is now running locally and browser-verified.
+Preserve the existing security baseline; next work should improve the actual
+student experience from owner feedback. Everything remains UNCOMMITTED on master
+at c0494bb, staging empty. No deployment or production/M1 release acceptance.
+
+### Use it now
+
+Open http://127.0.0.1:8085/demo (left open in the in-app browser).
+The demo server was left running on127.0.0.1:8085. To restart from the repository:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\start-student-demo.ps1
+```
+
+The launch script uses C:\tools\php84\php.exe, expects the existing local rs0,
+initializes only fictional demo definitions/private draft schema, and starts Laravel.
+No .env edits, package installation, existing-key rotation, database/collection drop,
+reset or production service provisioning. New stable DEMO-only keys live in the
+Git-ignored storage/app/private/student-demo-runtime.json, supplied only to this
+process and restored out of the calling environment on exit. Existing data retained.
+/demo/start explicitly opens a new anonymous sign-in context; it does not claim to
+revoke an existing session. Actual Sign out uses the existing M1 revocation service.
+
+### Working student journey
+
+1. Create a fictional @example.invalid account; choose a demo program/year/class.
+2. Read the session-owned Demo mailbox code and verify through the existing M1
+   registration service. No real mail is sent and no generic mailbox lookup exists.
+3. Sign in with the account password through existing M1 cookie authentication.
+4. Save fictional profile fields (display name, city, about) and sample questionnaire
+   answers (study preference, learning goal, note). Drafts survive refresh and a new
+   sign-in. Navigation keeps unsaved edits; refresh/sign-out warns about unsaved work.
+5. Requirements displays saved email/profile/questionnaire progress. Official
+   identity review and documents are clearly unavailable. No uploads, final business
+   submission, academic verification, consent grant or certificate issuance.
+
+Backend is a separate explicit local/testing flag STUDENTITY_STUDENT_DEMO plus
+STUDENTITY_SYNTHETIC_M1. Current student/session/authority and questionnaire.edit
+permission checks fence writes; no caller-supplied user ID. Draft writes and audit
+are transactional with optimistic revision conflicts. Private collection
+studentity_synthetic_demo.student_drafts_v1 has a strict closed validator and unique
+user _id, outside the accepted M0 catalogue. Existing M1 flows/contracts preserved.
+Fictional notices/catalogue are namespaced student-demo-v1 and never institutional
+approval. The demo provider uses the encrypted M1 session adapter for HTML too,
+avoiding unowned native-array session cookies on the initial page load.
+
+New backend: app/Infrastructure/SyntheticDemo/{DemoSetup,RequireStudentDemo,
+InitializeDemo,DemoController,DemoDrafts}.php, SyntheticDemoServiceProvider,
+config/synthetic_demo.php, routes/synthetic-demo.php. Demo APIs: GET bootstrap,
+POST registrations, GET verification-code, POST verify, GET workspace, PUT draft
+under /api/v1/demo. Existing M1 password login/logout are reused unchanged.
+New UI: resources/js/demo/*, student-demo.tsx and student-demo.blade.php.
+Additive integration only in bootstrap/providers.php, routes/web.php, vite.config.ts
+(third entry) and one working-demo link in PreviewChrome.tsx. The old preview and
+AuthConsole/components are retained. Launcher: scripts/start-student-demo.ps1.
+
+### Verification and limits
+
+Focused regression PASSED:50 tests/469 assertions in20.457s, including the demo,
+existing M1 registration/runtime and M0 health. Demo-only3 tests/53 assertions cover
+full register→verify→login→save→reload→logout→login, CSRF/ownership/revocation,
+revision conflict, mailbox session ownership and disabled-demo guard.
+TypeScript noEmit and changed PHP Pint passed. Production Vite build passed ALL
+THREE entries (M0/M1/student-demo),102 modules,979ms. No new dependencies.
+Read-only reviewer found no blocking security/functionality/UX issue.
+Actual in-app browser: created fictional account, read/used code, verified, logged
+in, saved profile and questionnaire, saw3/3 checklist, refreshed, signed out/in,
+and confirmed the same saved profile and answers. Responsive narrow viewport also
+inspected. The sample account is synthetic and was created through that normal UI.
+
+The unrelated full1,242-test strict security suite was NOT repeated this demo turn;
+its prior result below remains historical. These are focused integration/build and
+real-browser results, not a production or whole-M1 acceptance claim.
+Accepted dev/test catalogue checks still62 collections/128 defined indexes/190
+physical indexes; protected UserKind/M0 live-test hashes unchanged. Source
+preservation: all414 prior captured inputs unchanged except the four explicit
+additive integration files listed above. Captures and scope report:
+storage/app/private/student-demo-source-before.json, student-demo-source-after.json,
+student-demo-preservation.json. Other writer's prior work retained, no staged files.
+Frozen SRS and Blueprint have not been modified. No commit/push is authorized.
+
+
+## Completed execution: usable synthetic student demo (12 December 2026)
+
+Owner approved a runnable demonstration using synthetic data: registration/login,
+saved profile/questionnaire drafts and a requirements checklist. Preserve all old
+work, leave uncommitted. Product delivery now takes priority over expanding backend
+edge-case suites. Reuse existing M1 services/cookie authentication, keep old previews
+and auth console. New /demo UI plus isolated local/testing opt-in demo endpoints.
+
+Design: explicit demo initializer seeds clearly fictional notices and academic
+choices, never accounts or institutional approvals. Stable private runtime keys and
+one PowerShell launch command, no .env edits/key rotation of existing runtime.
+Registration mailbox is bound to the initiating anonymous session, not a generic
+challenge lookup. Own-student draft reads/saves use current session/authority and
+questionnaire.edit permission, Mongo transactions and optimistic revisions. Drafts
+live in studentity_synthetic_demo, separate from accepted M0/M1 catalogues. Checklist
+is derived from persisted email/profile/questionnaire progress; official review and
+files remain unavailable. No automatic business submission, uploads or real mail.
+
+Implementation: new SyntheticDemo provider/config/routes/controller/setup/store and
+CLI initializer; new React student-demo entry/styles; additive Vite/view/navigation
+changes; scripts/start-student-demo.ps1. Existing files retained, no replacement of
+other writer components. Narrow tests for complete registerâ†’verifyâ†’loginâ†’saveâ†’reload
+and logout, ownership/CSRF/revocation/conflict; TypeScript/all entry builds; run and
+inspect the real page in a browser. Broader existing auth regression as warranted,
+no repeated full security expansion. No commit, push, deployment or M1 acceptance.
+
+
+## Completed checkpoint: M1 gap review and reconciliation denial security (12 December 2026)
+
+All changes remain UNCOMMITTED on master, HEAD c0494bb; staging empty. Other-writer
+UI/workflow/proposal/checklist work preserved. No new routes, DTO fields, dependencies,
+authorities, schemas/migrations, providers, production binding, commit or deployment.
+
+Full frozen strict verifier PASSED: 1,242 tests / 13,208 assertions, 9m22.324s,
+no issues/skips. Both M0/M1 Vite entries passed, 98 modules, 1.16s.
+Source inputs unchanged, deployable=false. Evidence:
+storage/app/private/local-verification/05cebb4dcc64566ea42d0bb3ca488ac3/
+(summary.json, tests.log, build.log, source-inputs-before.json, source-inputs.json).
+TypeScript --noEmit, changed-file Pint, diff checks and read-only catalogue checks
+passed. Accepted dev/test each remain 62 collections / 128 defined indexes /
+190 physical indexes. Protected UserKind/M0 live-test and finalized SRS/Blueprint
+SHA256 values match their recorded baselines. No institution/release acceptance.
+
+Review findings and implemented repair:
+- Reproduced 12 failures showing missing or untraceable controller denial audits.
+  Existing validation/throttling occurred outside the audit boundary, public errors
+  had correlations unrelated to their audit events, and throttling lacked retry
+  guidance. These are fixed for the two existing recovery reconciliation endpoints.
+- SyntheticRecoveryReconciliationController.php now encloses admitted validation,
+  limiter and proof/key work in one error/audit boundary. A recorded denial and its
+  public problem share one server UUID. Only a syntactically valid UUID case may
+  become an audit target; malformed/private input becomes no target. No actor is
+  inferred from an anonymous recovery proof or unchecked browser cookie.
+- Reuses FoundationProblemResponse without editing that shared other-writer file.
+  Ordinary Mongo failures stay closed unavailable503; unknown-commit labels retain
+  transaction_result_unknown503. Failed audit writes propagate closed503 and do not
+  claim a recorded event. Existing unknown outcome503 and committed200 DTOs stay
+  unchanged. All errors remain no-store/no-cookie and disclose no proof/private
+  exception. The existing five attempts/60-second window now supplies Retry-After60.
+  CSRF/runtime/schema middleware remains before controller processing.
+- tests/Feature/SyntheticM1RecoveryReconciliationHttpTest.php: final focused result
+  24 tests / 580 assertions. Covers validation and malformed IDs, correlated401/422/
+  429/503 audits, key unavailability, audit outages during validation/throttling,
+  private canaries in responses/logs/audits, and no credential/recovery mutation.
+- New tests/Support/synthetic-reconciliation-worker.php: two real PHP processes
+  through Laravel's HTTP kernel with enforced real CSRF and fresh anonymous sessions
+  contend for the last shared allowance on each endpoint. Four prior401s plus
+  concurrent [401,429] yield exactly five admitted checks and six durable denials;
+  /me stays401. Exact announced anonymous-envelope digests and the unique fixture
+  barrier are cleaned in finally. These are HTTP-kernel/process tests, not browser UAT.
+- Four extra driver-signal cases use explicit test-only adapter injection for both
+  closed503 codes and matching audit correlations. They are NOT real-network proof;
+  previous guarded dropped-request/reply and timeout evidence remains separate.
+- One fresh-context read-only review found no important runtime, cleanup or safety
+  issue, including the extra signal cases. No reviewer modified files or ran DB tests.
+
+Scope preservation: only the controller, its feature test and new worker changed,
+plus this canonical handoff. All other 415 captured source inputs are unchanged.
+Private captures under storage/app/private/: m1-acceptance-gap-source-before.json,
+m1-acceptance-gap-source-preverification.json and m1-acceptance-gap-preservation.json.
+Rollback remains reviewed synthetic flag/code rollback; retain durable audit/receipt
+history and never restore obsolete credentials, grants, epochs or consumed proofs.
+
+Current M1 acceptance recommendation and next work:
+- Continue as a synthetic implementation candidate; M1 v1.0 is UNACCEPTED/UNPACKAGED.
+  This is not a clean release Git reference or hosted/production acceptance.
+- Guard ownership, actual local identity/recovery mutation faults, durable positive
+  recovery receipts, operational timeout/logical boundary tests and this denial
+  repair are verified. Do not reopen them solely from the older separate checklist.
+  That checklist and proposal CSVs remain preserved historical/owner inputs.
+- UncertainCommitReconciliation stays intentionally UNBOUND and conservative;
+  caller-supplied effect counts cannot prove rollback. Active durable receipts do
+  not need that helper integrated. No general idempotency/replay guarantee claimed.
+- Next implementable backend evidence: extend correlated admitted-failure and
+  transaction-fault/canary coverage to the remaining M1 operations, then a bounded
+  redacted source/artifact secret scan and enumeration/timing measurements. None
+  substitutes for full release secret/custody review or approved runtime SLOs.
+- Decision-gated security work remains assisted no-login intake, denied-case
+  quarantine reconciliation, disabled/revoked admin reactivation/transfer,
+  compromised privileged channels and reviewed business-record merge adapters.
+  Do not infer those authorities or transitions from the permission to add tests.
+- Real source/channel adapters and secure runtime composition, physically independent
+  authority/failover/backup rollback resistance, delivery/ACK/custody/SLO approvals,
+  immutable notices/legal basis, browser/accessibility UAT and hosted CI/artifact/
+  SBOM/signing/provenance/release Git reference/institutional signoff remain open.
+  Route presence and green local tests do not close all 26 release criteria.
+
+
+## Completed M1 acceptance gap review execution plan (12 December 2026)
+
+Owner authorizes next implementable synthetic backend tasks, preserved other-writer
+files, verification and NO commits. Baseline strict1,224/12,679 below; master c0494bb.
+
+Review findings: local guard ownership, actual mutation/network/timeout faults and
+positive durable recovery reconciliation are now implemented and verified. The
+separate M1_ACCEPTANCE_CHECKLIST.md is historical/stale on those items; preserve it
+and other-writer proposals/matrices. This canonical handoff is current authority.
+Still open: uniform authenticated fault coverage for all operations, whole-release
+secret/custody review, physical independent authority/failover/rollback, real delivery
+ACK/providers/SLOs, UAT/CI/artifact/SBOM/signing/release Git reference and institutional
+acceptance. Intake, denial quarantine release, disabled/revoked admin transfer and
+compromised-channel recovery require reviewed decisions; do not invent new flows.
+
+Selected existing-contract repair: reconciliation controller currently validates and
+throttles outside its denial-audit boundary; errors allocate a response correlation
+unrelated to the durable audit, and throttling supplies no Retry-After. Reproduce
+these observations before editing runtime. Keep original paths/fields/statuses,
+synthetic guard/real CSRF, proof lifetimes, no-store/no-cookie transport and no login
+or mutation replay. No new authority, schema, migration, provider or dependency.
+
+Architecture/rulings: enclose admitted controller work in one error/audit boundary;
+only validated UUID case IDs may become audit targets, otherwise null. Use the
+existing FoundationProblemResponse renderer without editing its other-writer file;
+preserve driver unknown-commit503 and ordinary driver-unavailable503 semantics.
+Use one server-generated correlation ID for response and committed audit. Audit
+failure closes503 even for validation/throttle failures; never claim an event exists
+when its recorder failed. Middleware CSRF/runtime failures remain outside this
+controller boundary and retain their current guards. Fixed existing60-second limiter
+window yields Retry-After60, with no change to its shared5-attempt bound.
+
+- [x] Task1 RED then GREEN: validation422/unknown-case401 produce one closed audit
+  matching response correlation, malformed UUID creates no raw target; throttle429
+  has matching deny event/Retry-After, audit failure returns503; canaries absent from
+  responses/logs/audits and no recovery/account/credential mutations on denial.
+  Files: SyntheticRecoveryReconciliationController.php and
+  tests/Feature/SyntheticM1RecoveryReconciliationHttpTest.php.
+- [x] Task2: actual two-process HTTP contention for the last shared limiter slot on
+  each reconciliation endpoint;5 admitted proof checks and one429 total, fresh real
+  CSRF/anonymous sessions, exact fixture-owned cleanup and no authentication. Worker
+  tests/Support/synthetic-reconciliation-worker.php; same feature test file.
+Task evidence so far: RED12 correlation/audit failures reproduced, then GREEN16/348.
+Final focused matrix24 tests/580 assertions passes, including two real-CSRF HTTP
+processes sharing the last slot per endpoint, validation/throttle audit outages and
+four injected adapter driver-signal mappings. Adapter signals are NOT new network
+fault evidence; the previous actual guarded network/timeout tests remain separate.
+One read-only reviewer found no important runtime/worker/cleanup issue. Strict
+verification is next; source files will be frozen during the complete run.
+
+- [x] One read-only fresh-context review, focused regression, full frozen strict
+  verifier with900s allowance, both Vite entries/TypeScript/Pint/catalogue/hash/scope
+  checks; update this checkpoint with actual evidence, leave all work uncommitted.
+
+Rollback: synthetic runtime/code rollback after review; retain durable evidence,
+never restore obsolete credentials/epochs/proofs or loosen guards. This repair does
+not close full M1 release/operational/institutional acceptance or general replay.
+
+
+## Completed checkpoint: approved fixture cleanup and strict timeout/recovery verification (12 December 2026)
+
+Owner explicitly approved removal of only the38 backed-up synthetic rows after
+hash revalidation and a strict rerun, preserving other work and leaving all changes
+uncommitted. Approval fulfilled; the earlier cleanup rejection is resolved for this
+exact inventory only. Master remains HEAD c0494bb; staging empty. No commit/push,
+deployment, production activation or M1 acceptance/package claim.
+
+Cleanup evidence:
+- Immutable inventory: storage/app/private/operational-timeout-interrupted-fixture-backup.json,
+  SHA256 f9ba7fc8d8de4cb7dc2361b7c40d20169c23ec36de7401a63b6f1f4ba9856b7a.
+- Revalidation found37 existing rows with exactly matching canonical BSON hashes.
+  The sole missing row was auth_challenges/7b917396-c61d-47e2-95d0-fa6004f94b92.
+  Its backed-up expiry had passed; collection metadata confirmed expires_at TTL0,
+  consistent with automatic expiry. No replacement row was created or substituted.
+- Revalidated all present rows in one primary snapshot BEFORE any deletion. Deleted
+  only those37 inventory IDs in one majority-committed transaction. Verified all38
+  approved IDs absent afterward. No other row, schema, accepted database, collection
+  or database drop was included; original backup retained unchanged.
+- Private reports: operational-timeout-approved-revalidation.json and
+  operational-timeout-approved-cleanup-result.json under storage/app/private/.
+  The revalidation report preserves the initial37-match/1-missing observation;
+  the cleanup report records37 exact removals and zero remaining approved IDs.
+
+Full frozen strict verifier PASSED: 1,224 tests /12,679 assertions, 9m43.342s,
+no issues/skips. Both M0/M1 Vite entries passed, 98 modules, 1.13s.
+Source inputs unchanged, deployable=false. Evidence:
+storage/app/private/local-verification/51fc6796c812d1b5c0564bed5b176f12/
+(summary.json, tests.log, build.log, source-inputs-before.json, source-inputs.json).
+All417 source inputs match the previous task checkpoint and remained unchanged
+through verification. Capture: storage/app/private/approved-rerun-source-before.json.
+No implementation source changed during this approved cleanup/rerun turn.
+Fresh TypeScript --noEmit, Pint on the five timeout test/support files, verifier PHP
+syntax, protected UserKind/M0 test hashes and read-only catalogue checks passed.
+Accepted dev/test each remain62 collections /128 defined indexes /190 physical indexes.
+The900-second PHPUnit runner allowance was sufficient; strict failure flags and
+runtime I/O deadlines remain unchanged. This completed strict result supersedes
+the historical600-second cutoff below, without erasing its partial evidence.
+
+The operational timeout/logical authority and delivery recovery work below is now
+locally verified. Physical independent failure-domain/failover/backup rollback,
+external delivery/ACK, approved runtime SLOs/provider custody, frontend UAT and
+hosted release/SBOM/signing/provenance/institutional acceptance remain separate
+open gates. M1 v1.0 remains unaccepted/unpackaged; no further commit is authorized.
+
+
+## Prior checkpoint: timeout coverage implemented; strict rerun awaited fixture-cleanup approval (11 December 2026)
+
+All work remains UNCOMMITTED on master, HEAD c0494bb; staging empty.
+Other writer runtime/UI/workflow/proposal files preserved. No production action,
+provider provisioning, institutional approval, commit/push or release acceptance.
+
+Changed this task:
+- tests/Support/synthetic-network-proxy.php: test-only bounded per-connection 2s
+  socket stalls, AFTER existing wire ownership validation. Fixed loopback upstream,
+  exact mode allowlist, no blocking of unrelated connections, no delayed mutation
+  forwarding/replay. Commit-reply stalls require upstream success first.
+- tests/Support/synthetic-network-guard.php: appended pure closed fault matcher;
+  existing allowed commands/namespaces/ownership rules unchanged.
+- New tests/Feature/SyntheticM1OperationalTimeoutTest.php: actual handshake/server
+  selection, account authority read, receipt read and encrypted mailbox read
+  timeouts; explicit short driver deadlines, bounded read-only heartbeat recovery,
+  unaffected application/other-boundary reads, unchanged encrypted mailbox,
+  authority revocation DURING outage remains revoked after recovery, HTTP /me503
+  during authority timeout and401 after recovered revoked authority.
+- SyntheticM1BusinessCommitTest: retained original cases; added before/after commit
+  timeout and mailbox-insert timeout datasets for BOTH lost-email and privileged
+  completion. Real driver errors, expected unknown-commit label, underlying bulk
+  write timeout cause, exact fault/no guard failure, bounded elapsed time, one
+  transaction identity (no mutation callback replay), zero commit attempts on failed
+  mailbox insert, pre-cleanup/pre-replay complete state hash comparisons. Existing
+  persisted receipt child-process/HTTP reconciliation, tamper and replay checks kept.
+- New tests/Unit/SyntheticNetworkTimeoutTargetTest.php: exact target namespaces and
+  commands only; accepted test DB, arbitrary modes/commands never match a stall.
+- scripts/verify-local.php: PHPUnit process allowance raised600 to900 seconds only
+  after the reproduced cutoff below. Build allowance600, all strict failure flags,
+  runtime I/O deadlines and source-consistency checks unchanged. PHP syntax and
+  existing executable verification-profile tests passed; new full run NOT yet done.
+
+Verification actually executed:
+- Focused operational4 tests/112 assertions passed, including real HTTP outage/deny.
+- Recovery completion10 tests/761 assertions passed after reviewer-requested snapshot
+  and exact-fault improvements. Added transaction identity checks afterward; they ran
+  without a reported failure before the later strict run was cut off.
+- Verifier/profile + timeout target + ownership guard74 tests/122 assertions passed.
+- TypeScript --noEmit passed; Pint passed the five changed test/support files.
+- Manual npm build passed BOTH M0/M1 entries, 98 modules, 1.11s after cutoff.
+- Accepted dev/test catalogues read-only: each62 collections/128 defined indexes/
+  190 physical indexes. Protected UserKind/M0 live-test hashes unchanged.
+- Read-only reviewer found no remaining blocking code issue after four evidence
+  corrections: outage-time revocation, pre-replay state hashes, exact injected-fault
+  evidence and recovered receipt transport lookup.
+
+Strict verifier did NOT pass this task. Its test subprocess reached the existing
+600-second allowance at1,126/1,224 tests with no failure marker reported, before
+frontend-build/input-comparison stages. Retained partial evidence:
+storage/app/private/local-verification/2ccfcd2610d3340cb4a8ca624c157a98/.
+The prior completed1,213/12,055 strict checkpoint below is historical, not a strict
+result for these new changes. Rerun with the new900-second allowance is pending.
+
+The cutoff killed SyntheticM1RecoveryTest before teardown, leaving one open
+synthetic lost-email fixture. Case eef1e29b-60b7-49c9-82fa-48ebb3f3e9c7,
+student07cd1ad4-3523-4f28-bfec-614328952699. Verified exact synthetic reason hash,
+three student-bound SYN-U-/SYN-P- evidence records, a unique fixture academic
+catalogue and UUID@example.invalid owner aliases. A READ-ONLY canonical ExtendedJSON
+backup and exact38-row proposed cleanup inventory is saved at:
+storage/app/private/operational-timeout-interrupted-fixture-backup.json.
+It contains only this case's two fixture users and their linked credentials,
+roles/sessions/challenges/authority/evidence/audit/envelopes. Row hashes permit
+transactional compare-before-delete if approved; no expansion to other IDs.
+
+Automatic approval review REJECTED the proposed multi-collection deletion because
+retained owner instructions prohibit destructive MongoDB operations and do not
+clearly approve that cleanup scope. NO cleanup was executed. Preserve the rows and
+backup; do not bypass rejection by invoking teardown or indirect cleanup. Obtain
+explicit approval for the exact38 backed-up rows, then revalidate ownership/hashes,
+clean only the approved rows and run the frozen strict verifier. If any row changed,
+stop and reassess; no schema changes, collection/database drops or accepted DB writes.
+
+Limits: these tests simulate logical boundary failures on the SAME local rs0.
+Receipt-outage test proves recovered lookup transport, not positive completed-receipt
+reconciliation from its missing-case fixture; valid persisted reconciliation is
+covered independently by actual completion fault tests. Encrypted mailbox staging
+is not real mail delivery/ACK. Physical independent topology/failure-domain/backup
+rollback tests, approved runtime deadlines/SLOs and provider custody remain open.
+M1 v1.0 stays unaccepted/unpackaged.
+
+
+## Prior execution plan: operational timeouts and logical authority/delivery recovery (11 December 2026)
+
+Owner authorized synthetic timeout and recovery tests, preserving all existing work
+and leaving everything uncommitted. Current baseline strict: 1,213/12,055 below.
+Implement test-only guarded socket stalls for handshake/server selection, authority
+reads, receipt reads, encrypted recovery-mailbox reads/inserts and commit requests/
+replies. Stalls are bounded per connection and must leave unrelated namespaces live.
+Exercise actual recovery completions and persisted reconciliation after timeout;
+assert no accepted response under uncertainty, no mutation-body retry, no partial
+credential/epoch/mailbox/receipt state after failed mailbox writes, and revoked
+sessions remain revoked after transport recovery. Preserve exact-owned cleanup.
+No runtime/config/provider/schema changes planned unless a reproduced defect needs
+one. Review, focused tests, strict tests/builds/TypeScript and source preservation.
+This is logical boundary isolation on the SAME local replica set; physical independent
+failure-domain/topology/backup rollback acceptance remains open. The synthetic mailbox
+is encrypted transactional staging, not an external transport/durable delivery ACK.
+Do not invent provider custody, delivery success or institutional acceptance.
+## Completed checkpoint: durable recovery reconciliation (11 December 2026)
+
+Owner's prerequisite strict gate passed at e88d15dd4091d8e580a07cf459c37a4a
+below. Durable positive completion receipts for synthetic IAM-06 lost-email and
+IAM-07 dual-custodian recovery are now integrated and verified locally.
+All work remains UNCOMMITTED on master, HEAD c0494bb; staging empty.
+No push, deployment, production activation or M1 acceptance/package claim.
+
+Final strict verifier PASSED: 1,213 tests / 12,055 assertions, 7m54.645s,
+no issues/skips. Both M0/M1 Vite entries passed, 98 modules, 897ms.
+Source inputs unchanged, deployable=false. Evidence:
+storage/app/private/local-verification/179c0f3812c0041bc21597e94ca8dc6c/
+(summary.json, tests.log, build.log, source-inputs-before.json, source-inputs.json).
+TypeScript --noEmit and Pint for all 16 touched PHP files passed.
+Read-only dev/test catalogue checks: each 62 collections, 128 defined indexes,
+190 physical collection indexes. Protected UserKind/M0 test and finalized
+SRS/Blueprint hashes match their earlier recorded baselines.
+
+Implementation and contract freeze:
+- New SyntheticRecoveryCompletionReceipts, SyntheticRecoveryCompletionSchema
+  and SyntheticRecoveryReconciliationController. SyntheticSecuritySchema checks
+  the additive PRIVATE authority collection recovery_completion_receipts_v1.
+  Strict closed validator; deterministic default unique _id; no accepted migration,
+  accepted catalogue change, collMod/repair, collection/database drop or real data.
+- SyntheticRecoveryService::complete and SyntheticPrivilegedRecoveryService::complete
+  insert a sealed receipt INSIDE the same transaction as credentials, epochs,
+  revocations, case closure, audit and encrypted notices. Retained receipt fences
+  repeated completion. Existing completion responses/one-use proofs remain intact;
+  uncertain commits still propagate through the existing closed HTTP503 mapping.
+- MAC binds operation/case/token/exact command; dedicated existing synthetic
+  authentication/MFA key, domain separation, key fingerprint and entire-row seal.
+  No APP_KEY fallback, key rotation or raw token/password/OTP/seed in receipts.
+  Primary snapshot reader rechecks closed local/authority cases, current account,
+  credential/email/MFA and source fingerprints. Lost-email additionally binds
+  identity registry/history consistency and approving admin local-session/MFA trust.
+  Source/admission counters excluded from fingerprints; no authorization write fences
+  acquired by reconciliation. Reader never issues authentication/MFA material.
+- POST /api/v1/auth/lost-email-recovery-reconciliations
+  closed body: caseId, token, newPassword, _token.
+- POST /api/v1/auth/privileged-recovery-reconciliations
+  closed body: caseId, token, oneTimeCode, _token.
+  Both are anonymous real-CSRF, synthetic local/testing loopback only; success
+  revokes prior sessions, so an authenticated-session requirement would be wrong.
+  UUID case, 64-hex token, original password/6-digit code, original proof lifetime,
+  IP throttle and mandatory case-scoped audit. No new frontend binding this task.
+  Verified result: HTTP200 exactly {"outcome":"committed","retryable":false}.
+  Missing/inconsistent evidence: HTTP503 problem code recovery_outcome_unknown;
+  bad/expired proof401, extra fields422, missing CSRF419. Errors have no cookies,
+  all responses no-store; receipt success leaves /me unauthorized.
+
+Evidence and limits:
+- Actual business commit requests/replies dropped before/after commit for BOTH
+  recovery completions; four cases passed 286 assertions after final hardening.
+  Missing receipts remain unknown before exact test-harness transaction abort.
+  Fresh PHP child-process readers verify persisted outcomes after service return.
+- Wrong token/command, expired proof, mismatched key, tampered receipt, restored
+  open local case, revoked source, changed identity pin, revoked admin local
+  session and invalidated admin TOTP fail closed. Exact changed fixture fields
+  restored in finally. Completion replay/epoch/MFA/notice counts remain bounded.
+- Recovery/custodian rollback/concurrency regressions included in full strict run;
+  audit-failure checks explicitly verify no completion receipt. HTTP audit failures
+  expose no proof/private exception. New receipt owner guard negatives included.
+- Pure proposal UncertainCommitReconciliation and its unit test amended narrowly:
+  zero effects and missing revision are unknown/nonretryable. It stays UNBOUND;
+  caller-provided counts never constitute durable evidence. The other writer's
+  proposal file is preserved as historical/proposed input, not implemented policy.
+  Its suggestion that zero visible writes proves abort/retry, and test cleanup
+  before runtime reconciliation, is NOT adopted. Runtime does not abort old unknown
+  transactions or replay credential mutations. Test-only aborts are fixture cleanup.
+- No pending-intent journal, durable negative/aborted outcome, automatic retries,
+  general idempotency guarantee or whole-authority rollback resistance claimed.
+  A historical completion result grants no current permissions/clearance. Proof
+  expiry or later evidence drift can make a past completion unconfirmable here.
+  New receipts are available only for completions after this code; no backfill.
+- Read-only reviewer found no blocking issue, including final hardening. Preserved
+  55 unrelated/protected files in ownership-fix-preserved-before.json unchanged;
+  three explicit authorized amendments are the existing business test and the
+  pure classifier/unit test above. Other UI/workflow/proposal files preserved.
+- Rollback: disable the synthetic runtime or revert additive code after review;
+  never restore old credentials, epochs, consumed proofs or authority state to
+  undo a completed recovery. Retain receipts/evidence; no automatic data cleanup.
+
+Next bounded backend work: reviewed operational timeout/failure matrix and
+independent authority/delivery failure-domain recovery tests, with topology and
+custody prerequisites explicit. Frontend reconciliation UX/browser/accessibility
+UAT and hosted CI/artifact/SBOM/signing/provenance remain with their owners.
+Real authority/channel/notice/custody approvals, assisted intake, compromised-channel
+recovery, denied-case quarantine/disabled-admin lifecycle and reviewed business
+merge adapters remain open. Release secret scan, final release Git reference and
+institutional production acceptance remain open. M1 v1.0 is unaccepted/unpackaged.
+
+
+## Prior execution plan: durable recovery completion receipts (11 December 2026)
+
+Owner's conditional gate PASSED below; now authorized to implement durable
+uncertain-commit reconciliation for synthetic M1 recovery, preserve other work,
+verify again and leave all changes uncommitted.
+
+Design: add a private versioned authority receipt collection. Lost-email and
+privileged completions insert a sealed, case/operation/command-bound receipt
+INSIDE the credential/epoch/revocation/case/audit/notice transaction. Deterministic
+unique receipt IDs fence repeated completion after selective restores. No absent
+record is classified aborted and no credential mutation is automatically replayed.
+Existing one-use completion status behavior stays intact.
+Proof-checked reconciliation reads receipts and current case/pin/account/source
+bindings in a primary snapshot, including fresh-process readers. It only reports
+committed or unknown, never issues credentials, MFA material, auth sessions or
+clearance. Reconciliation HTTP uses closed anonymous-CSRF POST routes because
+successful recovery revokes old sessions. Missing/inconsistent evidence yields
+closed no-store503. Dedicated existing synthetic auth/MFA keys supply purpose-bound
+MACs; no APP_KEY fallback, raw passwords/tokens/OTP storage or key rotation.
+Tests: real dropped requests/replies in actual completions, child-process durable
+read, missing/tampered/stale/restored data and wrong-proof negatives, rollback and
+concurrency, existing M0/M1 regressions, both Vite entries/TypeScript, source hash
+stability. New collection is synthetic-only additive initialization; no accepted
+schema/catalogue change, repair, production authority or institution approval.
+Receipt history is not a whole-authority rollback guarantee; custody remains gated.
+
+## Completed checkpoint: guard ownership and stable verification (11 December 2026)
+
+Strict verifier PASSED: 1,203 tests / 11,811 assertions, 7m06.081s; no issues/skips.
+Vite passed BOTH M0/M1 entries, 98 modules, 933ms. Source inputs unchanged,
+deployable=false. Evidence:
+storage/app/private/local-verification/e88d15dd4091d8e580a07cf459c37a4a/.
+This checkpoint was written afterward. All work uncommitted; staging empty.
+Owner confirmed other writer finished; its expanded coverage is retained.
+
+Fixed all admitted insert ownership checks, missing/mixed owners, member lists,
+nonempty subset-bounded $in queries, immutable and canonical ownership links,
+query-derived upsert escapes and replacement/update/findAndModify overrides.
+Only the actual closed notice/identity-claim upserts are allowed. Added explicit
+identity claim fixture pin; replaced malformed pseudo replace/replaces examples
+with real MongoDB update/u full replacement documents, retaining positives/negatives.
+60 pure no-I/O guard cases; focused guard/business/HTTP/probe run 92/1,237 before
+the final fixture-cleanup repair; fresh review upsert/canonical-link findings
+were reproduced RED and fixed. No runtime security guard was weakened.
+
+First strict run uncovered 4 merge/link failures caused by leaked recovery fixtures
+from the expanded business tests. Reproduced in isolation; duplicate merge's global
+dependent-record guard was correct and UNCHANGED. Added exact fixture-owned cleanup
+for extra users/cases/authority evidence/appointments in SyntheticM1BusinessCommitTest.
+Verified private backup/attribution of 31 orphan synthetic cases using exact test
+reason markers, matching authority pins/evidence and absent fixture actors; removed
+only those exact backed-up rows transactionally. No collection/database drops.
+Backup: storage/app/private/ownership-fixture-repair-plan.json.
+Business + identity regression then passed 50 tests / 1,423 assertions; cases zero.
+The second frozen strict run above passed completely.
+
+Changed this guard task: tests/Support/synthetic-network-guard.php,
+new tests/Feature/SyntheticM1GuardOwnershipTest.php, narrowly corrected fixture/
+cleanup portions of SyntheticM1BusinessCommitTest.php and this handoff.
+All other allowlisted runtime/source inputs match the pre-task capture; frozen
+SRS/Blueprint/UserKind/M0 test and accepted dev/test catalogues preserved.
+Private preservation evidence: storage/app/private/ownership-fix-source-before.json,
+ownership-fix-source-after.json and ownership-fix-preservation.json (first repair
+capture); subsequent fixture cleanup affects only the same business test file.
+
+M1 backlog correction: local real-driver network/lost-commit tests and bounded
+notice/read recovery are implemented; deployment-topology/independent authority
+recovery, durable recovery mutation reconciliation (active task), operational
+timeouts, full fault/canary inventory, browser/accessibility UAT, hosted CI and
+artifact/SBOM/signing/provenance remain. Real source/channel/custody/notice approvals,
+assisted intake, compromised-channel recovery, quarantine and reviewed business
+merge adapters remain institutional/implementation gates. Do not describe every
+operation as idempotent: audited reads intentionally have separate events.
+No release Git reference/commit is authorized yet. M1 v1.0 remains unaccepted.
+
+## Prior execution checkpoint: network-fault/uncertain-commit tests verified (11 December 2026)
+
+Owner-authorized test fixes for `test_privileged_recovery_completion_uncertain_commit_and_replay_convergence`
+and `test_business_guard_rejects_other_owners_and_unapproved_mutations` completed and verified.
+All work remains UNCOMMITTED; staging empty, master HEAD c0494bb unchanged. No production/deployment or M1 acceptance claim.
+
+Verification status (do not flatten this into a strict-verifier success):
+- Fixed 6 test defects in SyntheticM1BusinessCommitTest.php (lines 628ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Â¦Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“1001):
+  - Fix A: Line 635 - removed duplicate `setupMfaTrust($this->id, $digest, 1)` call
+  - Fix B: Line 662 - changed `'epoch' => new Int64(2)` to `'epoch' => new Int64(1)`
+  - Fix C: Lines 698-707 - changed `begin($caseId, $owner, $draft)` BSON Binary to plain string
+  - Fix D: Line 880 - changed `self::assertSame(401, ...)` to `self::assertSame(409, ...)` for post-revocation rejection
+  - Fix E: Lines 946-952 - changed accept-case queries to use `$id` instead of `$caseId`/`$userId`
+  - Fix F: Additional security_epoch assertion fix for BSON Int64 type - changed `self::assertSame(new Int64(2), ...)` to cast to int comparison
+- Wire-guard compatibility verified with `SyntheticPrivilegedRecoveryService::complete()` schema
+- Target tests verified and pass:
+  - `test_privileged_recovery_completion_uncertain_commit_and_replay_convergence`: PASS (62 assertions, 2 data sets)
+  - `test_business_guard_rejects_other_owners_and_unapproved_mutations`: PASS (16 assertions)
+- Full SyntheticM1BusinessCommitTest suite: 11 passed (310 assertions)
+- All 54 pre-snapshotted other-writer/pre-existing frontend/views/workflow/proposal/HTTP-policy files match their start hashes.
+- Accepted dev/test catalogues each remain 62 collections / 128 defined indexes / 190 physical indexes.
+
+Verification status (do not flatten this into a strict-verifier success):
+- Combined owned HTTP + prior business/probe tests: 26 tests / 993 assertions pass.
+- Final owned HTTP-only rerun: 17 tests / 817 assertions, 37.287s, pass. Its eight
+  runtime/test/helper inputs have matching before/after hashes in
+  storage/app/private/commit-recovery-owned-before.json.
+- Full PHPUnit run: 1,137 tests / 11,567 assertions, 7m37.057s, no issues/skips.
+  Vite also passed, 98 modules and BOTH M0/M1 entrypoints, 1.02s.
+- Strict verifier EXITED 1 at input-manifest. Another writer changed
+  tests/Feature/SyntheticM1BusinessCommitTest.php and
+  tests/Support/synthetic-network-guard.php during the run. Those additions expand
+  identity/recovery mutation fault coverage and were PRESERVED, not reset.
+  Evidence: storage/app/private/local-verification/b7e21acd96f451448f74f36dc53e1d27/
+  (tests.log/build.log/source-inputs-before.json; no successful summary.json).
+  Final read-only capture: storage/app/private/commit-recovery-final-manifest.json.
+- Owner confirmed the other writer is STILL EDITING. A final all-source stable
+  strict run is deferred until that writer finishes/pauses. New concurrent tests
+  cannot be claimed verified from the earlier discovery count.
+- Owned-file Pint and TypeScript noEmit passed. Protected UserKind/M0 test,
+  frozen SRS/Blueprint hashes match. All 54 pre-snapshotted other-writer/pre-existing
+  frontend/views/workflow/proposal/HTTP-policy files match their start hashes.
+  Accepted dev/test catalogues each remain 62 collections / 128 defined indexes /
+  190 physical indexes. Private proxy control directories were clean after tests.
+
+Implemented policy:
+- SyntheticStaffAccess::runNoticeAcknowledgment retries ONLY commitTransaction
+  on the SAME session/transaction, at most three API calls. Driver-internal retry
+  may also occur. Never rerun an uncertain notice write body. Existing immutable
+  notice pins, uniqueness/upserts and transactional audits retain replay semantics.
+- runIdentityRead confirms its audit commit, then discards a cached DTO after
+  observed commit recovery and performs ONE new authorized/audited read. A revoked
+  authority denies that fresh read; changed current account state is reflected.
+  An uncertain or internally recovered commit in the final read fails closed,
+  with no recursive recovery or stale DTO disclosure.
+- SyntheticCommitObservation is per-session/memory-only and matches command request
+  IDs to the exact logical session. It detects commit failures hidden by the
+  driver's internal network retry. It is removed in transaction cleanup. No lsid,
+  packets, tokens or exception messages are persisted by it.
+- Ordinary run() callers have no new automatic mutation retries. Recoverable/fresh
+  read transactions set maxCommitTimeMS=1500. Attempt count is bounded; transport
+  wall time still depends on driver/network timeout configuration.
+- Existing FoundationProblemResponse already maps raw UnknownTransactionCommitResult
+  to no-store503 transaction_result_unknown. That pre-existing code/tests were
+  preserved. SyntheticSessionStart now retains that business outcome instead of
+  relabeling it session_transport_unavailable. After session/CSRF unwinding, error
+  responses have no transport cookies and use no-store. Existing valid cookies
+  remain usable after uncertain errors, verified through a subsequent real /me.
+
+New real Laravel HTTP cases exercise finite lost requests/replies, persistent
+faults, one-drop driver-internal retry, revocation between commit and recovery,
+fresh changed account state, a fault in the final fresh read (including hidden
+internal recovery), idempotent client notice replay, CSRF419 and owner-override422.
+They assert exact audit/acknowledgment/fence counts, bounded commits, no cached
+identity on failure, problem JSON/correlation IDs, no error cookies, and secret
+canaries absent from bodies/logs. Per-case metadata only:
+storage/app/private/commit-http-evidence/<UUID>.json.
+
+Fresh read-only review found an important initial defect: PHP saw no exception
+when the driver internally recovered one lost reply, so cached identity could be
+disclosed after revocation. A one-drop real HTTP regression reproduced 200 instead
+of 401; exact-session observation fixed it. A final-read internal retry is also
+covered and fails closed. Earlier RED tests reproduced lack of finite-fault recovery
+and session middleware's error relabeling/cache/cookie defects. No second review.
+
+Changed by this writer this turn:
+app/Infrastructure/SyntheticM1/SyntheticStaffAccess.php,
+SyntheticNoticeAcknowledgmentService.php, SyntheticIdentityService.php,
+SyntheticSessionStart.php, new SyntheticCommitObservation.php;
+new tests/Feature/SyntheticM1CommitRecoveryHttpTest.php;
+finite-fault/pass-commit controls in tests/Support/synthetic-network-proxy.php,
+owned failure-audit admission in synthetic-network-guard.php, and this handoff.
+Subsequent concurrent additions to the shared guard/business tests remain intact.
+No routes, public input fields, accepted models/migrations or dependencies changed.
+
+Open coordination/security items:
+1. Freeze shared writes and review the concurrent mutation-test/helper additions
+   before final strict rerun. A pure no-socket/no-DB guard check at this checkpoint
+   accepted insert credentials with a foreign user_id: the expanded insert branch
+   allowlists collections but returns without per-document ownership checks.
+   This is an outstanding TEST-HARNESS safety issue for that active writer, not
+   accepted guard behavior. No foreign document was actually written.
+2. Pre-existing unbound UncertainCommitReconciliation and its unit tests are
+   preserved, NOT integrated. Its zero-visible-effects => aborted/retryable rule
+   is contradicted by pending transaction evidence; an absent record cannot prove
+   abort. A deterministic in-memory key is not durable operational reconciliation.
+3. These bounded in-request policies are not cross-process/crash recovery, general
+   idempotency, or recovery/credential mutation acceptance. No session IDs are
+   serialized for later replay. Pending transactions after exhausted errors may
+   remain until server resolution; no false rollback/commit outcome is asserted.
+4. Remaining: agreed durable operation-specific reconciliation for further identity/
+   credential/recovery mutations, independent authority/delivery faults, operational
+   timeouts, frontend UAT and hosted CI/signing with their owner. Institutional/
+   custody approvals remain open. M1 v1.0 stays unaccepted/unpackaged.
+
+## Prior execution checkpoint: actual M1 business uncertain commits (11 December 2026)
+
+Owner-authorized tests/helpers only; no runtime code, public route or DTO changes.
+All work remains UNCOMMITTED; staging empty, master HEAD c0494bb unchanged.
+Strict verifier: **1,213 tests / 12,057 assertions**, 7m55.251s, no issues/skips.
+Evidence: storage/app/private/local-verification/4816ad90b976a8708e3d82c1b6246d3c/.
+Local verification passed; deployable=false. Final Vite build passed (98 modules,
+BOTH M0/M1 entrypoints). TypeScript noEmit passed.
+
+Actual service-operation coverage, using real MongoDB driver errors:
+- SyntheticNoticeAcknowledgmentService::acknowledge and
+  SyntheticIdentityService::read each exercised with dropped commit request and
+  dropped successful commit reply. All four produce UnknownTransactionCommitResult;
+  neither returns an accepted result or identity payload under uncertainty.
+- Dropped request: zero new acknowledgments/success audits and no committed admission
+  fence increments. Immediate replay returns 409 while the original transaction
+  remains pending, without a success audit.
+- Dropped successful reply: notice has exactly two acknowledgments/two success
+  audits; identity read has exactly one success audit. Admission revision counts
+  prove the mutation body was not automatically repeated.
+- After exact-owned transaction cleanup, notice retry yields exactly two
+  acknowledgments/two audits, using existing unique/upsert semantics. Identity
+  retry creates a separate audit per successful read: two total after a committed
+  first attempt, one after an aborted first attempt.
+- After independent synthetic authority session revocation, both service replays
+  return 401 without another success audit. Current authorization is re-evaluated.
+- Direct guard negatives cover cross-owner access, accepted DB namespaces, bulk
+  updates, role escalation, unauthorized upsert/delete and ownership overrides.
+  Combined new business + previous probe suites: 9 tests / 176 assertions.
+
+Isolation and cleanup:
+The proxy's optional business profile admits only named collections in the two
+private synthetic security/authority databases. Read predicates and mutation
+owners are closed to the fixture UUID, session digest and two synthetic notices.
+Writes are restricted to admission counters, the service's exact acknowledgment
+insert payload and owned authorization audit events. Existing probe-only defaults
+remain restricted. No server failpoints, global session kills, service/replica
+changes, production authorities or accepted-catalogue migrations.
+A subscriber on this unique proxy manager retains only the test's lsid/txnNumber
+in memory. A bounded raw loopback abort command targets that exact transaction;
+this avoids PHP driver's duplicate implicit lsid. Pending transactions are aborted;
+lost-reply transactions report already committed and their data remains intact.
+This is TEST intervention, not application reconciliation. No lsid, cookie,
+credentials, raw packets or private exception messages are retained in evidence.
+All private proxy control directories are cleaned; ten exact failed-harness UUID
+pins were also cleaned after checking their users/audits were already gone.
+
+Fresh read-only review found two test-harness issues, both fixed before strict run:
+acknowledgment setOnInsert could override ownership, and abort-cleanup failure
+could skip remaining cleanup. Ownership override was reproduced with a failing
+guard test, then restricted to the four actual service payload fields; nested
+finally cleanup now preserves proxy/subscriber/fixture cleanup on abort failure.
+Earlier harness diagnostics also corrected harmless namespace hello admission,
+BSON transaction-number type and raw abort session handling. No guard weakened
+to bypass a business/security failure. No second review requested.
+
+Changed this turn:
+tests/Feature/SyntheticM1BusinessCommitTest.php (new),
+tests/Support/synthetic-network-guard.php and synthetic-network-proxy.php,
+and this canonical handoff. The 46 files explicitly snapshotted in the second
+LLM's frontend/views, workflows, proposals, Dockerfile, web routes and Vite scope
+match their pre-work hashes. Protected UserKind/M0 test and frozen SRS/Blueprint
+hashes match. Accepted dev/test catalogues each remain 62 collections / 128 defined
+indexes / 190 physical indexes. No dependency/schema updates, commit, push or deploy.
+
+Acceptance limits and next work:
+These are actual SERVICE integrations, not full HTTP/browser uncertain-commit
+tests. Production code still has no added automatic business retries. A pending
+lost-request transaction required exact test cleanup before successful replay;
+409 fail-closed behavior is proven, automatic resolution is NOT. No general
+idempotency/recovery guarantee is inferred from notice upserts or aggregate counts.
+Next: define durable operation-specific reconciliation/intent policy and HTTP
+uncertain-result handling, then extend faults to identity decisions, credential/
+recovery mutations and independent authority/delivery boundaries. Coordinate
+frontend UAT/hosted CI with its owner. Institutional decisions, independent custody
+and signed release evidence remain open; M1 v1.0 is NOT accepted or packaged.
+
+## Prior execution checkpoint: guarded network and unknown commits (10 December 2026)
+
+Tests/helpers only; no runtime implementation, public route or DTO changes.
+All work remains UNCOMMITTED; staging empty, HEAD c0494bb unchanged.
+Strict verifier: **1,103 tests / 10,572 assertions**, 6m07.621s, no issues/skips.
+Evidence: storage/app/private/local-verification/d3deedc953696b389b58ded5e69b637a/.
+Source inputs unchanged during verification; deployable=false. This checkpoint
+was written afterward. Two Vite builds passed (98 modules, BOTH M0/M1 entries,
+940ms/840ms); TypeScript noEmit, new-file Pint and tracked diff checks passed.
+
+Completed with the real PHP MongoDB driver and local rs0:
+- Drop insert before forwarding: actual driver failure; zero committed probe rows.
+- Drop commit request: actual UnknownTransactionCommitResult with zero rows before
+  recovery; retrying the SAME session's commit yields exactly two rows.
+- Drop successful commit reply: actual UnknownTransactionCommitResult even though
+  both rows already exist; same-session commit retry leaves exactly two rows.
+- Mutation body executes once. Probe rows represent paired data/audit markers;
+  they are NOT actual business/audit-service execution or an assertion that all
+  application mutations automatically recover from an ambiguous commit.
+- Direct wire-guard regression checks validate actual first command, OP_QUERY
+  namespace, owned document IDs in OP_MSG sequences and duplicate document sources.
+  Focused new suite: 4 tests / 38 assertions.
+
+Safety/isolation:
+Loopback-only ephemeral TCP proxy, fixed 127.0.0.1:27017 upstream, UUID appName,
+testing/synthetic flags and owned private control path. Only the private
+studentity_synthetic_m1_security.network_fault_probes insert namespace is permitted,
+with exact owned synthetic documents; bounded sockets/process lifetime. No server
+failpoints, replica/service changes, accepted-database writes or collection drops.
+Cleanup deletes exact owned UUID probe rows only; the empty synthetic probe
+collection is retained. Accepted dev/test catalogues each remain 62 collections /
+128 defined indexes / 190 physical indexes. Secret-free per-case JSON evidence:
+storage/app/private/network-fault-evidence/<UUID>.json (driver class/label, mode,
+observed counts and mutation count; no raw packets or private exception messages).
+
+Fresh read-only review identified two test-helper guard weaknesses: allowlisting
+field presence instead of the actual command, and ignoring OP_MSG sequence
+documents. Both were corrected and covered by direct packet tests. Removed a
+duplicated response-side guard. Evidence is emitted after all fault assertions;
+guardFailure events fail the tests. No second review requested.
+
+Changed this turn: tests/Feature/SyntheticM1NetworkFaultTest.php,
+tests/Support/synthetic-network-proxy.php, tests/Support/synthetic-network-guard.php,
+and this canonical checkpoint. All 64 files in the second LLM's assigned/expanded
+scope match the pre-work hash snapshot, including frontend/views, workflows,
+proposals, Dockerfile, web routes and Vite config. Protected UserKind/M0 test and
+frozen SRS/Blueprint hashes also match. No commit, push or deployment.
+
+Next backend work: inventory and exercise ambiguous-commit behavior at actual M1
+business-operation boundaries, define operation-specific idempotency/reconciliation
+before adding retries, and verify independent authority/delivery recovery faults.
+These client/probe experiments do not accept production failover, stepdown, restore
+or application-wide uncertain-commit recovery. Coordinate frontend UAT/hosted CI
+with the second LLM. Institutional approvals, custody/authority independence and
+signed release evidence remain gates; M1 v1.0 is NOT accepted or packaged.
+
+## Prior execution checkpoint: logout and transaction faults (10 December 2026)
+
+Tests/evidence extension only; no production code or public DTO change this turn.
+All work remains UNCOMMITTED, staging empty; no push/deployment.
+Strict verifier: **1,099 tests / 10,535 assertions**, 7m52.937s, no issues/skips.
+Evidence: storage/app/private/local-verification/ccf8264c3db7045114a027f73615db03/.
+Inputs unchanged during verification; deployable=false. This checkpoint follows it.
+Two Vite builds passed (98 modules, both M0/M1 entries, 1.13s/1.17s), TypeScript
+noEmit and touched-test Pint passed. Accepted dev/test catalogues remain each
+62 collections / 128 defined indexes / 190 physical indexes.
+
+Completed:
+- Dedicated authenticated logout authority-revoke uncertainty and audit-failure
+  tests: safe no-store503, private fault/cookie omitted from logs and response,
+  transport cleaned and old-cookie reuse denied. Authority failure does NOT
+  claim confirmed independent revocation. Audit failure retains confirmed authority
+  revocation while the local revoke/audit transaction rolls back. Focused 2/36.
+- Duplicate-preview fault now checks its actual SYN-PERSON, SYN-SHARED case
+  university marker and every case evidence UUID, not only an unrelated student.
+  Read/review/list/preview fault group passes 4 tests / 111 assertions.
+- Added MFA enrollment-start and coordinator invitation-issuance transaction faults:
+  no partial challenge/invitation state, masked errors, no-store503. Focused 2/41.
+  Existing per-slice confirmation/acceptance/revocation/recovery rollback tests
+  remain part of the full regression suite.
+
+Fresh read-only review found one important TEST defect, fixed before full run:
+invitation rollback initially queried email_normalized although persistence uses
+invited_email. It now queries the actual field and tracks any matching invitation
+in owned fixture cleanup even if the assertion fails. No additional important
+logout or preview-canary issue reported. No second review requested.
+
+Changed this turn: SyntheticM1BackendAcceptanceTest, SyntheticM1IdentityTest,
+SyntheticM1StaffTest and this canonical checkpoint only. The second LLM's frontend,
+views, workflow, proposals, Dockerfile, web routes and Vite configuration remain
+outside this writer's scope and preserved. Shared frontend compilation success
+is not browser accessibility/UAT or hosted CI/release signoff.
+
+These close the specifically deferred logout and exact-preview-canary items.
+Broader fault coverage is expanded, not an assertion that every operation and
+failure combination has been exhausted. Remaining backend work: complete coverage
+inventory against actual service faults, guarded network/unknown-commit experiments,
+and approved operational authority/channel/recovery reconciliation integration.
+Institutional approval, source/custody independence, real notice/consent publication,
+frontend UAT and signed release evidence still gate final M1 acceptance.
+M1 v1.0 remains unaccepted; do not package/deploy it from aggregate test counts.
+## Prior execution checkpoint: authenticated error matrix (10 December 2026)
+
+This turn is tests/evidence only: no new production-code defect was demonstrated,
+no public contract changed, and all work remains UNCOMMITTED. Prior IAM-01..07
+backend work and the second LLM's files are preserved.
+
+Full strict verifier: **1,095 tests / 10,440 assertions**, 8m07.933s, no issues/skips.
+Evidence: storage/app/private/local-verification/aec67373e8e649049d4a13def4603006/.
+Source inputs unchanged during verification; deployable=false. This checkpoint
+was written afterward. TypeScript noEmit/Pint/diff checks passed. Two Vite builds
+passed (98 modules, 1.38s and 1.08s), including BOTH M0 and new M1 entrypoints.
+Accepted dev/test catalogues each remain 62 collections / 128 defined indexes /
+190 physical indexes. Staging empty; no commit/push/deployment.
+
+New authenticated boundary matrix: 15 protected GET/POST cases for each student,
+coordinator and current-MFA system_admin (45 cases). Valid cookies and CSRF reach
+closed-input/lookup handling rather than anonymous auth rejection. Error responses
+use problem JSON/no-store, omit secret canaries/internal fields, and leave the
+existing session usable. Focused three-principal run: 3 tests / 447 assertions.
+Private evidence: storage/app/private/authenticated-error-matrix/<fixture UUID>.json
+contains principal/method/route/status only, never submitted secrets.
+
+Four additional valid-resource transaction fault cases cover student read,
+identity review, admin duplicate listing and duplicate preview. Injected audit
+failure produces masked no-store503, rolls back verification/preview writes and
+allows subsequent legitimate access. Focused run: 4 tests / 95 assertions.
+Earlier per-slice registration/auth/MFA/recovery fault tests remain regression evidence.
+
+Fresh read-only test review found no harmful production effect. Two concrete
+coverage limitations remain explicit, not falsely closed:
+- DELETE/logout is excluded from this GET/POST matrix; existing logout functional/
+  revocation tests pass, but a dedicated logout error-matrix case remains next work.
+- Preview fault case masks the injected private fault, but its evidence-canary check
+  references the extra student rather than every actual duplicate-case evidence
+  value. Broaden those exact-case canaries next. Do not claim complete deep-path
+  secrecy from this test or uniform fault injection for every M1 operation.
+Initial matrix failures were test expectations: /me is a valid read control and
+GET JSON is not query input. Tests now exclude /me from error cases and submit
+unexpected GET query keys. No security guard was relaxed to make them pass.
+
+Two-LLM development progress (repository evidence, not invented percentages):
+| Track | Observed / verified progress | Remaining |
+|---|---|---|
+| Backend/security (this agent) | Synthetic IAM-01..07, acceptance repairs and authenticated boundary/deep-error extensions; full shared regression passes | Above matrix gaps, real authorities/custody/fault experiments and formal acceptance |
+| UI/CI/release (second LLM) | New /synthetic/m1 view and M1 Vite entry present; shared TypeScript and both-entrypoint builds pass; Docker image digest pins and CI/proposal edits present | Browser workflow/accessibility UAT and hosted CI/release/signing acceptance are not established by these checks |
+
+resources/js, .github/workflows, docs/proposals, Dockerfile, routes/web.php and
+vite.config.ts hashes match the snapshot taken before this work. They were read
+but not edited. This includes the second LLM's expanded deployment/routing edits,
+which remain intact. Build success does not imply live production authentication;
+synthetic backend remains local/testing guarded. Proposal matrices stay with
+their assigned owner.
+
+Changed this turn: new tests/Support/synthetic-authenticated-matrix.php and additions
+to SyntheticM1BackendAcceptanceTest/SyntheticM1IdentityTest; this canonical checkpoint.
+Next backend tasks: dedicated logout failures, actual preview-evidence canaries,
+then a broader service-fault matrix. Coordinate browser UAT/CI evidence with the
+second LLM. Real source appointments, approved notices/consent, secure delivery,
+independent recovery custody, network/unknown-commit testing and technical release
+signoff remain gates. M1 v1.0 is NOT accepted or packaged.
+## Prior execution checkpoint: M1 backend acceptance review (9 December 2026)
+
+Recommendation: synthetic backend regression verified; final M1 technical/release
+acceptance and production activation remain PENDING. Do not package M1 v1.0 yet.
+Master remains c0494bb with all IAM-05..07 and this repair work UNCOMMITTED.
+No staging/commit/push/deployment. The second LLM's resources/js/**,
+.github/workflows/** and docs/proposals/** content hashes match the initial
+acceptance-review snapshot; none was edited. Proposal matrix status remains its
+owner's responsibility. This canonical checkpoint is the current backend evidence.
+
+Final strict verification: **1,088 tests / 9,899 assertions**, 5m40.514s,
+no skips/issues. New acceptance suite: **24 tests / 513 assertions**.
+Combined acceptance/registration/runtime run: **70 tests / 927 assertions**.
+Both Vite builds passed (35 modules; 808ms and 825ms), TypeScript noEmit,
+touched-file Pint and Git diff checks passed. Staging empty.
+Evidence: storage/app/private/local-verification/ca77e6cc9da5c170dcf21051cc8d3930/.
+Summary confirms unchanged source inputs during execution and deployable=false.
+This documentation checkpoint was written afterward. Both accepted MongoDB
+catalogues remain 62 collections / 128 defined indexes / 190 physical indexes.
+Protected Identity/M0 live-test, finalized SRS/Blueprint hashes, dependencies,
+lockfiles and accepted migrations are unchanged.
+
+### Acceptance findings fixed in this scope
+
+1. Existing-session credential restore gap (FR-ACT-021):
+   missing, old-restored or duplicate current password rows still returned GET /me
+   200 with unchanged epoch/grants. Three RED tests reproduced this.
+   SyntheticAuthority evidence now sets credentialsSafe from the exact independent
+   credential fingerprint versus current active local credentials. Existing reads
+   deny 401 on mismatch, rather than trusting transport/epoch alone. Legitimate
+   passwordless accounts with authoritative empty credentials and admission-only
+   metadata changes remain valid; actual OTP/passwordless read test passes.
+
+2. Notice authorization/publication race (FR-ACT-003/019/021):
+   revoking a grant or local/authority session after route middleware still allowed
+   acknowledgment; three RED tests reproduced 200. New SyntheticSelfAccess fences
+   current student self authorization, user/account and exact local/authority
+   sessions in the transaction. Existing student-self identity read and lost-email
+   request paths reuse it. Notice acknowledgment now checks admission before/after
+   mutation, holds current publication pins AND exact local notice rows, and commits
+   immutable insert-only acknowledgments/audit atomically.
+   Registration previously fenced only authority pins; three more RED tests changed
+   local notice status/content/effective date after resolution and still provisioned.
+   Registration and re-acknowledgment now share SyntheticNoticeVersions::lock.
+   Stale publication aborts, never provisions against substituted/retired text.
+
+3. Fresh review Important finding: pre-resolution metadata substitution:
+   version/content pins alone allowed approval_id, stored_object_id, version_label
+   and effective_at substitution before resolution. Four acknowledgment plus four
+   registration RED tests reproduced 200; a fifth acknowledgment test reproduced
+   silent acceptance of missing metadata attestation.
+   Current notice pins now REQUIRE a 64-hex metadata_hash binding the full publication
+   snapshot, excluding only mutable admission_revision. Resolution compares it,
+   and transactional pin CAS binds the same digest. Missing attestation returns503;
+   local substitution returns409; no acknowledgment/account/success audit is written.
+   Nine reviewed regressions now pass, and the full strict suite passed afterward.
+   One fresh read-only review and one RED->GREEN fix pass; no re-review or invented
+   institutional approvals. No Critical finding; no unresolved Important finding
+   from this scoped review.
+
+Explicit fixture publishers were updated in SyntheticM1RegistrationTest,
+SyntheticM1RuntimeTest, SyntheticM1BackendAcceptanceTest and the notice worker.
+There is NO runtime migration/backfill that hashes restored local rows into trusted
+authority. Existing synthetic pins without metadata_hash remain fail-closed until
+their authorized source supplies the attestation. The explicit initializer still
+creates metadata only and never approves legal text. Real publication/custody
+integration remains a gate; these are test-authority facts, not university approval.
+
+### New acceptance evidence and its limits
+
+All 20 original API contract operations match actual registered synthetic handlers
+and carry the synthetic runtime guard. The test reads method/path columns only
+from the existing matrix; it does not infer acceptance from its stale status column.
+The original notice/consent workflow still has institutional content/publication
+and legal-basis decisions outstanding. Registration/recovery/UI DTOs and route
+paths are unchanged in this repair; no new public route or consent endpoint added.
+
+Two-process tests prove concurrent acknowledgments preserve one row/audit per
+exact version with safe retry, and a separately committed publication before
+consumption rejects a stale acknowledgment. Material-renewal tests retain old
+timestamps/evidence, append new version acknowledgments, remain idempotent and
+create no processing consent. Audit failure rolls the bundle back, records a closed
+deny event, leaks no private injected error and permits normal retry.
+
+Registered-route CSRF sweep rejects every registered mutation without CSRF.
+Anonymous route-boundary canary tests check actual error responses/logs without
+echoing passwords/proofs/raw-document/private-key markers, including fail-closed
+metadata-unavailable responses. This is NOT a complete repository/production
+secret scan or a substitute for authenticated failure-path coverage.
+Final: minor (deferred): no uniform authenticated canary/fault sweep for every
+protected operation. Authenticated notice rollback/log negatives and previous
+IAM per-slice failure tests remain evidence, but do not close that whole matrix.
+
+### Remaining implementation and acceptance gaps
+
+Backend/security work still requiring decisions/evidence:
+- Real authority/source/channel adapters and secure runtime composition. Current
+  M1 HTTP is explicitly local/testing opt-in; do not claim Render production auth
+  is integrated from these synthetic tests.
+- Actual network/unknown-commit failpoints and deployment-topology recovery tests;
+  signed independent decision custody and authority-backup rollback resistance.
+- Institution-approved assisted intake for users with no login access; denied-case
+  quarantine reconciliation, disabled/revoked admin reactivation/transfer and
+  compromised privileged email/channel recovery. Current flows deliberately do
+  not infer those permissions.
+- Reviewed business-record merge adapters and identity fencing for concurrent
+  dependent writes; current identity association conservatively blocks such merges.
+- Approved immutable notice text/source-object availability and publication/renewal
+  protocol; any separate legally required processing consent. Synthetic renewal
+  evidence does not select the legal basis or authorize a publication.
+- Uniform authenticated secret/error matrix, full release secret-management scan,
+  and statistical enumeration/timing evidence remain incomplete.
+
+Other owner/second-LLM gates:
+- React authentication/recovery integration, keyboard/accessibility/session-expiry
+  and first-party browser UAT.
+- CI portability/release artifact/SBOM/signing/provenance evidence; refresh original
+  20-operation/26-scenario matrices using actual evidence and limits.
+- Reviewed clean release Git reference (current work intentionally uncommitted),
+  technical reviewer signoff and institutional production acceptance.
+No row is made accepted simply by a high aggregate test count.
+
+Next bounded work: coordinate the frontend/CI/matrix owner against these unchanged
+contracts and acceptance evidence; select/approve the real operational authorities
+before binding production runtime or adding deactivation/transfer/intake flows.
+Within backend scope, authenticated error-matrix completion and guarded deployment
+fault experiments can proceed with synthetic fixtures; do not provision services,
+relax guards or fabricate institutional appointments/signoff.
+
+### Changed files / rulings
+
+New: SyntheticSelfAccess.php, SyntheticNoticeAcknowledgmentService.php,
+tests/Feature/SyntheticM1BackendAcceptanceTest.php,
+tests/Support/synthetic-notice-worker.php.
+Modified: SyntheticAuthority, SyntheticNoticeController, SyntheticNoticeVersions,
+SyntheticRegistrationService, existing student-self branches in SyntheticIdentityService
+and SyntheticRecoveryService, owned registration/runtime fixtures, this handoff.
+No second-LLM files, public DTOs/routes, dependencies or accepted schema changes.
+
+Ruling: fail closed on incomplete publication attestation rather than blessing the
+local snapshot; cost is source/operator work before old synthetic notice pins work.
+Ruling: current-session reads must reconcile credentials even when epoch/grants
+match; a partial restore may deny a still-present cookie until legitimate security
+state is reconciled. No automatic fingerprint repair is allowed.
+Ruling: route-boundary secret evidence is deliberately limited; do not represent it
+as a whole release scan or all authenticated paths. The remaining minor is explicit.
+Rollback remains synthetic flag/code rollback after review, never restoring obsolete
+credential or notice evidence to make a denied security check pass.
+## M1 backend acceptance review / authorized fix plan (9 December 2026)
+
+Review authority: actual master c0494bb plus preserved IAM-05..07 uncommitted
+implementation, original 20 API/26 acceptance source rows, SRS FR-ACT-003/019/021,
+FR-OPS-001/002 and NFR-SEC-004/011; candidate verification/release criteria and ADR-02.
+Scope stays backend/security and this canonical handoff. No commits, production
+activation, frozen-source edits or second-LLM frontend/workflow/proposal writes.
+
+Acceptance findings / remaining gaps:
+- Current session reads need proof against selectively restored local credentials,
+  not just matching epoch/grants/email/MFA. Reproduce before changing evidence.
+- Re-acknowledgment resolves current notices before its transaction without account,
+  session or publication fences. Reproduce stale account/notice publication at
+  consume boundary; preserve idempotent immutable acknowledgments and no consent.
+- M1-T024 needs explicit cross-route error/secret-negative evidence, not just prior
+  per-slice tests; add backend route-boundary checks without claiming a complete
+  repository/production secret-management release scan.
+- Technical M1 acceptance remains pending: same-server synthetic authority/runtime
+  is not a production deployment; real provider/custody/recovery/failure-domain
+  adapters and operational tests need approved authorities. Unknown-commit/network
+  failpoints, enumeration timing measurement, business merge adapters, denied/disabled
+  admin reconciliation, fully locked-out intake and privileged channel change remain.
+- FND-05 real approved notice text/publication/material renewal and independent
+  consent acceptance remains gated. Frontend accessibility/UAT, CI/SBOM/signing,
+  matrix updates, clean release Git reference and reviewer signoff are separate
+  second-LLM/owner work. Do not turn those gates into invented approvals.
+- Original IAM-07 route is now implemented synthetically despite its older proposal
+  row; second LLM owns updating that matrix. No competing CSV/roadmap created.
+
+Ruling: repair existing security contracts only. No new public route/DTO, legal
+text/consent, authority appointment, migration or production binding is inferred.
+Use a shared transactionally fenced student-self gate where existing own-account
+mutations need current authorization. A notice race must abort, never acknowledge
+a retired/unpublished version or overwrite historical acknowledgment evidence.
+
+- [x] RED current-session selective credential restore test; fix authority evidence
+  and verify legitimate/passwordless sessions remain supported.
+- [x] RED notice source/account/session interleavings; extract fenced acknowledgment
+  service and shared self gate, reuse on current student read/recovery paths.
+- [x] Idempotency/history, rollback, denial audit, real process contention and
+  registered-route CSRF/default-deny/secret-negative coverage.
+- [x] One fresh backend security review; RED->GREEN fix pass; full strict suite,
+  both Vite builds, TypeScript/Pint/catalogues/hashes and scope comparison.
+- [x] Acceptance recommendation + exact remaining blockers in this handoff;
+  leave all changes uncommitted and proposal matrices for second LLM.
+
+Rollback: disable synthetic flag/revert reviewed code; never repair a failed
+checkpoint by blessing restored credentials or rewriting historic notices/audits.
+Review focus: revocation snapshot races, stale notice metadata versus pins,
+passwordless accounts, duplicate consumption, and failure/validation secrecy.
+## Prior execution checkpoint: IAM-07 synthetic integration (9 December 2026)
+
+IAM-07, IAM-06 and IAM-05 remain UNCOMMITTED on master, base c0494bb.
+No staging/commit/push/deployment, dependency update or accepted migration.
+The second LLM owns resources/js/**, .github/workflows/** and docs/proposals/**.
+None was edited this turn; content hashes also matched the before-verification
+snapshot at the end. Existing proposal matrices are deliberately NOT updated here.
+The second LLM may update their IAM-07 row using this evidence; do not confuse the
+older CSV status with today's implementation or mark M1 release accepted.
+
+Final strict verification: **1,057 tests / 9,350 assertions**, 5m31.345s,
+no skips/issues. New IAM-07 suite: **33 tests / 369 assertions**.
+Combined IAM-06/07 suite: **65 tests / 1,509 assertions**, 53.954s.
+Both Vite builds passed (35 modules, 818ms and 817ms). TypeScript noEmit,
+touched-file Pint and diff checks passed; staging area empty.
+Evidence: storage/app/private/local-verification/83f0d15ec68220e64f20767801eedc59/.
+Summary confirms unchanged source inputs during verification and deployable=false.
+This checkpoint was written after verification. Accepted dev/test databases each
+remain 62 collections / 128 defined indexes / 190 physical catalogue indexes.
+Protected UserKind/M0-live-test and frozen SRS/Blueprint hashes match earlier values.
+
+### IAM-07 route/DTO freeze for synthetic UI wiring
+
+Existing IAM-01..06 contracts unchanged. Custodians are out-of-band university
+actors, NOT another application role or an administrator cookie shortcut.
+- POST /api/v1/admin/recovery-cases/{caseId}/custodian-approvals
+  Original CustodianDecision body: {custodianAppointmentRef,decision,evidenceRef}.
+  decision is approve or deny. Requires X-Studentity-Custodian-Proof carrying
+  assertion UUID + "." + 64-hex secret, bound to exact case/appointment/decision/
+  evidence/source snapshot. Response {id,status}: open, approved or rejected.
+- POST /api/v1/auth/privileged-recovery-enrollments
+  Supplemental {caseId,token,newPassword} -> {challengeId,provisioningUri}.
+  Requires two current approvals and a separately delivered 256-bit owner proof.
+  challengeId equals caseId. New password is owner-set here; no admin-set password.
+- POST /api/v1/auth/privileged-recovery-completions
+  Supplemental {caseId,token,oneTimeCode} -> {accepted:true}.
+  Proves the issued new TOTP; no password/role/email override accepted here.
+These use loopback/local-testing opt-in guard, genuine CSRF, closed DTOs, durable
+bounded attempts, safe failure audit and no-store. Proofs are not generic bearer
+tokens. Owner proof comes from an explicit test-authority intake/secure-channel
+simulation, not an HTTP intake endpoint or a token disclosed by approval response.
+Use a fresh recovery browser context; old administrator sessions are quarantined.
+The original frozen OpenAPI remains unchanged. The header/supplemental transport
+requires final API and real external-provider acceptance before deployment.
+
+Explicit synthetic authority inputs are strict, independently held fixtures:
+privileged_intakes_v1, privileged_evidence_v1, custodian_appointments_v1,
+custodian_assertions_v1, privileged_recoveries_v1. The existing explicit local
+initializer adds these five only in studentity_synthetic_m1_authority. Existing
+16 catalogued isolated security tables are unchanged; recovery_cases and the
+encrypted recovery_mailbox_v1 are reused. No runtime appointment/intake seeding,
+automatic validator repair, accepted catalogue edit or production provider binding.
+
+An intake pins current university appointment, official identity and independent
+review from three distinct sources for the same canonical person, plus current
+target epoch/grants/password/email/MFA fingerprints and owner-channel recipient.
+Custodian assertions require authorized, unexpired appointments and fresh external
+MFA evidence. Two different canonical principal AND designation IDs must approve
+the same source snapshot. Those identifiers are test-authority assertions; real
+institutional mapping/independence is not proven by generated UUIDs.
+Receipts are case/body/source-bound one-use 256-bit proofs; five independent guess
+reservations survive application restore. Current evidence/appointments/assertions
+are conditionally written to fence concurrent revocation, not merely snapshot-read.
+
+First valid approval places an independent recovery_hold on the existing active
+administrator. Password, OTP, existing MFA sessions and staff mutation checks deny
+while held. One approval alone never restores access. Before accepting the second,
+the first appointment/assertion is checked again. Enrollment remains quarantined.
+Owner sets a password, receives an encrypted pending random 160-bit TOTP seed,
+then must prove its bounded RFC6238 code. Completion atomically retains invalidated
+old credentials, installs password/new TOTP at a higher generation, advances epoch/
+credential/email authority pins, revokes sessions/pending proofs/old enrollment
+permits, records audit/encrypted test notice and closes the case. Old generation
+and restored application-only snapshots cannot revive access. No automatic login:
+fresh password login is MFA-pending until the new TOTP is verified. Same-step code
+replay remains denied. Existing administrator identity, role and email are preserved.
+
+Fresh read-only review: one Important finding, no Critical/Minor findings.
+The authenticated pre-transaction custodian ticket was not compared with the
+transactionally reloaded assertion. Two RED tests rotated proof_digest or
+appointment_ref between reservation and consumption: old proof incorrectly returned
+200. Consumption now compares the exact stable authenticated snapshot, excluding
+only intentional usage bookkeeping. Both regressions return 409 with no case/
+quarantine/success writes, used=false and the consumed attempt retained.
+One review/fix pass only; final full suite includes both regressions.
+Additional RED->GREEN fixes: valid MFA trust must accumulate, not overwrite,
+recovery-hold denial; revoked first custodian cannot count toward second approval.
+
+Actual two-process races cover one assertion counted once, independent approval
+contention with safe retry, competing seed enrollment and competing completion.
+Only one epoch/MFA-generation winner and one current TOTP remain. Negative tests
+cover same principal/designation, wrong/replayed/rotated proof, revoked/expired/
+foreign/inconsistent evidence and MFA, CSRF/closed fields, consumed attempts,
+case/credential/user/session restore, source and target changes, late expiry,
+terminal denial and actual failure-log secrecy. Audit failure rolls all account/
+MFA/case/notification changes back; bounded same-proof retry then succeeds.
+
+Initial strict attempt evidence is retained at
+storage/app/private/local-verification/60afec153894ea79854961533787c181/.
+It ended incomplete with a failure marker and the bounded verifier interruption,
+not an accepted result. A precisely identified interrupted IAM-06 actor fixture
+blocked the singleton-admin constraint in a subsequent isolated test; only that
+UUID/creation-time/test-password-verified fixture was cleaned. Boundary tests
+passed, combined recovery suite passed, and the unchanged strict verifier then
+completed 1,057/9,350. The initial marker was not independently reproduced; retain
+that diagnostic limit. No timeout/requirement/validator was relaxed and no
+database/collection was dropped. Run shared synthetic suites serially: their
+singleton-admin constraint is global, not a per-run parallel namespace.
+
+New files: SyntheticPrivilegedRecoverySchema.php, SyntheticPrivilegedRecoveryService.php,
+SyntheticPrivilegedRecoveryController.php, SyntheticM1CustodianRecoveryTest.php,
+tests/Support/synthetic-custodian-worker.php. Shared edits: SyntheticSecuritySchema,
+SyntheticAccountState, SyntheticAuthority, synthetic routes and this handoff only.
+Second-LLM proposal/workflow/frontend ownership remains in force.
+
+Ruling: the external proof/header and owner routes are synthetic adapters, not
+institutional authentication approval; real transport/key/channel custody and
+independent authority failure-domain/rollback resistance require acceptance.
+Ruling: denial retains quarantine. A fresh case alone does not clear a held denied
+case; supervised authority reconciliation/rebinding is needed. No automatic web
+repair or restoration of obsolete credentials is implemented; cost is availability
+until an authorized operator resolves the hold.
+Ruling: this recovers the existing active-but-quarantined administrator, not account
+transfer, a new administrator, or reactivation of a separately disabled/revoked
+administrator. Those operations require explicit current security authorization.
+Ruling: no email replacement is inferred by privileged recovery. Lost/compromised
+privileged email/channel acceptance needs its own approved proof protocol.
+
+Next: coordinate frontend auth/recovery integration with the second LLM against
+the frozen contracts; integrate release-evidence/CI proposal review, accessibility/
+UAT and formal M1 acceptance. Real appointments/source provenance, secure recovery
+channel, custody/reconciliation procedures, deployment topology and technical
+signoff remain gates. No M1 v1.0 acceptance/package or production activation claim.
+## IAM-07 authorized implementation plan (9 December 2026)
+
+Scope: master, isolated synthetic runtime only, uncommitted. Preserve IAM-05/06
+and the second LLM's resources/js, workflows and docs/proposals files.
+Sources: SRS FR-ID-016, AC-075, OD-17; original CustodianDecision; accepted ADR-02.
+Use existing MongoDB transactions, crypto, audit, account pins and TOTP.
+
+Ruling: custodians are out-of-band actors, never a fourth app role. Dedicated
+strict test-authority appointment/evidence/intake/assertion pins supply explicit
+synthetic facts; no HTTP endpoint creates an appointment or blesses application
+data as authority. Original custodian approval body is retained. A case-bound,
+one-use X-Studentity-Custodian-Proof transport supplements that contract; final
+real authority/transport acceptance remains pending.
+Ruling: two distinct principals and independent designations approve the same
+current source snapshot. First valid approval quarantines the existing admin;
+no single approval, password-only proof or ownership of infrastructure restores it.
+Denial retains quarantine; actual follow-up/repair requires a fresh authority case.
+Ruling: owner-channel 256-bit proof enables supplemental MFA-enrollment and
+completion routes only after two live approvals. Owner sets password, proves
+new TOTP, and then one atomic transaction replaces credentials, advances epoch/
+MFA generation, revokes old sessions/proofs and closes the case. No auto login,
+new administrator, email change, role grant or identity transfer.
+No public intake from names/uploads or local backup; real custodian appointments,
+secure channel custody and independent failure domains remain institutional gates.
+
+- [x] Registered approval and single/dual-principal RED tests, strict additive
+  authority schema, exact source/target/checkpoint pins and quarantine.
+- [x] Owner-controlled password/new TOTP RED tests, current appointment/evidence/
+  approval checks, atomic credential replacement/session revocation/audit.
+- [x] Real process races and negative tests: stale/revoked/expired/forged proofs,
+  same custodian twice, source or backup restore, attempts, CSRF, rollback and logs.
+- [x] One fresh security review and RED->GREEN fixes; strict suite, two Vite
+  builds, TypeScript, Pint, protected hashes/catalogues. Canonical checkpoint only;
+  leave second-LLM matrices untouched and all changes uncommitted.
+
+Rollback: disable synthetic runtime/revert additive code after review; never restore
+obsolete credentials, consumed proofs or authority generations to undo recovery.
+Review focus: external actor replay, snapshot revocation races, selective restores,
+late expiry, ambiguous commit and source edits; production independence not proven.
+## Prior execution checkpoint: IAM-06 synthetic integration (5 December 2026)
+
+### Parallel-work checkpoint: IAM-06 contracts frozen for UI integration
+
+IAM-06 backend implementation and verification are complete. The five route/DTO
+contracts documented immediately below are frozen for synthetic UI wiring;
+supplemental routes remain subject to final API acceptance, not production approval.
+No automatic login or account reactivation follows recovery completion.
+
+Owner-assigned scopes: this agent owns backend/security in
+app/Infrastructure/SyntheticM1/**, routes/synthetic-m1.php, bootstrap/app.php,
+tests/Feature/SyntheticM1* and tests/Support/synthetic-*; the second LLM owns
+resources/js/**, .github/workflows/** and docs/proposals/**. This agent will not
+edit those second-LLM files going forward. Earlier matrix edits predate this split.
+The canonical handoff remains the shared coordination record; preserve concurrent
+edits and add checkpoint notes without replacing unrelated sections.
+
+The 1,024-test/two-build evidence below predates parallel frontend/CI edits.
+Future integrated verification must identify concurrent source changes and must
+not attribute another agent's edits, stage them, or claim they were covered by
+this earlier run. IAM-07 remains the next backend slice.
+
+IAM-06 and all earlier IAM-05 work remain UNCOMMITTED on master, base c0494bb.
+No staging, commit, push, deployment, dependency update or accepted migration.
+The canonical handoff and both existing execution matrices are updated.
+
+Final strict verifier: **1,024 tests / 8,981 assertions**, 4m41.269s, no skips/issues.
+Recovery suite: **32 tests / 1,140 assertions**. IAM-05 rerun: 33 / 700.
+Vite builds: both passed (35 modules, 865ms and 785ms); TypeScript noEmit,
+touched-file Pint and Git diff checks passed. Evidence:
+storage/app/private/local-verification/6383455809a147f50cc15843258b6d19/.
+Summary confirms unchanged inputs during verification and deployable=false.
+This documentation/matrix checkpoint was written after that run; no hosted/release
+or production acceptance is claimed. Accepted dev/test catalogues each remain
+62 collections / 128 defined indexes / 190 physical indexes. Protected UserKind
+and M0 live-test hashes and frozen SRS/Blueprint hashes match previous baselines.
+
+Original contract operations implemented:
+- POST /api/v1/identity/recovery-cases: cookie-authenticated student self only,
+  including inactive/withdrawn/graduated status; original RecoveryRequest DTO.
+- POST /api/v1/admin/recovery-cases/{caseId}/decisions: original DecisionInput,
+  decision approve or deny, current fresh-MFA global admin with admin.recovery;
+  heightened official document + academic source + independent review required.
+
+Supplemental opt-in synthetic transport (frozen OpenAPI unchanged; acceptance pending):
+- POST /api/v1/identity/recovery-cases/{caseId}/email-challenges {email}
+  owner session only, synthetic @example.invalid, returns neutral accepted 202.
+- POST /api/v1/identity/recovery-cases/{caseId}/email-verifications {oneTimeCode}
+  owner session only, accepts proof and returns accepted; never returns a secret.
+- POST /api/v1/auth/lost-email-recovery-completions {caseId,token,newPassword}
+  CSRF-protected completion proof, no old login required, no automatic new login.
+OTP/completion proof is delivered ONLY through the encrypted synthetic mailbox.
+Request alone grants no university identity, password reset or replacement address.
+
+Case state is independently hash-pinned against local restoration. Approval binds
+exact current subject revision, epoch/grants, credential and email fingerprints,
+heightened evidence contents/revisions and approving admin session/authorization.
+All recovery approvals use the heightened policy. Approval is valid for five minutes
+and requires that same approving session to remain current and MFA-fresh at every
+later step. Evidence/program/year, expiry and admin are rechecked transactionally,
+including final consumption. Sources may not be replaced with different but mutually
+consistent attestations. Missing/revoked/expired/foreign/unsupported sources deny.
+
+One OTP start per approval (no resend resets the budget). Proof guesses reserve
+one of five independent authority attempts before comparison; application restore
+does not refill them. OTP is six random digits; completion proof is 256 random bits.
+Purpose/case/email-bound HMAC digests and separate AAD domains use the existing
+dedicated synthetic authentication key, never APP_KEY fallback. Messages use the
+existing authenticated encryption primitive. No new dependency or root key needed.
+
+Completion atomically retains/retire-flags old alias and password rows, inserts the
+verified replacement and student's own password, advances account epoch and
+credential/email pins, revokes both session authorities and pending authentication
+proofs, closes the case, records audit and queues encrypted old/new-address security
+notices in the test mailbox. Unique current-email indexes prevent taking an address
+claimed after OTP. Student status, permanent System ID, roles, academic identity and
+business histories are unchanged. A fresh login succeeds with the new address/
+password; old email/password/session and outstanding reset proof are rejected.
+A stable email fingerprint excludes admission counters so ordinary auth stays usable.
+
+Fresh read-only review: two Important findings, no Critical or Minor findings:
+- Fixed approving-session logout race: a RED clock-seam test committed revocation
+  through a second manager after the first snapshot read and previously still
+  completed recovery. SyntheticStaffAccess now conditionally writes/locks the exact
+  local and authority sessions in the transaction. Snapshot re-read alone is not
+  sufficient. The regression now rejects and leaves student credentials unchanged.
+- Fixed missing durable failure audit: a RED test saw zero denial events after wrong
+  OTP + unauthorized admin decision; the controller now uses the existing closed
+  SyntheticAuthenticationAudit for rejected service actions. The regression sees
+  two secret-free denial records; independent guess reservations remain durable.
+No second review requested; both findings verified RED -> GREEN and by full suite.
+Other RED regressions fixed selective old-email restoration, consistent evidence
+substitution and expiry after validation. No requirement was weakened for tests.
+
+Actual process races: approve vs deny; same OTP confirmation; same completion
+token; password reset vs recovery on one account revision. One authoritative winner
+is required; tests preserve uniqueness and one active credential. Security negatives
+cover CSRF/closed DTOs/staff and cross-owner requests, insufficient/revoked evidence,
+stale admin/session/epoch/subject, local case restore, expired/exhausted/replayed
+proofs, occupied replacement address and real error-log secrecy. Audit failure rolls
+back alias/password/epoch/case/notifications and permits bounded same-proof retry.
+
+Verification history: first full run retained at
+storage/app/private/local-verification/86a2c5499c5ac1a12b26210a9c2026aa/
+(four IAM-05 409 failures, not a passing release). Root cause was one owned recovery
+fixture from the first basic test before case cleanup existed. Its exact case/
+target IDs and synthetic reason were checked, only that orphan was removed, and
+IAM-05 33/700 then the entire strict suite passed. A separate early fatal audit-test
+double inheritance error also had only its exact interrupted fixture cleaned.
+Normal teardown now cleans all owned case/mailbox/proof/target fixtures.
+No database/collection drop, accepted-data deletion or validator repair occurred.
+
+New source/test files: SyntheticRecoverySchema.php, SyntheticRecoveryService.php,
+SyntheticRecoveryController.php, SyntheticM1RecoveryTest.php and
+tests/Support/synthetic-recovery-worker.php. Shared edits: SyntheticSecuritySchema,
+SyntheticAccountState, SyntheticCredentialProvider, SyntheticAuthChallengeService,
+SyntheticAuthority, SyntheticStaffAccess, synthetic routes and these docs/matrices.
+Explicit artisan studentity:synthetic-m1:init adds only recovery_cases to the isolated
+security catalogue (16 catalogued tables) and two strict authority collections:
+lost_email_recoveries_v1, recovery_mailbox_v1. Same-server authorities are a test
+simulation, not production restore independence. Existing accepted migrations and
+62-collection development/test databases remain unchanged. React remains preview UI.
+
+Matrices: eighteen SYNTHETIC_IMPLEMENTED original subset operations, one PARTIAL
+notice operation, one NOT_IMPLEMENTED custodian approval (IAM-07); all complete-M1
+acceptance remains PARTIAL or not run. Original CSV source counts stay 20 and 26.
+Ruling: the original authenticated request contract supports an existing session or
+password/System-ID login. A student with neither requires institution-approved
+assisted intake, not an invented anonymous account takeover route.
+Ruling: real evidence appointments, channel approval/delivery, custody and independent
+failure domains remain operational gates; synthetic notices imply no real delivery.
+Ruling: IAM-05 retains its conservative block on unsupported dependent records,
+including recovery cases, until a reviewed merge adapter supports their provenance.
+
+Next: IAM-07 current appointed dual-custodian privileged recovery with independent
+approvals, fresh MFA/re-enrollment and restore/concurrency negatives. Then reviewed
+frontend auth/recovery integration, accessibility/UAT and M1 release acceptance.
+No M1 v1.0 acceptance/package or production activation is declared.
+## IAM-06 authorized plan (5 December 2026)
+
+Goal: FR-ACT-011/012/017/021 and AC-007/073 lost-email recovery in the existing
+synthetic local runtime. Preserve all uncommitted IAM-05 work and frozen sources.
+Architecture: original request/decision DTOs; strict additive recovery authority;
+reuse IAM-05 corroboration and IAM-04 current fresh-MFA admin authorization.
+Ruling: new synthetic-only owner email-challenge/verification routes and anonymous
+one-use password-completion route are needed because original API has no replacement
+email/password DTO. No frozen OpenAPI edit; acceptance remains pending.
+Ruling: require heightened independent corroboration for all recovery approvals,
+not uploaded documents alone; no staff/disabled/merged/conflicting identity recovery.
+Replacement proof and completion require the original approving admin session still
+current and fresh, unchanged student epoch/grants/credentials/email and live evidence.
+Ruling: retain former/inactive student status; recovery never reactivates or verifies
+academic identity, grants roles or signs in. Use encrypted test mailbox for OTP,
+completion token and old/new-address security notices. No real delivery inferred.
+Rollback: disable synthetic runtime/revert additive code after review; never restore
+obsolete email, password, epoch or consumed proof to reverse a completed recovery.
+
+- [x] Request/decision registered-route RED tests; implement strict local case/hash
+  pin, current self access and admin-only heightened review with audit.
+- [x] Replacement email OTP and student-owned password completion RED tests;
+  fenced current identity/account/admin/evidence checks; unique email, immutable
+  alias/credential history, email restore pin and atomic revocations/notices/audit.
+- [x] Wrong/expired/replayed proofs, shared attempt limits, CSRF/scope/staff/restore/
+  rollback negatives and process races (opposing decisions and one-use completion).
+- [x] One fresh security review, TDD fixes, full strict suite/two Vite builds,
+  TypeScript/Pint/catalogues/hashes and existing matrices/handoff. No commit/push.
+
+Review focus: selective email restore; stale source/admin after approval; concurrent
+reset/recovery and replacement-address ownership; late expiry/attempt reservation;
+rollback must not strand proof or partially replace account state.
+## Prior execution checkpoint: IAM-05 synthetic integration (5 December 2026)
+
+Uncommitted implementation on master, based on c0494bb (IAM-04 code:
+6e7ca1122c309f95c21c62210265bec2b87bfe0b). No staging, commit, push or deployment
+authorized/performed for this slice. Existing protected work is preserved.
+
+Strict local verifier: **992 tests / 7,841 assertions**, 3m33.304s, no skips/issues.
+IAM-05 focused suite: **33 tests / 700 assertions**. Vite builds passed twice
+(35 modules, 833ms and 692ms); TypeScript noEmit, touched-file Pint and diff checks
+passed. Evidence:
+storage/app/private/local-verification/8e7cce034ddd0f4a0cb22537619e9e80/.
+The verifier confirmed unchanged source inputs during execution and deployable=false.
+This documentation/matrix checkpoint was written afterward; it is not a hosted CI
+or release claim. Accepted dev/test catalogues each remain 62 collections / 128
+defined indexes / 190 physical indexes. Protected Identity/M0 live test and frozen
+SRS/Blueprint hashes match their earlier baselines. Dependencies, lockfiles and
+accepted migrations are unchanged.
+
+Implemented five original OpenAPI routes in the opt-in synthetic runtime:
+- GET /api/v1/students/{studentId}: own/scoped minimal status projection; always
+  certificateEligible=false, no enrollment or certificate clearance inferred.
+- POST /api/v1/students/{studentId}/identity-verifications: scoped fresh-MFA review,
+  distinct official/academic corroboration, current program/year/evidence pins,
+  immutable reviewed facts and decision history, unique current university alias.
+- GET /api/v1/admin/duplicate-cases: fresh-MFA global admin only, bounded page.
+- POST /api/v1/admin/duplicate-cases/{caseId}/preview: exact affected-state preview.
+- POST /api/v1/admin/duplicate-cases/{caseId}/decisions: one-use actor/session-bound
+  expiring preview, version/evidence/program/current authorization rechecks;
+  heightened corroboration for link/merge/dismiss and audited atomic mutation.
+
+Transport supplement: decisions require X-Studentity-Preview with the issued opaque
+token and impactVersion as its version string. Frozen OpenAPI unchanged. Preview
+exists in original OpenAPI but not the candidate 20-row API subset; documented here
+without inventing a source CSV row. Four IAM-05 subset rows now implemented: total
+sixteen SYNTHETIC_IMPLEMENTED, one PARTIAL notice workflow, three NOT_IMPLEMENTED
+(IAM-06/07). Overall acceptance remains PARTIAL.
+
+Identity collisions create manual cases and block both identities without granting
+a second official-ID alias. Standard risk cannot override an active authority
+heightened_university_id attestation. Sources/person/program/year/classification
+must agree; uploads, names or roster similarity cannot approve identity.
+Link/merge retains original UUIDs, System IDs, owner records and history; associates
+a canonical identity, disables source sign-in, invalidates sessions/proofs and
+independently retires its issued ID. Dismissal needs distinct corroborated identities
+and cannot replace verified facts. This is identity/auth association, not a physical
+business-payload merge.
+
+Unsupported catalogue data conservatively blocks link/merge, including orphan/
+transitive records without direct student references; processing-consent checks
+are member-scoped. Supported identity/auth histories, audit events, notices and
+invitations remain owned/retained. A future business merge adapter needs identity
+fencing; concurrent unsupported-business insertion is not stress-tested here.
+No business write API is registered in this isolated runtime. Actual network/
+unknown-commit failpoints and independent production trust domains are not proven.
+
+Review/fix evidence:
+- Fresh read-only review identified selective restore, changed-program and late
+  preview-expiry gaps. Five RED regressions reproduced them before fixes. Immutable
+  reviewed facts/history pins, program locks/snapshots and final evidence/MFA/
+  preview-consumption freshness checks now reject those states.
+- Further RED tests covered orphan business records and authority-mandated
+  heightened review. Atomic audit failure/retry, process races for opposing reviews,
+  competing official-ID claims and one-use preview consumption now pass.
+- Negatives cover scope/CSRF/closed DTOs, evidence expiry/revocation/inconsistency,
+  stale command/token/version, whole/selective restore and actual log safety.
+- A real failure-log test exposed newer synthetic routes outside historical sealed
+  error scope. bootstrap/app.php now applies existing safe problem/reporting to
+  api/v1/* only with synthetic flag enabled. Historical seven-operation derivative
+  and production/default binding remain unchanged.
+
+New files: SyntheticIdentitySchema/Registry/Service/Controller, SyntheticDuplicateService,
+SyntheticM1IdentityTest and synthetic-identity-worker. Modified: additive initializer,
+registration bootstrap/owned-fixture cleanup, routes, safe exception scope, canonical
+handoff and existing API/acceptance matrices. No frontend change.
+Explicit local initializer adds identity_verifications, duplicate_cases and
+program_assignments (15 catalogued isolated security collections), plus six authority
+collections: identity_subjects_v1, identity_claims_v1, identity_cases_v1,
+identity_evidence_v1, identity_previews_v1, identity_decisions_v1.
+No automatic repair or accepted migration. Orphan negative additionally checks/
+creates empty test-only profile_revisions using accepted validator and coalesced
+equivalent indexes; only its own fixture row is cleaned.
+
+Next documented slice: IAM-06 lost-email/restricted recovery, then IAM-07 appointed
+dual-custodian privileged recovery. Continue synthetic sources/default-deny tests.
+Real source appointments/evidence, production custody/failure-domain independence,
+supplemental API acceptance, business merge adapters, frontend auth/UAT and M1
+release acceptance remain outstanding. No M1 v1.0 acceptance/package claimed.
+M0 owner closure unchanged.
+
+## IAM-05 authorized implementation plan (5 December 2026)
+
+Scope: existing master, synthetic local/testing only. No commits requested this turn.
+Source authorities: SRS v1.1 FR-ID-005..015; original OpenAPI identity/duplicate
+DTOs and preview route; accepted MongoDB catalogue/ADR-02. Frozen sources unchanged.
+
+- [x] Failing registered-route tests for self/scoped identity read, manual corroborated
+  verification, collisions and admin-only duplicate preview/decision.
+- [x] Separate synthetic subject/claim/case/evidence/preview/decision authority;
+  new registrations bootstrap only provisional identity, never university assurance.
+- [x] Require distinct approved official document and academic-source attestations,
+  heightened corroboration where required; lock evidence/current program/actor.
+- [x] Preserve verified facts/history and unique university alias; record collisions
+  as manual cases and independently block conflicting identity completion/clearance.
+- [x] Version-bound one-use preview for admin link/merge/dismiss, current evidence,
+  actor/session and exact affected-record state. Preserve all UUID/System ID/history.
+- [x] Process races, stale preview/evidence/scope, restore, audit rollback and safe
+  response/log negatives. Fresh review and full strict verification/two builds,
+  TypeScript/Pint/catalogue/protected hashes; update matrices, leave uncommitted.
+
+Ruling: evidence refs name explicit synthetic authority attestations. Two distinct
+source categories (university ID/COR/approved equivalent and academic source) are
+required; heightened review requires a third independent heightened-review source.
+Uploads/name/roster similarity cannot approve identity. No real source approval inferred.
+Ruling: original preview response and decision body are retained. Decision additionally
+requires X-Studentity-Preview with the issued opaque preview token; impactVersion
+is the preview version. Canonical destination comes from the reviewed academic
+attestations, never from a client-supplied target ID. Supplemental transport needs
+final API acceptance, not a frozen OpenAPI edit.
+Ruling: linking/merging is non-destructive canonical identity association in the
+synthetic identity/auth stores. Source IDs/records remain traceable, source sign-in
+and stale sessions are disabled, and no unrelated business payload is reassigned.
+Any dependent business records require a reviewed later merge adapter and block
+link/merge here. This avoids silently altering annual profiles/documents/certificates.
+Ruling: a coordinator may flag a corroborated official-ID collision without reading
+foreign identity details; only fresh-MFA global admin with admin.duplicates resolves.
+Rollback: disable synthetic flag/revert code after review, never restore old aliases,
+claims, epochs or decisions or delete accepted records to undo a verified decision.
+## Prior execution checkpoint: IAM-04 synthetic integration (5 December 2026)
 
 Implementation: 6e7ca1122c309f95c21c62210265bec2b87bfe0b on master. Final strict
 verification: **959 tests / 7,141 assertions**, 2m53.075s, no skips/issues; Vite

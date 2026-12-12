@@ -111,4 +111,31 @@ final class FoundationProblemIntegrationTest extends TestCase
         Route::get('/_fnd07_integration/ok', fn () => response()->json(['accepted' => true]));
         $this->getJson('/_fnd07_integration/ok')->assertOk()->assertExactJson(['accepted' => true]);
     }
+
+    public function test_uncertain_commit_result_from_controller_rethrow_surfaces_503_problem_shape(): void
+    {
+        FoundationProblemIntegration::register(new Exceptions($this->app->make(ExceptionHandler::class)), fn (Request $r) => $r->is('_fnd07_integration/*'));
+        Route::get('/_fnd07_integration/uncertain', function () {
+            throw self::labeledDriverException('UnknownTransactionCommitResult', 'synthetic-uncertain-internal-detail');
+        });
+        $r = $this->getJson('/_fnd07_integration/uncertain')
+            ->assertStatus(503)
+            ->assertHeader('Content-Type', 'application/problem+json')
+            ->assertJsonPath('code', 'transaction_result_unknown')
+            ->assertJsonPath('status', 503)
+            ->assertJsonPath('title', 'Transaction commit result unknown');
+        self::assertStringContainsString('no-store', $r->headers->get('Cache-Control'));
+        self::assertStringNotContainsString('synthetic-uncertain-internal-detail', $r->getContent());
+        self::assertMatchesRegularExpression('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/', $r->json('correlationId'));
+    }
+
+    private static function labeledDriverException(string $label, string $message): \MongoDB\Driver\Exception\RuntimeException
+    {
+        $error = new \MongoDB\Driver\Exception\RuntimeException($message);
+        $property = new \ReflectionProperty($error, 'errorLabels');
+        $property->setAccessible(true);
+        $property->setValue($error, [$label]);
+
+        return $error;
+    }
 }

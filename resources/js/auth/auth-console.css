@@ -1,0 +1,100 @@
+/*
+ * Synthetic M1 auth & identity console (IAM-01 … IAM-05).
+ *
+ * Owns its token values under `.m1-console` so this stylesheet can never collide with
+ * resources/js/preview/preview.css :root tokens when both bundles land on one page.
+ * No rule here targets a bare element outside `.m1-console`.
+ */
+.m1-console{
+  --m1-navy:#112c35;--m1-navy-deep:#10262f;--m1-teal:#087e75;--m1-teal-dark:#06685f;
+  --m1-mint:#e5f3ef;--m1-paper:#f5f7f7;--m1-ink:#19343e;--m1-muted:#647780;--m1-line:#e1e9e9;
+  --m1-white:#fff;--m1-amber:#946015;--m1-amber-bg:#fff5e2;--m1-red:#9d2f2f;--m1-red-bg:#fdeeee;
+  --m1-shadow:0 16px 48px #102c3510;
+  color:var(--m1-ink);background:var(--m1-paper);
+  font:14px/1.55 'Segoe UI',Arial,sans-serif;
+  max-width:1180px;margin:0 auto;padding:26px 22px 44px;
+}
+.m1-console h1,.m1-console h2,.m1-console h3,.m1-console p{margin:0}
+.m1-console code{font-family:'Consolas','SFMono-Regular',monospace;font-size:11px}
+
+.m1-head{border-bottom:1px solid var(--m1-line);padding-bottom:18px}
+.m1-head h1{font-size:25px;letter-spacing:-.7px;font-weight:650;color:var(--m1-navy)}
+.m1-sub{margin-top:6px;font-size:12px;color:var(--m1-muted);max-width:70ch}
+
+.m1-bar{
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;
+  background:var(--m1-white);border:1px solid var(--m1-line);border-radius:11px;
+  box-shadow:var(--m1-shadow);padding:14px 16px;margin:18px 0 6px;
+}
+.m1-status{font-size:12px;font-weight:600;padding:7px 11px;border-radius:8px;background:#eef3f3;color:var(--m1-muted)}
+.m1-status.live{background:var(--m1-mint);color:var(--m1-teal-dark)}
+.m1-status.signed-out{background:var(--m1-amber-bg);color:var(--m1-amber)}
+.m1-status.offline{background:var(--m1-red-bg);color:var(--m1-red)}
+.m1-status.unknown{background:#eef3f3;color:var(--m1-muted)}
+.m1-profile{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:11px;color:var(--m1-muted)}
+.m1-profile b{color:var(--m1-ink);font-weight:600}
+.m1-row{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-left:auto}
+.m1-console button{
+  border:0;border-radius:8px;padding:10px 15px;font:inherit;font-size:12px;font-weight:650;
+  cursor:pointer;background:var(--m1-teal);color:var(--m1-white);min-height:40px;
+}
+.m1-console button:not(:disabled):hover{background:var(--m1-teal-dark)}
+.m1-console button:disabled{cursor:default;opacity:.55}
+.m1-console .m1-ghost{background:transparent;color:var(--m1-teal);border:1px solid var(--m1-line);min-height:34px;padding:7px 12px}
+.m1-console .m1-ghost:not(:disabled):hover{background:var(--m1-mint);color:var(--m1-teal-dark)}
+.m1-console button:focus-visible,.m1-console input:focus-visible,.m1-console select:focus-visible{outline:3px solid #36a99b;outline-offset:2px}
+
+.m1-blocked{
+  background:var(--m1-white);border:1px solid var(--m1-line);border-left:4px solid var(--m1-amber);
+  border-radius:10px;padding:16px 18px;margin:18px 0;
+}
+.m1-blocked h2{font-size:15px;color:var(--m1-navy);font-weight:650}
+.m1-blocked p,.m1-blocked li{font-size:12px;color:var(--m1-muted);line-height:1.7}
+.m1-blocked ul{margin:10px 0 0;padding-left:20px}
+.m1-blocked li+li{margin-top:5px}
+.m1-blocked code{background:#f0f4f4;border-radius:4px;padding:2px 5px;color:var(--m1-ink)}
+
+.m1-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px;margin-top:20px}
+.m1-panel{background:var(--m1-white);border:1px solid var(--m1-line);border-radius:11px;padding:16px 17px 18px;display:flex;flex-direction:column}
+.m1-panel-head{display:flex;flex-wrap:wrap;align-items:center;gap:7px 10px;padding-bottom:10px;border-bottom:1px solid var(--m1-line)}
+.m1-panel-head h3{font-size:13px;font-weight:650;color:var(--m1-navy);flex:1 1 auto}
+.m1-panel-head code{background:#f0f4f4;border-radius:5px;padding:3px 7px;color:var(--m1-teal-dark);word-break:break-all}
+.m1-pill{font-size:10px;font-weight:650;border-radius:5px;padding:3px 7px;background:var(--m1-amber-bg);color:var(--m1-amber);white-space:nowrap}
+.m1-purpose{font-size:11px;color:var(--m1-muted);line-height:1.65;margin:11px 0 4px}
+
+.m1-field{display:block;margin-top:12px}
+.m1-label{display:block;font-size:11px;font-weight:650;margin-bottom:5px;color:var(--m1-navy)}
+.m1-console input,.m1-console select{
+  width:100%;padding:9px 11px;font:inherit;font-size:12px;color:var(--m1-ink);
+  background:var(--m1-white);border:1px solid #d6e1e2;border-radius:8px;min-height:38px;
+}
+.m1-console input::placeholder{color:#93a2a8}
+.m1-console input:focus,.m1-console select:focus{border-color:var(--m1-teal)}
+.m1-help{display:block;font-size:10px;color:var(--m1-muted);margin-top:4px;line-height:1.55}
+.m1-panel form{display:flex;flex-direction:column;flex:1}
+.m1-panel .m1-row{margin:14px 0 0}
+
+.m1-note{font-size:10px;color:var(--m1-muted);line-height:1.6;margin-top:11px;padding:9px 10px;background:#f4f8f7;border-radius:7px}
+.m1-result{margin-top:12px;border-radius:8px;padding:11px 12px;font-size:11px;line-height:1.6}
+.m1-result strong{display:block;font-size:11px;font-weight:700;margin-bottom:5px}
+.m1-result pre{
+  margin:6px 0 0;padding:9px 10px;border-radius:6px;background:#f6f9f9;border:1px solid var(--m1-line);
+  font-family:'Consolas','SFMono-Regular',monospace;font-size:10px;line-height:1.55;
+  white-space:pre-wrap;word-break:break-all;max-height:230px;overflow:auto;
+}
+.m1-ok{background:var(--m1-mint);color:var(--m1-teal-dark)}
+.m1-ok .m1-ghost{margin:0 0 4px 8px;color:var(--m1-teal-dark);border-color:#bcdcd2}
+.m1-bad{background:var(--m1-red-bg);color:var(--m1-red);border:1px solid #f0d7d7}
+.m1-bad p{color:#7f3a3a}
+.m1-meta{font-size:10px;color:#8a6a6a;margin-top:5px}
+
+.m1-foot{margin-top:26px;padding-top:16px;border-top:1px solid var(--m1-line);font-size:11px;color:var(--m1-muted);line-height:1.7}
+.m1-foot p+p{margin-top:8px}
+.m1-foot code{background:#eef3f3;border-radius:4px;padding:2px 5px;color:var(--m1-ink)}
+
+@media(max-width:720px){
+  .m1-console{padding:18px 13px 34px}
+  .m1-grid{grid-template-columns:1fr}
+  .m1-bar .m1-row{margin-left:0;width:100%}
+}
+@media(prefers-reduced-motion:reduce){.m1-console *,.m1-console *{transition:none!important}}

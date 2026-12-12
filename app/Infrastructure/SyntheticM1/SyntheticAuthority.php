@@ -39,16 +39,17 @@ final class SyntheticAuthority implements SecurityStateAuthority
 
         $checkpoint = $this->database->selectCollection('accounts')->findOne(['_id' => $userId]);
 
-        $mfaInvalid = false;
+        $credentialsSafe = $checkpoint !== null && hash_equals($checkpoint['credential_fingerprint'] ?? '', SyntheticAccountState::credentialFingerprint(new Database($this->database->getManager(), 'studentity_synthetic_m1_security'), $userId));
+        $mfaInvalid = ! SyntheticAccountState::emailSafe(new Database($this->database->getManager(), 'studentity_synthetic_m1_security'), $userId);
         if ($row !== null) {
             $security = new Database($this->database->getManager(), 'studentity_synthetic_m1_security');
             $local = $security->selectCollection('user_sessions')->findOne(['user_id' => $userId, 'session_digest' => new Binary(hex2bin($sessionDigest))]);
             if (isset($local['mfa_verified_at']) || isset($row['mfa_verified_at'])) {
-                $mfaInvalid = ! SyntheticMfaTrust::valid($security, $userId, $local, $row);
+                $mfaInvalid = $mfaInvalid || ! SyntheticMfaTrust::valid($security, $userId, $local, $row);
             }
         }
 
-        return $row === null || $checkpoint === null ? null : new AuthorityEvidence($userId, $sessionDigest, (int) $checkpoint['epoch'], $checkpoint['authorization'], $row['expires']->toDateTime()->getTimestamp(), revoked: $mfaInvalid || $row['revoked'] || (int) $row['epoch'] !== (int) $checkpoint['epoch'] || ! hash_equals($row['authorization'], $checkpoint['authorization']));
+        return $row === null || $checkpoint === null ? null : new AuthorityEvidence($userId, $sessionDigest, (int) $checkpoint['epoch'], $checkpoint['authorization'], $row['expires']->toDateTime()->getTimestamp(), revoked: $mfaInvalid || $row['revoked'] || (int) $row['epoch'] !== (int) $checkpoint['epoch'] || ! hash_equals($row['authorization'], $checkpoint['authorization']), credentialsSafe: $credentialsSafe);
     }
 
     public function revoke(string $userId, string $sessionDigest): void
