@@ -1,5 +1,44 @@
 # Studentity canonical development handoff
 
+## Live coordination checkpoint: Render Blueprint + bounded M1-T024/T026 tests (12 December 2026)
+
+render.yaml Render Blueprint added (uncommitted at base 2d24d30): a Docker web
+service on Render free plan plus a free managed MongoDB, with
+`MONGODB_URI` interpolated from the service connection string — no credentials
+or Render secrets ever enter the repo. It also sets the hosted-demo guard
+inputs the backend requires: APP_ENV=production, APP_DEBUG=false,
+APP_URL=https://studentity.onrender.com (Origin-header guard match),
+STUDENTITY_STUDENT_DEMO=true and STUDENTITY_DEMO_HOSTED_MONGODB=true.
+Remaining owner steps (never requested in chat, per standing rule): (1) deploy
+via `render deploy . --remote` or the dashboard Blueprint import, (2) add the
+three encrypted service env vars SYNTHETIC_M1_MFA_KEY /
+SYNTHETIC_M1_AUTHENTICATION_KEY / SYNTHETIC_M1_REGISTRATION_KEY in the Render
+dashboard, (3) verify registration/login/persistence live on
+https://studentity.onrender.com. Deployment and live verification NOT yet
+performed. .env.example documents the same variable set with blank
+placeholders only.
+
+Bounded M1-T024 + M1-T026 implemented and green (phpunit: 6 tests, 275
+assertions, OK):
+- tests/Feature/M1T024SourceSecretScanTest.php — bounded redacted
+  source/artifact scan (bounded PHP source tree + composer.lock + Vite
+  manifest; 234 files / ~1.06 MB, 0 findings) writing redacted evidence to
+  storage/app/private/secret-scan/m1-t024-source-scan.json (pattern id +
+  relative file + offset only). Explicitly NOT a full release/production
+  secret-management scan (no gitleaks over Git history, no enumeration
+  timing, no owner-signed waivers) — that remains a separate owner
+  checkpoint per fnd01_ci_acceptance_packet_v1.md.
+- tests/Feature/M1T026FrontendAccessibilitySmokeTest.php — static
+  Vite-build + a11y smoke: all three entry points in public/build/manifest.json
+  with on-disk JS/CSS assets, plus labelled live regions / alert+status roles /
+  navigable landmarks / accessible labels / progress exposure on the auth,
+  demo and preview surfaces. Browser UAT half (keyboard/screen-reader exercise
+  of all operations, session-expiry/CSRF, MAILBOX_BLOCKER fail-closed
+  panels) remains a pending accepted-M1 scenario gate per
+  fnd01_uat_ci_coordination_v1.md — do not widen this test into that claim.
+- docs/proposals/m1_acceptance_execution_status.csv rows M1-T024/M1-T026 moved
+  NOT_IMPLEMENTED_OR_NOT_RUN -> PARTIAL with evidence paths and scope notes.
+
 ## Live coordination checkpoint (12 December 2026)
 
 Render sign-in is now complete. Manually deployed d508c5c: deployment
@@ -1125,9 +1164,12 @@ Acceptance findings / remaining gaps:
 - Re-acknowledgment resolves current notices before its transaction without account,
   session or publication fences. Reproduce stale account/notice publication at
   consume boundary; preserve idempotent immutable acknowledgments and no consent.
-- M1-T024 needs explicit cross-route error/secret-negative evidence, not just prior
-  per-slice tests; add backend route-boundary checks without claiming a complete
-  repository/production secret-management release scan.
+- M1-T024 bounded redacted source/artifact scan is now implemented (see top
+  checkpoint; tests/Feature/M1T024SourceSecretScanTest.php, green as of base
+  2d24d30). What remains is a separate owner checkpoint only: full
+  release/production secret-management scan (gitleaks over Git history,
+  enumeration/timing, owner-signed waivers) per
+  fnd01_ci_acceptance_packet_v1.md. Do not claim the bounded scan as that.
 - Technical M1 acceptance remains pending: same-server synthetic authority/runtime
   is not a production deployment; real provider/custody/recovery/failure-domain
   adapters and operational tests need approved authorities. Unknown-commit/network

@@ -1,0 +1,56 @@
+# Studentity — Render Blueprint
+#
+# Wires a free managed MongoDB instance into the web service's MONGODB_URI so the
+# synthetic M1 demo can persist in a hosted (production) environment. No secrets
+# are committed here: the MongoDB connection string is interpolated by Render from
+# the managed database service below, and the three synthetic security keys are
+# entered in the Render dashboard as *encrypted* (protected) environment variables.
+#
+# To deploy: Render dashboard > "New > Blueprint" > point at this file, or
+#   render deploy . --remote
+#
+# After deploy, add these ENCRYPTED env vars in the dashboard (never commit real values):
+#   SYNTHETIC_M1_MFA_KEY
+#   SYNTHETIC_M1_AUTHENTICATION_KEY
+#   SYNTHETIC_M1_REGISTRATION_KEY
+
+services:
+  - type: web
+    name: studentity
+    region: oregon
+    runtime: docker
+    plan: free
+    dockerContext: .
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_URL
+        value: https://studentity.onrender.com
+      # Managed MongoDB below exposes this; Render substitutes the live value.
+      # replicaSet is not required in hosted mode (RequireSyntheticRuntime waives it).
+      - key: MONGODB_URI
+        fromService:
+          type: mongodb
+          name: studentity-mongodb
+          property: connectionString
+      - key: MONGODB_DATABASE
+        value: studentity_dev_m0
+      # Enable the synthetic M1 stack + hosted demo guard.
+      - key: STUDENTITY_SYNTHETIC_M1
+        value: "true"
+      - key: STUDENTITY_STUDENT_DEMO
+        value: "true"
+      - key: STUDENTITY_DEMO_HOSTED_MONGODB
+        value: "true"
+      # The three security keys are intentionally NOT listed here so they stay
+      # encrypted in the dashboard. Add them manually before first use.
+
+databases:
+  - name: studentity-mongodb
+    type: mongodb
+    plan: free
+    region: oregon
