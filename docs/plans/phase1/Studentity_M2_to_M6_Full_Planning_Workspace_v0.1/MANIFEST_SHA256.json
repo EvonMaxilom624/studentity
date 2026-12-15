@@ -1,0 +1,29 @@
+{
+  "release": "Studentity M2\u2013M6 Full Forward Planning Workspace v0.1",
+  "kind": "planning only, no acceptance",
+  "prepared": "2026-12-15",
+  "files": {
+    "README_WORKSPACE_IMPORT.md": "fc0ab82c36f0197f0f2fb7752c62854d6675efdbb96a6aed3ee4ab3aef04f21a",
+    "docs/plans/phase1/CODEX_AND_SPECIALIST_HANDOFFS.md": "1a94779a6ee246f2900248afec8f46d6ba1ac7e47fd02578fdc860df3bdf9f7d",
+    "docs/plans/phase1/CODEX_PHASE_HANDOFFS.md": "48d7ff7352e32a81ddb719034d1c1ce4d00efebf6df3e1e579d04adf55aa98cf",
+    "docs/plans/phase1/INTEGRATION_CONTRACTS.md": "e0ee2a625d3fe542375340cfeb98d48b94a71b1e40cfd700401fe6de43878bde",
+    "docs/plans/phase1/INTEGRATION_DEPENDENCIES_AND_GATES.md": "4140ae7e818de301f9d5f884d0a2a4d8d26f0f85df46d365ed781283bdb9d672",
+    "docs/plans/phase1/M2_M4_PROJECT_WORKSPACE_IMPORT.md": "13b83238c274603a3267e809d04839d4d39f19cc5aa07c53b96cda42531dc255",
+    "docs/plans/phase1/M2_PROFILING_ACADEMIC_RECORDS_PLAN.md": "38fe529a7fa0ef9c54367dfb8ea301455044b072e61fad251653b00ed5b0e2fe",
+    "docs/plans/phase1/M3_DOCUMENT_MANAGEMENT_PLAN.md": "809fbe244aa3dbfa60d2677dfceeaca4e53f828589a3d8daf8ea73db5fe00b24",
+    "docs/plans/phase1/M4_CERTIFICATES_VERIFICATION_PLAN.md": "e4e7012fbf7f9a607ca58c2afac94e7648b2d990f7ebd56a93fdb94abbc89fe1",
+    "docs/plans/phase1/M5_ADMIN_REPORTING_GOVERNANCE_PLAN.md": "500d10d258284f32d7f6b7eb14099122ee4c988c9e09ce24b7bea921d2c9faf4",
+    "docs/plans/phase1/M5_M6_PROJECT_WORKSPACE_IMPORT.md": "3103a321aa6acd286a9ccf35a756a0f1021e3daae70c5cd3bf779895a241592f",
+    "docs/plans/phase1/M6_SYSTEM_VALIDATION_RELEASE_PLAN.md": "9c369a5cf9798f22a75237a11af07582a3700348da712589f377d932d4eec9a0",
+    "docs/plans/phase1/MASTER_ROADMAP_AND_GATES.md": "18bd004b6bcac6444c05bf9c807b9ef8673904d812a79d0e392bd000ee6408da",
+    "docs/plans/phase1/PARALLEL_LLM_OWNERSHIP.md": "fb417b10af89b75d78779bdad9dbebcf5dc24584356766c19b6ac628fb7d951a",
+    "docs/plans/phase1/PLANNING_SUMMARY_AND_SEQUENCE.md": "88eedc036fe984b1499905383a99f1ea7e886c9543d8931f874653486e91c723",
+    "docs/plans/phase1/TEST_AND_ACCEPTANCE_MATRIX.md": "ffad5a84b45cc2869f3f109e14f234673e730d8b7f6d31df643fdb6f810312a1",
+    "docs/plans/phase1/TEST_MATRIX_M5_M6.md": "b004c145d893e33ff1a2d712909716aaf5ff90011f334dad98dc6ce46ffa4026",
+    "docs/plans/phase1/TRACEABILITY_GAP_REGISTER.md": "751ccb6ee4396daa7b30b342a3886f3995c3cd9a933e3ccabc1bcd755e9b85da",
+    "docs/plans/phase1/reference/source_collection_mapping_reference.csv": "21a1507290aec3726db9c40210cedfb5cc7dc6e06c173b12c49dc7c49ffef14f",
+    "docs/plans/phase1/traceability/M5_M6_ACCEPTANCE_CASES.csv": "ba507af52c17115439f817f4ae84a886ca694a5cb56215f15e77596b051639a0",
+    "docs/plans/phase1/traceability/M5_M6_BACKLOG.csv": "6c5d0aa00019f8797c1346bfdd6f9c4d3de158d84600b6071e068109b3146df3",
+    "docs/plans/phase1/traceability/Studentity_M0_M6_Traceability_and_Gates_v0.1.xlsx": "1d26bc87d2fd025097597702823c75206d25e005c1d96e1a1a42533c06e416c4"
+  }
+}

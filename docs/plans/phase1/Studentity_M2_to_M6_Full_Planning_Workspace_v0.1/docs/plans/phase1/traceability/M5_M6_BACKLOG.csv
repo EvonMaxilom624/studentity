@@ -1,0 +1,37 @@
+﻿Story ID,Milestone,Deliverable,Mapped collections,Dependency,Proof required,Owner candidate,Severity
+M5-01,M5,Versioned approved reporting catalogue,"institutional_approvals,field_catalogue_versions",M1 roles; institutional reporting purpose,Unapproved configuration never available,Codex,High
+M5-02,M5,Program-scoped dashboard read services,"program_assignments,annual_profiles",M1 grants; M2 student/year,Other-program and student unauthorized requests denied,Reporting LLM,High
+M5-03,M5,"Metric definitions, denominators and freshness","annual_profiles,calendar_versions",M2 versioned academic rules,Reproducible metric with source timestamp,Reporting LLM,Medium
+M5-04,M5,Academic profile and enrollment aggregates,"annual_profiles,enrollment_decisions",M2 authoritative state,Suppression of sensitive cohort inference,Reporting LLM,High
+M5-05,M5,Document review and SLA aggregates,"document_acceptances,document_page_reviews",M3 review decision versions,No unauthorized private document metadata/bytes,Reporting LLM,High
+M5-06,M5,Certificate lifecycle reporting,"certificates,certificate_lifecycle_events",M4 lifecycle contract,Authenticity not conflated with current clearance,Reporting LLM,High
+M5-07,M5,Accessible dashboard and saved filter views,"report_exports,programs",M5 report services,Role rechecked after reopening saved views,Reporting LLM,Medium
+M5-08,M5,"Export authorization, request and approval","report_exports,audit_events",M1 grants and approved reports,Field/purpose/role restrictions cannot be bypassed,Codex,Critical
+M5-09,M5,"Secure queued CSV/PDF exports, expiry and download","report_exports,background_jobs,stored_objects",M5-08 export gate,"Private artifact; permission rechecked, retry idempotent",Reporting LLM after gate,High
+M5-10,M5,Privileged audit explorer,"audit_events,security_decision_journal",M1 privileged audit policy,No unauthorized event or journal access,Codex,Critical
+M5-11,M5,"Audit correlation, integrity and coverage review","audit_events,security_decision_journal",M0–M4 event conventions,"Missing events surfaced, secret values redacted",Independent QA,High
+M5-12,M5,Template-controlled notification operations,"notifications,job_results",Approved notifications and M1 contacts,Retry-safe notices; no sensitive logs,Reporting LLM,Medium
+M5-13,M5,Institutional approval/version governance console,"institutional_approvals,official_notice_versions",University signatory/approval policy,No unsigned or self-approved configuration published,Codex,High
+M5-14,M5,Purpose-limited rights/privacy request handling,"audit_events,institutional_approvals",Verified institutional privacy policy,No disclosure without lawful authorization,Codex,High
+M5-15,M5,Retention schedules and legal hold governance,"retention_policies,legal_holds",University-approved retention,Active hold prevents destruction,Codex,Critical
+M5-16,M5,Previewed audited disposal and restoration reconciliation,"disposal_actions,recovery_reconciliations",M3/M4 retention and AUD-10–13,No disposed evidence resurrection on restore,Codex,Critical
+M5-17,M5,Operations/worker health and incident reporting,"background_jobs,job_results",M0 health and existing workers,No secret logs; truthful degraded status,Reporting LLM,High
+M5-18,M5,Integrated M5 access/privacy/security UAT and acceptance,"report_exports,audit_events",All M5 slices,Critical scenarios and approvals traced,Independent QA + owner,Critical
+M6-01,M6,"Freeze accepted branches, build and signed evidence","institutional_approvals,audit_events",Accepted M0–M5 outputs,"SHA, artifacts, signatures and exceptions tracked",Codex + owner,High
+M6-02,M6,Exact SRS/API/test traceability reconciliation,audit_events,Frozen SRS v1.1 and accepted code,No critical unmapped requirement,Independent QA,Critical
+M6-03,M6,Student-to-certificate end-to-end integration journeys,"users,annual_profiles,certificates",M1–M5 integrated,Synthetic full lifecycle tests pass,Independent QA,Critical
+M6-04,M6,RBAC/IDOR/session/MFA/CSRF negative tests,"role_grants,user_sessions",M1 grants + all module routes,Unauthorized scope and stale grants denied,Security QA,Critical
+M6-05,M6,Public verifier and report privacy/abuse tests,"minimal_verification_register,report_exports",M4 public + M5 exports,"No private data/enumeration, neutral unavailable",Security QA,Critical
+M6-06,M6,"Threat model, dependency and secret security review","audit_events,security_checks",M1–M5 source,No unresolved critical/high vulnerabilities,Security QA,Critical
+M6-07,M6,"MongoDB validators, races and transaction proof","certificate_year_slots,annual_profiles",Live replica set,"Exactly-one slot, rollback and idempotent retry",Independent QA,Critical
+M6-08,M6,Queues/outbox and notifications failure injection,"background_jobs,job_results",M3–M5 async jobs,Retries converge with truthful status,Independent QA,High
+M6-09,M6,"File malware, malformed and scanner outage tests","security_checks,stored_objects",M3 secure storage,Unknown/unsafe never previewed or approved,Security QA,Critical
+M6-10,M6,"Retention, legal hold, disposal and register drills","legal_holds,disposal_actions",M4/M5 lawful policies,No hold violation or lawful-disposal resurrection,Independent QA,Critical
+M6-11,M6,Recovery reconciliation/permission rollback fail-closed,"recovery_reconciliations,role_grants",AUD-12/13,No stale clearance or reinstated revoked grants,Security QA,Critical
+M6-12,M6,Backup/restore RPO/RTO evidence and runbooks,"recovery_reconciliations,stored_objects",Approved RPO/RTO,Measured against approved targets; no claimed 1-node HA,Codex + operations,High
+M6-13,M6,"Capacity, performance, rate limiting under approved load","background_jobs,audit_events",Agreed workloads,"Thresholds measured, not guessed",Independent QA,High
+M6-14,M6,Assistive-technology/accessibility/browsers UAT,"annual_profiles,document_versions",M1–M5 UI,No release-blocking accessibility defect,Independent QA,High
+M6-15,M6,Three-role institutional functional UAT,"institutional_approvals,audit_events",Signed UAT scenarios,Signed acceptance/approved low-only exceptions,Owner + institution,Critical
+M6-16,M6,"Staging deployment rehearsal, secrets and rollback","background_jobs,recovery_reconciliations",Approved staging infrastructure,Safe migrations and tested rollback,Codex + operations,Critical
+M6-17,M6,"Monitoring, incident, backups and operations handoff","job_results,audit_events",Operational ownership,"Sign-off for runbooks, alarms and incident drills",Codex + operations,High
+M6-18,M6,Technical acceptance vs separate production authorization,"institutional_approvals,audit_events",All M6 evidence,No production handling without university approval,Project owner,Critical

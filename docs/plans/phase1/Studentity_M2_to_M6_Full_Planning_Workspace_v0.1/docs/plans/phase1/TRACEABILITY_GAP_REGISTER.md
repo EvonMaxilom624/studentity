@@ -1,0 +1,7 @@
+# Required Exact Traceability Reconciliation
+
+The spreadsheet includes candidate deliverables, collections, dependencies and planned tests; **exact SRS IDs and canonical route paths are blank by design**. The final SRS v1.1 DOCX, Blueprint and actual Codex repository could not be opened in this session, so a fake exact clause/route link would be misleading.
+
+**Codex verification procedure:** (1) Load frozen final SRS, Blueprint, current OpenAPI and accepted M0–M1 commits; (2) check whether proposed M5/M6 groupings match existing approved functions; (3) map each workbook row to actual FR/BR/NFR/AC/WF ID(s) and method/path; (4) confirm MongoDB collection validators/indexes rather than merely relying on design mapping; (5) bind each test to executable source file, result, commit SHA and reviewer; (6) track unmapped, conflicting or blocked rows explicitly; (7) do not mark M6 technically accepted until evidence is signed and defects policy verified. University go-live remains separate.
+
+Special institutional decisions to verify instead of inventing: official metrics/disclosure/small-cell suppression rules, export legal basis, data-subject request procedures, deletion periods and legal holds, public certificate field set, approved performance budgets/RPO/RTO, UAT signatory authority. Previously reported AUD-10–AUD-13 and OD-32B decision anchors should be checked directly in canonical v1.1.

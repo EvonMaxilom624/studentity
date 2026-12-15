@@ -1,0 +1,71 @@
+source_table,mongo_collection,disposition,embedded_path,reason,srs_area
+(new),certificate_year_slots,new_control_collection,,Unique student/year slot; transactional single operative certificate pointer,FR-CER-018; AUD-12
+academic_requests,academic_requests,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-ACA; OD-08/11/22/29
+academic_status_events,academic_status_events,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-ACA; OD-08/11/22/29
+academic_status_reason_codes,academic_status_reason_codes,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-ACA; OD-08/11/22/29
+academic_years,academic_years,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-ACA; OD-08/11/22/29
+admin_change_proposals,admin_change_proposals,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-PRO; FR-FRM; OD-04/05/07/23
+annual_profiles,annual_profiles,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-PRO; FR-FRM; OD-04/05/07/23
+audit_events,audit_events,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-OPS; OD-12/14/16/24/32; AUD-13
+auth_challenges,auth_challenges,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-ACT; FR-ID; OD-10/17/30; AUD-13
+background_jobs,background_jobs,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-OPS; OD-12/14/16/24/32; AUD-13
+calendar_versions,calendar_versions,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-ACA; OD-08/11/22/29
+certificate_dependencies,certificate_dependencies,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-CER; OD-19/31; AUD-10/11/12
+certificate_lifecycle_events,certificate_lifecycle_events,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-CER; OD-19/31; AUD-10/11/12
+certificates,certificates,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-CER; OD-19/31; AUD-10/11/12
+coordinator_invitations,coordinator_invitations,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-ACT; FR-ID; OD-10/17/30; AUD-13
+correction_exceptions,correction_exceptions,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-PRO; FR-FRM; OD-04/05/07/23
+credentials,credentials,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-ACT; FR-ID; OD-10/17/30; AUD-13
+departments,departments,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-ACA; OD-08/11/22/29
+disposal_actions,disposal_actions,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-OPS; OD-12/14/16/24/32; AUD-13
+document_acceptances,document_acceptances,referenced_collection,,"References program/year, exact version, catalogue_version_id and stable requirement_key",FR-DOC; OD-06/13/18/26
+document_artifacts,document_artifacts,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-DOC; OD-06/13/18/26
+document_catalogue_versions,document_catalogue_versions,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-DOC; OD-06/13/18/26
+document_investigations,document_investigations,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-DOC; OD-06/13/18/26
+document_page_reviews,document_page_reviews,referenced_collection,,References version + immutable embedded page_key; no document_page_id collection,FR-DOC; OD-06/13/18/26
+document_pages,document_versions,embedded,pages[],"Immutable ordered per-version page manifest; individual reviews refer to (document_version_id,page_key)",FR-DOC; OD-06/13/18/26
+document_requirements,document_catalogue_versions,embedded,requirements[],Bounded published requirement entries with stable requirement_key,FR-DOC; OD-06/13/18/26
+document_versions,document_versions,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-DOC; OD-06/13/18/26
+duplicate_case_members,duplicate_cases,embedded,members[],Small reviewed candidate set embedded with provenance and responsible decisions,FR-ACT; FR-ID; OD-10/17/30; AUD-13
+duplicate_cases,duplicate_cases,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-ACT; FR-ID; OD-10/17/30; AUD-13
+enrollment_decisions,enrollment_decisions,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-ACA; OD-08/11/22/29
+field_catalogue_versions,field_catalogue_versions,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-PRO; FR-FRM; OD-04/05/07/23
+field_permissions,field_catalogue_versions,embedded,fields[].permissions[],"Permission rules are part of approved, immutable field-policy version",FR-PRO; FR-FRM; OD-04/05/07/23
+form_questions,form_versions,embedded,questions[],"Versioned, bounded form question array with stable question_key, not a mutable live response",FR-PRO; FR-FRM; OD-04/05/07/23
+form_versions,form_versions,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-PRO; FR-FRM; OD-04/05/07/23
+identity_verifications,identity_verifications,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-ACT; FR-ID; OD-10/17/30; AUD-13
+institutional_approvals,institutional_approvals,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-OPS; OD-12/14/16/24/32; AUD-13
+interview_events,interview_events,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-PRO; FR-FRM; OD-04/05/07/23
+investigation_decisions,investigation_decisions,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-DOC; OD-06/13/18/26
+investigation_evidence,investigation_evidence,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-DOC; OD-06/13/18/26
+job_results,job_results,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-OPS; OD-12/14/16/24/32; AUD-13
+legal_holds,legal_holds,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-OPS; OD-12/14/16/24/32; AUD-13
+minimal_verification_register,minimal_verification_register,referenced_collection,,Independent approved retention and public disclosure; no hard dependency on disposed profile/evidence; snapshot policy approval,FR-CER; OD-19/31; AUD-10/11/12
+notice_acknowledgments,notice_acknowledgments,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-PRO; FR-FRM; OD-04/05/07/23
+notifications,notifications,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-OPS; OD-12/14/16/24/32; AUD-13
+official_notice_versions,official_notice_versions,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-PRO; FR-FRM; OD-04/05/07/23
+processing_consents,processing_consents,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-PRO; FR-FRM; OD-04/05/07/23
+profile_fields,field_catalogue_versions,embedded,fields[],Bounded institution-versioned biodata field definitions; stable field_key per catalogue version,FR-PRO; FR-FRM; OD-04/05/07/23
+profile_revisions,profile_revisions,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-PRO; FR-FRM; OD-04/05/07/23
+program_assignments,program_assignments,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-ACA; OD-08/11/22/29
+programs,programs,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-ACA; OD-08/11/22/29
+quality_warnings,stored_objects,embedded,quality_warnings[],Small bounded presentation warnings scoped to one immutable stored object,FR-DOC; OD-06/13/18/26
+recovery_approvals,recovery_cases,embedded,custodian_decisions[],"Bounded two-person custodian decision set attached to recovery case, independently audited",FR-ACT; FR-ID; OD-10/17/30; AUD-13
+recovery_cases,recovery_cases,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-ACT; FR-ID; OD-10/17/30; AUD-13
+recovery_reconciliations,recovery_reconciliations,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-OPS; OD-12/14/16/24/32; AUD-13
+report_exports,report_exports,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-OPS; OD-12/14/16/24/32; AUD-13
+retention_policies,retention_policies,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-OPS; OD-12/14/16/24/32; AUD-13
+reuse_restrictions,reuse_restrictions,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-DOC; OD-06/13/18/26
+role_grants,role_grants,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-ACT; FR-ID; OD-10/17/30; AUD-13
+roster_imports,roster_imports,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-ACA; OD-08/11/22/29
+roster_rows,roster_rows,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-ACA; OD-08/11/22/29
+security_checks,security_checks,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-DOC; OD-06/13/18/26
+security_decision_journal,security_decision_journal,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-OPS; OD-12/14/16/24/32; AUD-13
+stored_objects,stored_objects,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-DOC; OD-06/13/18/26
+student_acknowledgments,student_acknowledgments,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-PRO; FR-FRM; OD-04/05/07/23
+student_identifiers,student_identifiers,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-ACT; FR-ID; OD-10/17/30; AUD-13
+terms,terms,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-ACA; OD-08/11/22/29
+upload_intents,upload_intents,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-DOC; OD-06/13/18/26
+user_emails,user_emails,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-ACT; FR-ID; OD-10/17/30; AUD-13
+user_sessions,user_sessions,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-ACT; FR-ID; OD-10/17/30; AUD-13
+users,users,referenced_collection,,"Independently versioned, retained, authorized or unbounded workflow data; MongoDB refs + app checks",FR-ACT; FR-ID; OD-10/17/30; AUD-13

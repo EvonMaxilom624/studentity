@@ -1,0 +1,43 @@
+﻿Test ID,Milestone,Type,Scenario,Expected result,Story ID,Execution status
+M5-T01,M5,Approval,Unapproved report catalogue,No publication,M5-01,Not run
+M5-T02,M5,Access,Other-program aggregate query,Denied,M5-02,Not run
+M5-T03,M5,Privacy,Small-cell aggregate inference,Suppressed per approved policy,M5-04,Not run
+M5-T04,M5,Domain,Metric year/version boundary,Reproducible time-correct values,M5-03,Not run
+M5-T05,M5,Access,Student requests admin report,Denied server-side,M5-02,Not run
+M5-T06,M5,Privacy,Document aggregate request,No private file or reasons,M5-05,Not run
+M5-T07,M5,Domain,Certificate status aggregate,Authenticity and clearance separated,M5-06,Not run
+M5-T08,M5,Accessibility,Keyboard and assistive dashboard,Accessible table alternative,M5-07,Not run
+M5-T09,M5,Export,Disallowed export field,Denied; no generated object,M5-08,Not run
+M5-T10,M5,Access,Grant revoked before download,Download denied,M5-09,Not run
+M5-T11,M5,Export,Expired private download,No access after expiration,M5-09,Not run
+M5-T12,M5,Reliability,Duplicate export worker retry,One logical export result,M5-09,Not run
+M5-T13,M5,Access,Unauthorized audit explorer,Denied,M5-10,Not run
+M5-T14,M5,Integrity,Missing audit journal link,Gap surfaced without secret exposure,M5-11,Not run
+M5-T15,M5,Reliability,Duplicate notification retry,Idempotent logical result,M5-12,Not run
+M5-T16,M5,Approval,Unsigned/self-approved config,Not published,M5-13,Not run
+M5-T17,M5,Privacy,Unverified data rights request,No unauthorized data release,M5-14,Not run
+M5-T18,M5,Retention,Active legal hold under due disposal,No deletion,M5-15,Not run
+M5-T19,M5,Recovery,Disposed evidence restored from old backup,Not resurrected,M5-16,Not run
+M5-T20,M5,Access,Unauthorized operations dashboard,"Denied, no secrets",M5-17,Not run
+M5-T21,M5,UAT,Integrated M5 role/access test,Critical cases pass with evidence,M5-18,Not run
+M6-T01,M6,Release,Incomplete evidence manifest,Release blocked,M6-01,Not run
+M6-T02,M6,Trace,Critical SRS without executed test,Acceptance blocked,M6-02,Not run
+M6-T03,M6,E2E,Student-to-certificate scenario,End-to-end gates enforced,M6-03,Not run
+M6-T04,M6,Security,Cross-program IDOR/stale role,Denied,M6-04,Not run
+M6-T05,M6,Security,CSRF/session/MFA misuse,Denied and audited,M6-04,Not run
+M6-T06,M6,Privacy,QR enumeration/abuse,"Throttled, no sensitive output",M6-05,Not run
+M6-T07,M6,Security,Dependency/secret scan,No critical/high open defect,M6-06,Not run
+M6-T08,M6,Concurrency,Parallel issue same student/year,One operative slot,M6-07,Not run
+M6-T09,M6,Transaction,Failure during issuance,"Rollback, no orphan records",M6-07,Not run
+M6-T10,M6,Reliability,Duplicate queued event,Idempotent result,M6-08,Not run
+M6-T11,M6,Security,Scanner timeout,Quarantine remains inaccessible,M6-09,Not run
+M6-T12,M6,Retention,Legal hold and disposal recovery,Hold respected,M6-10,Not run
+M6-T13,M6,Recovery,Partial academic/certificate restore,Clearance unverifiable,M6-11,Not run
+M6-T14,M6,Recovery,Old revoked-admin backup,No restored privilege,M6-11,Not run
+M6-T15,M6,Recovery,RPO/RTO drill,Measured vs approved objectives,M6-12,Not run
+M6-T16,M6,Load,Approved workload stress,Within approved targets,M6-13,Not run
+M6-T17,M6,Accessibility,Assistive multi-role UAT,No blocking defects,M6-14,Not run
+M6-T18,M6,UAT,Student/coordinator/admin scripts,Evidence and allowed deferrals,M6-15,Not run
+M6-T19,M6,Release,Deployment rollback exercise,Safe recovery verified,M6-16,Not run
+M6-T20,M6,Operations,Alert/incident escalation drill,Signed runbook handoff,M6-17,Not run
+M6-T21,M6,Governance,Production request with no approval,No production processing,M6-18,Not run

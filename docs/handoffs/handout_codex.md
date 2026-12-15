@@ -25,6 +25,43 @@ login uses provisioned accounts, not public registration/email verification. Rea
 student onboarding and official certificates retain their security/authorization
 gates. No claim that restricted deployment alone completes M1 or later milestones.
 
+## Atlas network checkpoint (15 December 2026)
+
+Owner created studentity_render; UI verifies readWrite@studentity_development with
+one-cluster restriction. Owner expressly approved Render ranges74.220.48.0/24 and
+74.220.56.0/24; both added and visibly ACTIVE. Existing owner IP left untouched.
+No all-internet allowlist or admin credential used. Cluster host was obtained from
+Atlas connection dialog: cluster0.yfzw8cs.mongodb.net (no credentials recorded).
+
+Owner reported URI saved, but current Render form still contained ENCODED_PASSWORD
+placeholder; page reload confirmed only15 saved keys and no MONGODB_URI. Reopened
+unsaved URI template for owner direct password substitution and Save only. Do not
+deploy until persisted URI exists and placeholder is gone. Never output secret.
+No deployment yet; bootstrap authorized application account still required for
+successful-login verification. Preserve APP_KEY, external files and sample DBs.
+
+## Atlas/Render setup in progress (15 December 2026)
+
+Owner created Atlas account and Cluster0 Free (MongoDB8.0.40). Wizard created an
+admin database user and loaded sample databases; preserve them, do not use them
+for Studentity. Application namespace remains initially empty studentity_development.
+Prepared unsaved dedicated-user form: readWrite@studentity_development only,
+restricted to Cluster0, no global roles. Owner must enter/save new credentials.
+Never copy onboarding credentials into handoff, chat, code or logs.
+
+Render service main branch retained; health path visibly saved as /up. Non-secret
+APP_ENV=production, APP_DEBUG=false, APP_URL=https://studentity.onrender.com,
+STUDENTITY_DEVELOPMENT=true, DEVELOPMENT_DATABASE=studentity_development,
+legacy synthetic/hosted/demo flags=false, CACHE_STORE=array, LOG_CHANNEL=stderr,
+QUEUE_CONNECTION=sync saved via Save only. APP_KEY preserved and not revealed.
+No deployment triggered; latest live still d508c5c. MONGODB_URI/bootstrap credentials
+still missing. Render outbound ranges observed:74.220.48.0/24,74.220.56.0/24;
+Atlas access list additions NOT yet submitted. Owner takeover for new credentials.
+After user creation, apply narrowly scoped network allowlist with action-time
+confirmation, enter URI directly into Render secrets, provision authorized reviewer,
+then deploy main and verify live login/logout/denied access. No application code
+changed this turn; untracked imported docs/plans preserved.
+
 ## RAD restricted access implementation (15 December 2026)
 
 Prepared on main after rollback checkpoint ec3146d. Atlas account does not yet
@@ -3378,3 +3415,48 @@ schema explicitly admits only the local activation test database. Do not bypass
 that restriction or substitute a restored application journal for independent state.
 Next dependent work is runtime composition and actual /me/logout route integration;
 remaining FND-04/FND-05/IAM work stays on the approved integration checklist.
+
+#### M3-01 versioned document catalogue service (15 December 2026)
+
+External developer (M3 owner) implemented the first independent M3 slice,
+M3-01, on `main` in local commit `5984519` (not pushed):
+
+- Domain: `app/Domain/Documents/DocumentRequirement.php` and
+  `DocumentCatalogueVersion.php` — `final readonly` value objects using the
+  `AuthorityContractFields` validators; lifecycle states
+  `draft → pending_approval → approved → active → inactive`; a version is
+  immutable once approved.
+- Schema proposal: `database/mongodb/proposals/m3_document_catalogue_v1.json`
+  (CRLF-normalized sha256 `928fa71490872f109b84fc61b667d99d01c3cd4a3b5274ecbd2664485bd9ee47`,
+  pinned in `DocumentCatalogueLabDatabase::check()`), collection
+  `catalogue_versions` with embedded per-program/classification/academic-year/term
+  `requirements[]`, accepted equivalents and sensitivity tiers
+  `routine / restricted / highly_restricted`, unique `version_id` index.
+- Infrastructure: `DocumentCatalogueLabDatabase` (isolated test-only lab
+  `studentity_test_m3_document_catalogue_v1`, guarded by
+  `app()->environment('testing')` + exact db name + localhost, same pattern as
+  `ScanCommandLabDatabase` and `OutboxLabDatabase`) and
+  `MongoDocumentCatalogueRepository` (gate closure defaulting to deny, MAJORITY
+  read/write concern, `$setOnInsert` upserts, activation only from
+  `approved`, activation inactivates current active version(s) while their
+  snapshots stay retrievable).
+- Tests: `tests/Feature/DocumentCatalogueTest.php` — 8 tests / 15 assertions
+  covering unapproved-config rejection, pending-approval rejection, unknown
+  version, no-reactivation of active version, idempotent conflicting saves,
+  snapshot preservation, and default gate denial.
+  Baseline regression `OriginalScanCommandTest` still 7 / 9.
+
+Coordination needed from primary (Codex):
+
+1. Registration of `document_catalogue_versions` in the shared
+   `database/mongodb/collection_catalogue.json` / dev namespaces is deferred
+   to the owner of shared schema definitions — do not merge M3-01 into the
+   shared registry without that decision.
+2. M3-02 (permission gateway) and M3-03 (upload intents) will layer on top of
+   these domain objects; treat them as the integration point.
+3. No routes, controllers, migrations, auth or deployment changes were made
+   by this slice.
+
+Pending owner decisions from the M1 section above (shared encrypted session
+and revocation authority composition) remain blocking for M1 completion and
+do not block M3-01.

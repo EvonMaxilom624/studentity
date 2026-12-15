@@ -1,0 +1,107 @@
+{
+  "proposal": "M3-01 Document requirement catalogue; versioned, approved, conditionally applicable",
+  "database": "studentity_test_m3_document_catalogue_v1",
+  "collections": [
+    {
+      "name": "catalogue_versions",
+      "options": {
+        "validator": {
+          "$jsonSchema": {
+            "bsonType": "object",
+            "additionalProperties": false,
+            "required": [
+              "_id",
+              "purpose",
+              "schema_version",
+              "version_id",
+              "state",
+              "label",
+              "requirements",
+              "created_at",
+              "updated_at"
+            ],
+            "properties": {
+              "_id": {
+                "bsonType": "string",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+              },
+              "purpose": {
+                "enum": ["studentity.document-catalogue.version.v1"]
+              },
+              "schema_version": {
+                "enum": [1]
+              },
+              "version_id": {
+                "bsonType": "string",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+              },
+              "state": {
+                "enum": ["draft", "pending_approval", "approved", "active", "inactive"]
+              },
+              "label": {
+                "bsonType": "string",
+                "maxLength": 128
+              },
+              "requirements": {
+                "bsonType": "array",
+                "items": {
+                  "bsonType": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "key",
+                    "label",
+                    "applicability",
+                    "sensitivity",
+                    "accepted_equivalents"
+                  ],
+                  "properties": {
+                    "key": {
+                      "bsonType": "string",
+                      "pattern": "^[a-z0-9.-]{1,64}$"
+                    },
+                    "label": {
+                      "bsonType": "string",
+                      "maxLength": 128
+                    },
+                    "applicability": {
+                      "bsonType": "object",
+                      "additionalProperties": false,
+                      "required": ["programs", "classifications", "academic_years", "terms"],
+                      "properties": {
+                        "programs": { "bsonType": "array", "items": { "bsonType": "string" } },
+                        "classifications": { "bsonType": "array", "items": { "bsonType": "string" } },
+                        "academic_years": { "bsonType": "array", "items": { "bsonType": "string" } },
+                        "terms": { "bsonType": "array", "items": { "bsonType": "string" } }
+                      }
+                    },
+                    "sensitivity": {
+                      "enum": ["routine", "restricted", "highly_restricted"]
+                    },
+                    "accepted_equivalents": {
+                      "bsonType": "array",
+                      "items": { "bsonType": "string" }
+                    }
+                  }
+                }
+              },
+              "approved_at": { "bsonType": ["date", "null"] },
+              "approved_by": { "bsonType": ["string", "null"], "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$" },
+              "activated_at": { "bsonType": ["date", "null"] },
+              "created_at": { "bsonType": "date" },
+              "updated_at": { "bsonType": "date" }
+            }
+          }
+        },
+        "validationLevel": "strict",
+        "validationAction": "error"
+      },
+      "indexes": [
+        {
+          "name": "uq_version_id",
+          "keys": { "version_id": 1 },
+          "unique": true
+        }
+      ]
+    }
+  ]
+}
