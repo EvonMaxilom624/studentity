@@ -61,8 +61,14 @@ Atlas or hosted authenticated access. Review confirmed durable epoch repair; no
 remaining important findings in the reviewed scope. Protected hashes unchanged. No full
 suite rerun is required by owner RAD instructions; prior strict baseline retained.
 
-Render candidate now targets main, /up and development mode with all legacy flags
-false. Configuration file is NOT evidence Render has been updated. APP_KEY remains
+Implementation committed/pushed as 8510ba9 on origin/main (rollback ec3146d).
+Render service branch was visibly changed to main; auto-deploy remains OFF.
+Last live commit remains d508c5c; no RAD deployment was triggered. Render
+environment secrets and health path are not yet changed. render.yaml candidate
+targets /up and development mode with all legacy flags false; it is not applied.
+Atlas signup is open for owner takeover (credentials/terms must be completed
+personally). Resume cloud setup after owner account creation, then authorized
+account provisioning and actual hosted auth smoke. APP_KEY remains
 a Render secret. Owner must create Atlas account/cluster with chosen data region,
 no sample dataset, database user restricted to studentity_development, and network
 allowlist restricted to this Render service's outbound ranges. Put MONGODB_URI
