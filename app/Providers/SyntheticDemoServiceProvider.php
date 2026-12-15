@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Infrastructure\SyntheticDemo\InitializeDemo;
+use App\Infrastructure\SyntheticM1\SyntheticRuntime;
 use App\Infrastructure\SyntheticM1\SyntheticSessionStart;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Session\SessionManager;
@@ -17,14 +18,8 @@ final class SyntheticDemoServiceProvider extends ServiceProvider
         if (config('synthetic_demo.enabled') !== true) {
             return;
         }
-        // Allow local/testing environments OR production with hosted demo database configured.
-        // Production is allowed when STUDENTITY_DEMO_HOSTED_MONGODB is set (indicating a proper
-        // MongoDB connection is available). This requires explicit configuration of a real
-        // database connection - it does not bypass security guards.
-        $isLocalEnvironment = $this->app->environment('local', 'testing');
-        $isHostedDemo = $this->app->environment('production') && env('STUDENTITY_DEMO_HOSTED_MONGODB', false) === true;
-        if (! ($isLocalEnvironment || $isHostedDemo) || config('synthetic_m1.enabled') !== true) {
-            throw new \LogicException('Student demo requires isolated local synthetic M1.');
+        if (! SyntheticRuntime::allowed()) {
+            throw new \LogicException('Student workspace runtime unavailable.');
         }
         $this->app->bind(StartSession::class, function ($app) {
             if (request()->is('demo/start')) {

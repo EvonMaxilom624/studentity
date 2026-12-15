@@ -1,5 +1,133 @@
 # Studentity canonical development handoff
 
+## Verified checkpoint: main workspace and hosted boundary repairs (15 December 2026)
+
+All changes remain UNCOMMITTED on master, base25e93e7. No commit, push, live
+configuration change or deployment was performed. SRS/Blueprint remain untouched.
+
+Full strict verifier PASSED with real exit0:1,281 tests /13,597 assertions,
+10m49.769s PHPUnit time,122MB. The complete PHPUnit process took680.752s;
+frontend child exit0 in2.675s. Mandatory Vite build passed all THREE entries,
+102 modules,1.15s. TypeScript noEmit, scoped Pint and diff checks passed.
+Selected source inputs unchanged; deployable=false. Evidence:
+storage/app/private/local-verification/fbd94992649fd9d2eeacf72730730999/
+(summary.json,tests.log,build.log,*.process.json,source-inputs*.json).
+Digest3f728b870be6d74f9b359de7582956432f995f2a7542a33172c4f20fa8976582.
+Protected UserKind and M0 live-test hashes match; read-only accepted dev/test
+catalogues each remain62 collections/128 defined indexes/190 physical indexes.
+
+The earlier OK-then-wrapper-failure was not reproduced in this full run. Do not
+claim a PHP extension/shutdown defect was proven or fixed; new process sidecars
+make real exit/timeout diagnosis possible and never waive failure from printed OK.
+The observed handshake recovery race now passes after allowing the documented
+five-second single-threaded driver cooldown within its read-only recovery window.
+Per-call I/O bounds and revoked-authority assertions remain unchanged.
+
+Main route now reuses the connected workspace, with legacy /demo redirect and
+/preview retained. Browser verified synthetic sign-in, profile/questionnaire saves,
+reload persistence and saved checklist at /. No separate app was created.
+Reviewed hosted policy requires TLS MongoDB, HTTPS origin, exact private schemas,
+transaction-capable primary and decoded/canonical distinct APP_KEY/protocol keys.
+Missing hosted session schema/index metadata requires explicit initialization;
+ordinary requests do not repair it. Test mailbox404 and unconfigured registration
+503 occur before private secret/state access; bootstrap/UI show delivery unavailable.
+
+Owner expressly chose LEAVE EMAIL SETUP PENDING. Do not select/provision a provider
+or send messages. Laravel/PHPMailer alone is not a delivery account. Existing Render
+service still has no visible MONGODB_URI, dedicated M1 keys, mail settings, secret
+files or linked env groups; owner was asked where the reported existing DB is linked.
+Cloud connection, private initialization and actual hosted persistence are NOT
+verified. New Render Blueprint is a reviewed candidate, not a deployed service.
+M1 acceptance/package and institutional/operational gates remain open.
+
+An unrelated untracked docs/plans/phase1/Studentity_M2_to_M6_Full_Planning_Workspace_v0.1/
+import appeared during verification. It was preserved untouched/uncommitted; only
+its filenames/metadata were inspected, not adopted as new implementation authority.
+No work on M2-M6 was started. Preserve it on future reviews/commits.
+
+## Verification freeze (15 December 2026)
+
+Read-only reviewer confirmed both additional hardening repairs: canonical decoded
+key material must be distinct across APP_KEY and all three protocol keys; hosted
+missing session collections AND indexes require explicit initialization. New
+regressions reproduced all three review findings before repair, then29 tests /
+54 assertions passed. Reviewer reports no remaining important scoped findings.
+TypeScript and all three Vite entries pass; no dependency changes.
+Browser at main root http://127.0.0.1:8085/ verified existing synthetic sign-in,
+profile save, questionnaire save, reload persistence, and saved checklist3/3.
+This is local browser evidence, NOT hosted delivery or production acceptance.
+
+Source writes freeze for full strict verifier with real child-exit diagnostics.
+Do not claim success from PHPUnit's printed OK without process exit0, mandatory
+build and unchanged-source evidence. No further full suite is started in parallel.
+
+## Implementation checkpoint: verification and main workspace (15 December 2026)
+
+UNCOMMITTED on master at base25e93e7. No production/M1 acceptance or deployment.
+Protected bytes and other work retained. New explicit SyntheticRuntime policy is
+shared by provider, schemas, encrypted sessions and HTTP admission. Hosted mode
+requires HTTPS origin, TLS MongoDB (no invalid certificate/hostname flags), distinct
+32-byte dedicated keys, exact private namespaces and a replica-set primary with
+logical sessions. Local mode remains loopback rs0 only. Old ambiguous hosted-demo
+flag is retired from code/config; STUDENTITY_HOSTED_M1 is explicit. Render Blueprint
+now references owner-supplied MONGODB_URI, with no unsupported managed MongoDB or
+new provisioning/automatic deployment. Hosted session schema creation is explicit
+through the initializer, not implicit on first request.
+
+Root / now reuses the connected student workspace when enabled; /demo redirects
+there, /preview retains visual reference. No second demo created. Existing M1 and
+private draft contracts retained. Unavailable-state TypeScript defect fixed; noEmit
+passes. Hosted test-mailbox retrieval is denied before session secret access.
+Bootstrap exposes verificationChannel; hosted registration is explicitly unavailable
+until real delivery is configured, and the UI shows/obeys this capability.
+
+Focused results so far:33 tests/255 assertions (runtime+policy+real timeout+runner),
+26 tests/50 assertions (expanded policy+workspace boundary+process runner), and
+7 tests/64 assertions (workspace boundary+saved student journey), all green.
+These overlap; do not add them into a full-suite claim. Driver five-second failed
+handshake cooldown is now accounted for in the bounded read-only observation;
+250/500ms per-call limits and all post-outage revocation assertions unchanged.
+Process runner records real exit code/timeout/exception TYPE/elapsed time in private
+sidecars; no argv, environment or exception-message serialization. Printed OK never
+changes strict failure handling. Full-run exit discrepancy is still under diagnosis.
+
+Owner initially confirmed hosted DB/mail available. Render environment inspection
+shows NO MONGODB_URI, M1 dedicated keys, mail settings, secret files or linked env
+groups on the actual Studentity service. Connection location/linking was asked.
+Owner clarified mail means Laravel/PHPMailer, not an existing provider account.
+Laravel is not delivery service; Render Free blocks SMTP25/465/587. HTTPS mail
+provider selection/setup and safe linkage of existing MongoDB remain owner inputs.
+No credentials were revealed/copied, no new provider selected, no messages sent,
+no new service/account provisioned, no current Render settings changed.
+
+## Active implementation plan: verification and hosted composition (15 December 2026)
+
+Owner approved the status-report recommendation. Work on master; preserve existing
+work and protected bytes; leave changes uncommitted. No SRS/Blueprint changes.
+
+1. Fix the unavailable React union branch; prove with TypeScript noEmit.
+2. Diagnose actual PHP child exit/shutdown and handshake recovery failures using
+   narrow strict suites and redacted process exit/exception evidence. Never accept
+   printed OK as an exit-status substitute or relax runtime security deadlines.
+3. Replace unsupported Render-managed MongoDB declarations with the EXISTING
+   owner-confirmed hosted MongoDB connection (no new provider/service selected).
+4. Align provider/schema/HTTP admission under one explicit hosted policy: retain
+   local isolation, require transaction-capable TLS MongoDB, exact application
+   origin, encrypted sessions, dedicated keys and fail-closed unavailable states.
+   Test production rejection and boundary negatives before binding it.
+5. Integrate the existing student journey at the main application route, preserving
+   the preview and existing APIs. Do not create another demo. Hosted email proof
+   must use accepted delivery; never expose the test verification-code mailbox as
+   production proof or invent an institutional notice/authority acceptance.
+6. Run focused regressions, TypeScript/builds, then one strict full verification
+   after source writes freeze. Verify the hosted journey only against the actual
+   configured service; report missing delivery/custody separately from code fixes.
+
+Current finding: narrow strict diagnosis reproduced stall_handshake recovery failure.
+No root cause/hosted success claimed yet. Owner confirms hosted MongoDB is configured
+in Render; inspect its existing settings without printing credentials. TypeScript
+unavailable-state accesses removed; noEmit passes. Source remains uncommitted.
+
 ## Live coordination checkpoint: Render Blueprint + bounded M1-T024/T026 tests (12 December 2026)
 
 render.yaml Render Blueprint added (uncommitted at base 2d24d30): a Docker web

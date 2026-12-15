@@ -8,6 +8,7 @@ if (PHP_SAPI !== 'cli' || PHP_MAJOR_VERSION !== 8 || PHP_MINOR_VERSION !== 4) {
 }
 require dirname(__DIR__).'/vendor/autoload.php';
 use App\Infrastructure\Verification\SourceArtifactManifest;
+use App\Infrastructure\Verification\VerificationProcessRunner;
 use App\Infrastructure\Verification\VerificationProfile;
 use Symfony\Component\Process\Process;
 
@@ -44,17 +45,9 @@ try {
     $beforeManifest = json_decode($initial->getOutput(), true, 64, JSON_THROW_ON_ERROR);
     file_put_contents($evidence.'/source-inputs-before.json', $initial->getOutput(), LOCK_EX);
     $run = static function (array $cmd, string $log) use ($root, $testEnv) {
-        $p = new Process($cmd, $root, basename($cmd[1] ?? '') === 'phpunit' ? $testEnv : null);
-        // The expanded real-network suite exceeds ten minutes on the local Windows runner.
-        // This runner allowance does not change any runtime I/O deadline or strict flag.
-        $p->setTimeout(basename($cmd[1] ?? '') === 'phpunit' ? 900 : 600);
-        $p->run(static function ($type, $chunk) use ($log) {
-            file_put_contents($log, $chunk, FILE_APPEND | LOCK_EX);
-            echo $chunk;
-        });
-        if (! $p->isSuccessful()) {
-            throw new RuntimeException('Verification stage failed; retained evidence.');
-        }
+        $isTests = basename($cmd[1] ?? '') === 'phpunit';
+        VerificationProcessRunner::run($cmd, $root, $isTests ? $testEnv : null,
+            $isTests ? 900 : 600, $log);
     };
     $stage = 'tests';
     $run([PHP_BINARY, 'vendor/bin/phpunit', ...$profile->phpunitArguments()], $evidence.'/tests.log');

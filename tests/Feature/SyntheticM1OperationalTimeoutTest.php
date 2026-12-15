@@ -102,7 +102,10 @@ final class SyntheticM1OperationalTimeoutTest extends SyntheticM1TestCase
             (new SyntheticAuthority($authority))->revoke($this->id, $digest);
             file_put_contents($control, '0');
             $recovered = null;
-            $until = microtime(true) + 5;
+            // Single-threaded SDAM has a five-second failed-handshake cooldown.
+            // Observe recovery beyond that cooldown; per-call 250/500ms I/O bounds,
+            // genuine timeout evidence and current-revocation assertions are unchanged.
+            $until = microtime(true) + ($mode === 'stall_handshake' ? 8 : 5);
             do {
                 try {
                     $recovered = $db->selectCollection('users')->findOne(['_id' => $this->id]);

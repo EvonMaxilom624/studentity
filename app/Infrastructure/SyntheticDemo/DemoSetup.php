@@ -4,6 +4,7 @@ namespace App\Infrastructure\SyntheticDemo;
 
 use App\Domain\Security\SecurityStateUnavailable;
 use App\Infrastructure\SyntheticM1\SyntheticNoticeVersions;
+use App\Infrastructure\SyntheticM1\SyntheticRuntime;
 use App\Infrastructure\SyntheticM1\SyntheticStaffAccess;
 use Illuminate\Support\Str;
 use MongoDB\BSON\Binary;
@@ -29,11 +30,8 @@ final class DemoSetup
         if (config('synthetic_demo.enabled') !== true) {
             throw new SecurityStateUnavailable('Demo unavailable.');
         }
-        // Allow local/testing environments OR production with hosted demo database configured.
-        $isLocalEnvironment = app()->environment('local', 'testing');
-        $isHostedDemo = app()->environment('production') && env('STUDENTITY_DEMO_HOSTED_MONGODB', false) === true;
-        if (! ($isLocalEnvironment || $isHostedDemo)) {
-            throw new SecurityStateUnavailable('Demo unavailable.');
+        if (! SyntheticRuntime::allowed()) {
+            throw new SecurityStateUnavailable('Student workspace unavailable.');
         }
         $string = ['bsonType' => 'string'];
         $object = static fn (array $keys) => ['bsonType' => 'object', 'additionalProperties' => false, 'required' => $keys, 'properties' => array_fill_keys($keys, $string)];

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Infrastructure\SyntheticM1;
 
 use App\Domain\Security\Authority\CanonicalAuthorityJson;
+use App\Domain\Security\SecurityStateUnavailable;
 use MongoDB\BSON\Document;
 use MongoDB\BSON\Int64;
 use MongoDB\BSON\UTCDateTime;
@@ -17,16 +18,21 @@ final class EncryptedSessionLabSchema
 {
     private const INDEXES = ['_id_' => ['_id' => 1], 'ix_transport_staged' => ['lifecycle' => 1, 'lease_until' => 1], 'ix_transport_expiry' => ['expires_at' => 1]];
 
-    public static function ensure(Database $database): void
+    public static function ensure(Database $database, bool $initialize = false): void
     {
-        if (! (app()->environment('testing') && $database->getDatabaseName() === 'studentity_test_session_activation') && ! (config('synthetic_m1.enabled') === true && app()->environment('local', 'testing') && $database->getDatabaseName() === 'studentity_synthetic_m1_sessions')) {
+        if (! (app()->environment('testing') && $database->getDatabaseName() === 'studentity_test_session_activation') && ! (SyntheticRuntime::allowed() && $database->getDatabaseName() === 'studentity_synthetic_m1_sessions')) {
             throw new \InvalidArgumentException('Exact activation lab database required.');
         }
-        if (! in_array($database->getManager()->selectServer(new ReadPreference(ReadPreference::PRIMARY))->getHost(), ['127.0.0.1', 'localhost'], true)) {
+        if (SyntheticRuntime::hosted()) {
+            SyntheticRuntime::assertPrimary($database);
+        } elseif (! in_array($database->getManager()->selectServer(new ReadPreference(ReadPreference::PRIMARY))->getHost(), ['127.0.0.1', 'localhost'], true)) {
             throw new \InvalidArgumentException('Local activation lab required.');
         }
         $validator = self::validator();
         $infos = iterator_to_array($database->listCollections(['filter' => ['name' => 'envelopes_v1']]), false);
+        if (! $infos && SyntheticRuntime::hosted() && ! $initialize) {
+            throw new SecurityStateUnavailable('Initialize hosted session schema explicitly.');
+        }
         if (! $infos) {
             $database->createCollection('envelopes_v1', ['validator' => $validator, 'validationLevel' => 'strict', 'validationAction' => 'error']);
             $infos = iterator_to_array($database->listCollections(['filter' => ['name' => 'envelopes_v1']]), false);
@@ -46,6 +52,9 @@ final class EncryptedSessionLabSchema
         }
         foreach ($expected as $name => $key) {
             if (! in_array($name, $seen, true)) {
+                if (SyntheticRuntime::hosted() && ! $initialize) {
+                    throw new SecurityStateUnavailable('Hosted session index missing; initialize explicitly.');
+                }
                 $collection->createIndex($key, ['name' => $name]);
             }
         }

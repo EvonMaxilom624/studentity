@@ -11,7 +11,7 @@ final class SyntheticRegistrationSchema
 {
     public static function check(Database $security, bool $initialize = false): void
     {
-        if (! config('synthetic_m1.enabled') || ! app()->environment('local', 'testing') || $security->getDatabaseName() !== 'studentity_synthetic_m1_security') {
+        if (! config('synthetic_m1.enabled') || ! SyntheticRuntime::allowed() || $security->getDatabaseName() !== 'studentity_synthetic_m1_security') {
             throw new SecurityStateUnavailable('Synthetic registration namespace required.');
         }
         $db = new Database($security->getManager(), 'studentity_synthetic_m1_authority');

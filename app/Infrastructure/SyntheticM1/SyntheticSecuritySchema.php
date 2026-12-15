@@ -6,7 +6,6 @@ namespace App\Infrastructure\SyntheticM1;
 
 use App\Domain\Security\SecurityStateUnavailable;
 use MongoDB\Database;
-use MongoDB\Driver\ReadPreference;
 
 /** Explicit additive initialization of the synthetic namespace, never an accepted catalogue migration. */
 final class SyntheticSecuritySchema
@@ -15,12 +14,10 @@ final class SyntheticSecuritySchema
 
     public static function check(Database $database, bool $initialize = false): void
     {
-        if (! config('synthetic_m1.enabled') || ! app()->environment('local', 'testing') || $database->getDatabaseName() !== 'studentity_synthetic_m1_security') {
+        if (! config('synthetic_m1.enabled') || ! SyntheticRuntime::allowed() || $database->getDatabaseName() !== 'studentity_synthetic_m1_security') {
             throw new SecurityStateUnavailable('Synthetic namespace required.');
         }
-        if (! in_array($database->getManager()->selectServer(new ReadPreference(ReadPreference::PRIMARY))->getHost(), ['127.0.0.1', 'localhost'], true)) {
-            throw new SecurityStateUnavailable('Local synthetic primary required.');
-        }
+        SyntheticRuntime::assertPrimary($database);
         $catalogue = json_decode(file_get_contents(database_path('mongodb/collection_catalogue.json')), true, 512, JSON_THROW_ON_ERROR);
         foreach ($catalogue['collections'] as $spec) {
             if (! in_array($spec['name'], self::NAMES, true)) {

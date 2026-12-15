@@ -17,11 +17,12 @@ final class DemoController
 
     public function bootstrap(Request $r)
     {
-        return response()->json(['programs' => DemoSetup::PROGRAMS, 'noticeVersion' => config('synthetic_demo.namespace'), 'noticeText' => DemoSetup::NOTICE, 'pendingChallenge' => $r->session()->get('student_demo.challenge')])->header('Cache-Control', 'no-store');
+        return response()->json(['verificationChannel' => app()->environment('local', 'testing') ? 'local-mailbox' : 'unavailable', 'programs' => DemoSetup::PROGRAMS, 'noticeVersion' => config('synthetic_demo.namespace'), 'noticeText' => DemoSetup::NOTICE, 'pendingChallenge' => $r->session()->get('student_demo.challenge')])->header('Cache-Control', 'no-store');
     }
 
     public function register(Request $r, SyntheticRegistrationService $registration)
     {
+        abort_unless(app()->environment('local', 'testing'), 503, 'Email delivery is not configured.');
         abort_unless((new SyntheticLoginLimiter(app(SyntheticStaffAccess::class)->db()))->attempt('demo-registration:'.config('synthetic_demo.namespace').':'.hash('sha256', $r->ip())), 429, '', ['Retry-After' => '60']);
         $result = $registration->start($r->except('_token'));
         $r->session()->put('student_demo.challenge', $result['challengeId']);
@@ -31,6 +32,7 @@ final class DemoController
 
     public function code(Request $r, SyntheticRegistrationCrypto $crypto)
     {
+        abort_unless(app()->environment('local', 'testing'), 404);
         $this->closed($r, []);
         $id = $r->session()->get('student_demo.challenge');
         abort_unless(is_string($id), 404);

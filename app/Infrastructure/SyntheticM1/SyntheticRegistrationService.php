@@ -67,6 +67,7 @@ final class SyntheticRegistrationService
 
     public function start(#[\SensitiveParameter] array $input): array
     {
+        abort_unless(app()->environment('local', 'testing'), 503, 'Email delivery is not configured.');
         $map = $this->academic();
         $dto = RegistrationApiInput::fromArray($input, $map['programDepartments'], $map['yearLevels']);
         abort_unless(str_ends_with(strtolower($input['email']), '@example.invalid'), 422);

@@ -31,11 +31,8 @@ final class SyntheticSessionStart extends StartSession
 
     public function handle($request, Closure $next)
     {
-        // Allow local/testing environments OR production with hosted demo database configured.
-        $isLocalEnvironment = app()->environment('local', 'testing');
-        $isHostedDemo = app()->environment('production') && env('STUDENTITY_DEMO_HOSTED_MONGODB', false) === true;
-        if (! config('synthetic_m1.enabled') || ! ($isLocalEnvironment || $isHostedDemo)) {
-            throw new \LogicException('Encrypted HTTP lab requires testing or production with STUDENTITY_DEMO_HOSTED_MONGODB=true.');
+        if (! SyntheticRuntime::allowed()) {
+            throw new \LogicException('Encrypted synthetic runtime unavailable.');
         }
         RequireSyntheticRuntime::admit($request);
         $request->attributes->set('lab.starts', $request->attributes->get('lab.starts', 0) + 1);
