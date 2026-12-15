@@ -25,6 +25,19 @@ login uses provisioned accounts, not public registration/email verification. Rea
 student onboarding and official certificates retain their security/authorization
 gates. No claim that restricted deployment alone completes M1 or later milestones.
 
+## Bootstrap cleanup completed (16 December 2026)
+
+Owner confirmed removal of DEVELOPMENT_BOOTSTRAP_EMAIL and
+DEVELOPMENT_BOOTSTRAP_PASSWORD_HASH. Removed only those two Render variables,
+saved and verified absent. APP_KEY and MONGODB_URI remain present and unrevealed.
+Redeployed the same tested fa0ce24 via specific-commit deployment
+dep-dcgsqi6tlv9c73f644tg; live at23:29:43UTC15Dec /07:29:43UTC+8 16Dec.
+Startup verified development metadata and did not execute account bootstrapping.
+No account/password, MongoDB record, institutional data or application code changed.
+Reviewer remains provisioned in Atlas; previous successful sign-in/reload/logout
+verification stands. Post-cleanup health/root and anonymous-denial smoke recorded.
+No need to recreate account or restore bootstrap variables for normal sign-in.
+
 ## Hosted session acceptance checkpoint (15 December 2026)
 
 Owner signed in successfully as projectstudentity@gmail.com (reviewer). Browser
