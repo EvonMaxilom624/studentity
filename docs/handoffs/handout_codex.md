@@ -25,6 +25,30 @@ login uses provisioned accounts, not public registration/email verification. Rea
 student onboarding and official certificates retain their security/authorization
 gates. No claim that restricted deployment alone completes M1 or later milestones.
 
+## Hosted session acceptance checkpoint (15 December 2026)
+
+Owner signed in successfully as projectstudentity@gmail.com (reviewer). Browser
+verified Welcome to Studentity, Connected and zero student records. Full reload
+preserved signed-in state; Refresh connection succeeded. Clicked Sign out everywhere,
+verified login form, reloaded again and confirmed still signed out. Same-browser
+GET /api/v1/development/me then returned Authentication required. Live cookie check:
+csrf-cookie204, Secure=true,HttpOnly=true,SameSite=Lax=true (no values output).
+Prior anonymous401, legacy404 and missing-CSRF419 smoke retained.
+
+First RAD priority achieved for RESTRICTED DEVELOPMENT ACCESS on real Atlas:
+https://studentity.onrender.com/ at fa0ce24; provisioning deployment
+dep-dcgjkaqvcj2c73dmn060. Owner is currently SIGNED OUT after verification;
+email refilled on login page, password remains only with owner. This is not formal
+M1 acceptance or delivery of student registration/profile/document workflows.
+Next primary slice: integrate real identity/profile/questionnaire stores and UI;
+public registration still needs an actual mail provider and applicable M1 controls.
+
+Bootstrap email/hash remain configured in Render. Obtain action-time confirmation
+to remove DEVELOPMENT_BOOTSTRAP_EMAIL and DEVELOPMENT_BOOTSTRAP_PASSWORD_HASH,
+then redeploy same verified commit to clear running-process copies. Preserve APP_KEY,
+MONGODB_URI and the existing authorized account/password. No university roles.
+External M3-03 notes/files preserved byte-for-byte and left unstaged.
+
 ## Reviewer provisioned on live Render (15 December 2026)
 
 Owner supplied valid bcrypt cost>=12 hash directly in Render; confirmed format
