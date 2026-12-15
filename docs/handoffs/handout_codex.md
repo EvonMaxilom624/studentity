@@ -16,14 +16,40 @@ development database; no seeded student/demo records, no public signup, no offic
 roles or certificate authority inferred. Existing M1 code preserved but legacy
 synthetic providers disabled in this development composition. Focused real-Mongo
 login/permission/write checks, Docker build and short live smoke; no routine giant
-suite reruns. Atlas still needs setup (owner confirmed). Owner must complete Atlas
-account/connection and securely supply Render secrets; do not ask for credentials
+suite reruns. Atlas account/cluster and Render connection are now verified (see
+live checkpoint below); reviewer password provisioning remains pending; do not ask for credentials
 in chat, create paid resources or fabricate an existing cloud connection.
 
 Email remains pending from the previous owner decision. Authorized developer
 login uses provisioned accounts, not public registration/email verification. Real
 student onboarding and official certificates retain their security/authorization
 gates. No claim that restricted deployment alone completes M1 or later milestones.
+
+## Live restricted Render checkpoint (15 December 2026)
+
+Owner authorized use of the existing pasted database password for Render. Completed
+URI by reading only the MONGODB_URI input, URL-encoding password and saving secret;
+no password/URI value printed or written locally. Both Atlas Render ranges active.
+Manual deploy dep-dcgh94rl550s73f3fndg of fa0ce24 succeeded at10:21:56UTC.
+Startup: Development metadata verified. No student records created. Apache PHP8.4.28.
+Stable URL:https://studentity.onrender.com/ now renders restricted development login.
+Actual Atlas connection and development metadata initialization are verified.
+
+Live smoke: GET /up200; root200; anonymous development/me401 and status401;
+/synthetic/m1 and /api/v1/auth/registrations404; csrf-cookie204; login withoutCSRF419.
+Successful login/logout remains UNVERIFIED: authorized application account not yet
+provisioned. Owner selected projectstudentity@gmail.com for initial reviewer.
+Prepare DEVELOPMENT_BOOTSTRAP_EMAIL and password hash secrets, then deploy the SAME
+verified fa0ce24 revision to provision reviewer, test live sign-in/reload/signout.
+Do not accidentally deploy newer unreviewed specialist work via latest commit.
+
+Local helper scripts/development-password-hash.php prompts twice with hidden input,
+requires16�72 bytes, emits bcrypt cost12 hash only, does not bootstrap app/DB/network.
+Owner runs it locally and puts hash directly in Render secret (never chat/Git).
+Remove bootstrap secrets after successful first provision; command never overwrites
+existing account or enabled/revoked state. No institutional role is granted.
+External M3 writer advanced shared main to99b5be1 while cloud work ran; preserve its
+commits and untracked documents/security files. No specialist file edited/staged.
 
 ## Atlas network checkpoint (15 December 2026)
 
@@ -3460,3 +3486,48 @@ Coordination needed from primary (Codex):
 Pending owner decisions from the M1 section above (shared encrypted session
 and revocation authority composition) remain blocking for M1 completion and
 do not block M3-01.
+
+#### M3-02 document permission service and deny-by-default file gateway (15 December 2026)
+
+External developer (M3 owner) implemented the second M3 slice, M3-02, in the
+working tree on `main` (uncommitted by instruction; base commit `99b5be1`,
+nothing pushed, no history rewritten). Eight new files, zero tracked-file
+modifications, no routes/controllers/auth/deployment changes:
+
+- Domain: `DocumentPermissionResolver` — deny-by-default per-operation
+  authorization over server-resolved grants; `DocumentGrantsSnapshot` —
+  immutable grants VO with canonical JSON fingerprint (purpose
+  `studentity.document-grants.v1`, revision counter, operations list,
+  program scope, sensitivity, owner); `DocumentAbility` — the six
+  independent operations `status / view / download / verify / revoke /
+  export`; `DocumentSecurityState` — server-resolved quarantine/scan
+  posture; `DocumentAccessDenied` — fail-closed denial carrying a
+  server-side reason code with a generic message; `DocumentFileGateway` —
+  three-gate order: per-operation authorization → `QuarantineReleaseGate`
+  clearance (fail closed, unwired posture source = deny) →
+  `PrivateFileDelivery` with bounded bytes/time; `GrantsWitnessAuthority`
+  — implements `PrivateDeliveryAuthority`; its witness is the digest of
+  the actor's current grants fingerprint, so any grant/scope/revision
+  change mid-read breaks `PrivateFileDelivery`'s before/after hash
+  equality and no bytes are released.
+- Security properties enforced and tested: status-only access never yields
+  file bytes; a coordinator's grants are program-scoped (no cross-program
+  inheritance); Highly Restricted documents grant each operation
+  individually — no tier/ownership shortcut; verify/revoke/export are not
+  file-delivery operations; object owner must match the grants' owner;
+  quarantined/unclean-scan/checksum-mismatch objects deny before any read;
+  no object-store key or URL is ever produced; stale restored snapshots
+  with superseded revisions cannot match current eligibility witnesses.
+- Tests: `tests/Feature/DocumentFileGatewayTest.php` — 15 tests / 86
+  assertions, all passing, using `FileSecurityFixtures` synthetic
+  conventions. Regression: `DocumentCatalogueTest` 8 / 15 and
+  `OriginalScanCommandTest` 7 / 9 still green. `pint --test` clean on all
+  eight files.
+
+Integration note for Codex: the resolver takes a grants-loader closure
+(server-side source of grants, default null = deny-all) and the gateway a
+security-state loader closure; both are composition points for a future
+persistence layer (M3-03+) and for primary's auth wiring. A persisted
+grants collection, if added later, must follow the lab-database + pinned
+proposal pattern and remain outside shared schema decisions until the
+owner rules on `document_catalogue_versions` registration.
