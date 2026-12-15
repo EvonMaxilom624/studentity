@@ -25,6 +25,24 @@ login uses provisioned accounts, not public registration/email verification. Rea
 student onboarding and official certificates retain their security/authorization
 gates. No claim that restricted deployment alone completes M1 or later milestones.
 
+## Reviewer provisioned on live Render (15 December 2026)
+
+Owner supplied valid bcrypt cost>=12 hash directly in Render; confirmed format
+without printing/recording value, saved pending editor. Explicit owner instruction
+Hash saved; proceed authorizes initial restricted reviewer provision for selected
+projectstudentity@gmail.com. Manual specific-commit deploy fa0ce24:
+dep-dcgjkaqvcj2c73dmn060 succeeded/live at13:02:35UTC. Logs show13:02:25UTC metadata
+verified and13:02:29UTC Authorized development account created; no institutional
+privileges assigned. Owner-chosen password unknown to agent; no test/sample account.
+
+Post-start live read-only smoke:/up200, anonymous /api/v1/development/me401,
+status401, /synthetic/m1 404. Sign-in page verified/refreshed and owner email filled.
+Successful login/reload/logout is still pending owner first sign-in; do not claim
+that flow passed yet. Bootstrap email/hash secrets remain configured; remove only
+after successful initial account verification, leaving APP_KEY/MONGODB_URI intact.
+Do not reset password/reactivate account or create additional roles to avoid sign-in.
+No application code changed this checkpoint; M3 working files preserved.
+
 ## Live restricted Render checkpoint (15 December 2026)
 
 Owner authorized use of the existing pasted database password for Render. Completed
