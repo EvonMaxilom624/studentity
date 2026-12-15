@@ -37,3 +37,6 @@ public/build
 public/hot
 **/.env
 **/.env.*
+
+!docker/
+!docker/start.sh

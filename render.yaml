@@ -1,13 +1,13 @@
-# Existing Studentity service; MongoDB is supplied by its owner in Render secrets.
-# No database provisioning, credential generation or institutional acceptance.
+# Restricted development service. Secrets are entered in Render, never committed.
 services:
   - type: web
     name: studentity
+    branch: main
     region: oregon
     runtime: docker
     plan: free
     dockerContext: .
-    healthCheckPath: /m0/health
+    healthCheckPath: /up
     autoDeploy: false
     envVars:
       - key: APP_ENV
@@ -20,17 +20,26 @@ services:
         sync: false
       - key: MONGODB_URI
         sync: false
-      - key: SYNTHETIC_M1_MFA_KEY
+      - key: STUDENTITY_DEVELOPMENT
+        value: "true"
+      - key: DEVELOPMENT_DATABASE
+        value: studentity_development
+      - key: DEVELOPMENT_BOOTSTRAP_EMAIL
         sync: false
-      - key: SYNTHETIC_M1_AUTHENTICATION_KEY
-        sync: false
-      - key: SYNTHETIC_M1_REGISTRATION_KEY
+      - key: DEVELOPMENT_BOOTSTRAP_PASSWORD_HASH
         sync: false
       - key: STUDENTITY_SYNTHETIC_M1
-        value: "true"
+        value: "false"
       - key: STUDENTITY_HOSTED_M1
-        value: "true"
+        value: "false"
       - key: STUDENTITY_STUDENT_DEMO
-        value: "true"
-# Explicit schema initialization against the isolated namespaces is required.
-# Real delivery/custody approvals are not granted by these configuration flags.
+        value: "false"
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: QUEUE_CONNECTION
+        value: sync
+      - key: CACHE_STORE
+        value: array
+# Startup adds only approved development metadata and an explicitly supplied account.
+# Existing accounts are never overwritten; bootstrap secrets may be removed afterwards.
+# Atlas user must be limited to studentity_development; allow only Render outbound IPs.

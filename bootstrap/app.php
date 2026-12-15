@@ -1,6 +1,8 @@
 <?php
 
 use App\Domain\Security\SecurityStateUnavailable;
+use App\Infrastructure\Development\DevelopmentBoundary;
+use App\Infrastructure\Development\EnsureDevelopmentSchema;
 use App\Infrastructure\Http\FoundationProblemIntegration;
 use App\Infrastructure\SyntheticM1\RequireSyntheticRuntime;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
@@ -18,6 +20,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
+        $middleware->prepend(DevelopmentBoundary::class);
+        $middleware->web(prepend: [EnsureDevelopmentSchema::class]);
         $middleware->prependToPriorityList(AuthenticatesRequests::class,
             RequireSyntheticRuntime::class);
     })

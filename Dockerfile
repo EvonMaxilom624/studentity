@@ -48,4 +48,8 @@ RUN a2enmod rewrite \
     && a2enconf studentity \
     && apache2ctl configtest
 
+COPY docker/start.sh /usr/local/bin/studentity-start
+RUN chmod 755 /usr/local/bin/studentity-start
+CMD ["/usr/local/bin/studentity-start"]
+
 EXPOSE 10000

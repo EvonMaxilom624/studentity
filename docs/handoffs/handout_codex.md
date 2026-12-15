@@ -1,5 +1,85 @@
 # Studentity canonical development handoff
 
+## Active owner RAD direction (15 December 2026)
+
+Latest owner instructions supersede older master/synthetic-demo/no-commit rules.
+Work directly on main, no feature branches/worktrees, small commits and continuous
+restricted Render development deployment. master was renamed to main, preserving
+history and pending work. Verified M1 fixes saved as rollback checkpoint ec3146d.
+External LLM confirmed M3 documents and M5 reporting ONLY. Primary reserves shared
+auth/deployment/schema/routes/entry and M1/M2/M4. Preserve imported planning files;
+its old branch/mock instructions do not override current owner rules.
+
+First delivery: restricted developer/reviewer login using Laravel cookie/CSRF,
+real official-integration MongoDB sessions/accounts in an initially empty isolated
+development database; no seeded student/demo records, no public signup, no official
+roles or certificate authority inferred. Existing M1 code preserved but legacy
+synthetic providers disabled in this development composition. Focused real-Mongo
+login/permission/write checks, Docker build and short live smoke; no routine giant
+suite reruns. Atlas still needs setup (owner confirmed). Owner must complete Atlas
+account/connection and securely supply Render secrets; do not ask for credentials
+in chat, create paid resources or fabricate an existing cloud connection.
+
+Email remains pending from the previous owner decision. Authorized developer
+login uses provisioned accounts, not public registration/email verification. Real
+student onboarding and official certificates retain their security/authorization
+gates. No claim that restricted deployment alone completes M1 or later milestones.
+
+## RAD restricted access implementation (15 December 2026)
+
+Prepared on main after rollback checkpoint ec3146d. Atlas account does not yet
+exist (owner confirmed); hosted authentication is NOT verified or deployed.
+External specialist remains M3 documents/M5 reporting only. Do not edit primary
+app/Infrastructure/Development, auth, shared routes/schema, Docker or React entry.
+
+STUDENTITY_DEVELOPMENT=true enables a real-Mongo developer/reviewer guard and the
+connected main-page login. No public signup, student records, demo seeds or
+institutional permissions are provisioned. Legacy synthetic modes must be false.
+Namespace: studentity_development (tests: studentity_development_test). Startup
+explicitly initializes only development_accounts, development_sessions and
+development_login_limits with strict validators, unique account email and TTLs.
+Unknown collections, changed metadata and accepted M0 namespaces are rejected;
+there is no reset/drop/automatic repair. This minimal registry must be explicitly
+extended when M2 or specialist modules are integrated.
+
+Routes: POST /api/v1/development/login; authenticated GET me and status under the
+same prefix; DELETE session signs out EVERY development session for that account.
+Laravel encrypted MongoDB sessions, CSRF, Secure/HttpOnly/SameSite=Lax cookies,
+30-minute idle lifetime, bounded DB-backed login throttle, per-request account
+revocation/role reads, default-denied institutional and old synthetic routes.
+Durable account session_epoch prevents a delayed native-handler upsert after
+logout from reviving access. Review identified this race and a regression covers
+read-old-payload -> logout -> delayed-write -> replay-old-cookie -> 401.
+
+Final focused verification: 37 tests/115 assertions passed (development access,
+existing hosted TLS policy/assets and certificate year-slot regression). Access
+subset: 8 tests/50 assertions. TypeScript noEmit and Vite four-entry build passed
+(104 modules). Final Docker rebuild passed: PHP8.4.28, MongoDB extension2.5.7,
+Laravel13.42.0; localhost-only HTTP /up, root and production JS asset each200 with
+legacy modes disabled and no database writes. This container smoke does NOT prove
+Atlas or hosted authenticated access. Review confirmed durable epoch repair; no
+remaining important findings in the reviewed scope. Protected hashes unchanged. No full
+suite rerun is required by owner RAD instructions; prior strict baseline retained.
+
+Render candidate now targets main, /up and development mode with all legacy flags
+false. Configuration file is NOT evidence Render has been updated. APP_KEY remains
+a Render secret. Owner must create Atlas account/cluster with chosen data region,
+no sample dataset, database user restricted to studentity_development, and network
+allowlist restricted to this Render service's outbound ranges. Put MONGODB_URI
+directly in Render secrets; never chat or Git. Owner supplies authorized bootstrap
+email and bcrypt cost>=12 password hash in DEVELOPMENT_BOOTSTRAP_EMAIL and
+DEVELOPMENT_BOOTSTRAP_PASSWORD_HASH. Bootstrap never overwrites/reactivates an
+existing account; remove bootstrap secrets after first successful provisioning.
+Alternatively interactive php artisan development:account EMAIL --role=reviewer
+prompts secretly for a >=16-character password (max72 bytes). Do not create sample
+credentials. Failed initialization exits before Apache starts; fix configuration
+rather than bypass it. Existing APP_KEY must not be rotated unintentionally.
+
+Email delivery stays pending; this restricted access slice does not complete M1,
+M2 or authorize university certificates. Next: finish Atlas/Render connection,
+verify live login/reload/signout/anonymous denial, then integrate identity/profile
+and questionnaire against real stores without fake data or weakened M1 controls.
+
 ## Verified checkpoint: main workspace and hosted boundary repairs (15 December 2026)
 
 All changes remain UNCOMMITTED on master, base25e93e7. No commit, push, live
