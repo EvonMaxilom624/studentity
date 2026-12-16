@@ -1,0 +1,1620 @@
+{
+  "candidate_version": "m2-student-config-v0.1",
+  "prepared_on": "2026-12-16",
+  "status": "proposal_pending_content_and_privacy_review",
+  "runtime_activation": false,
+  "student_collection_allowed": false,
+  "official_submission_allowed": false,
+  "direct_database_import_allowed": false,
+  "sources": {
+    "srs": {
+      "path": "C:\\Users\\Evon\\Downloads\\Profiling\\Documentations\\R2 Requirement Finalization\\Studentity_Software_Requirements_Specification_v1.1_Final_Consolidated.docx",
+      "sha256": "7fcf5302872249a32c0326271530779094cc2a15e75c94f5a34784a08679e0ae"
+    },
+    "source_form": {
+      "path": "C:\\Users\\Evon\\Downloads\\Profiling\\Documentations\\Profiling Form.pdf",
+      "sha256": "d6821ff62a0f5f187573b8112a869766ac51aad9d6e1fbe8fde47f503fbb5f43"
+    },
+    "api": {
+      "path": "C:\\Users\\Evon\\Downloads\\Profiling\\Documentations\\R2 Requirement Finalization\\Studentity_BSIT_Phase1_API_Specification_v0.1.docx",
+      "sha256": "6761e7c8b9bfceac6ba502a4ee00677987f962d60e77767a06231c0dc065ce15"
+    },
+    "physical_model": {
+      "path": "C:\\Users\\Evon\\Downloads\\Profiling\\studentity\\database\\mongodb\\collection_catalogue.json",
+      "sha256": "2fb572b70b6ed1ef2f4bcb94f07e3a79d7b76706a13cc02e02408c79afc32709"
+    }
+  },
+  "source_form_observation": {
+    "pages": 1,
+    "text_extractable": false,
+    "acroform_fields": 0,
+    "contains_handwritten_sample": true,
+    "handwritten_values_transcribed": false,
+    "sample_signature_transferred": false,
+    "clean_official_blank_template_available": false
+  },
+  "program_candidate": {
+    "printed_label": "Bachelor of Science in Information Technology",
+    "code_candidate": "BSIT",
+    "printed_department": "Department of Information Technology",
+    "program_id": null,
+    "department_id": null,
+    "campus_id": null,
+    "classification_options": [
+      "Incoming Freshman",
+      "Continuing/Regular",
+      "Transferee",
+      "Returning/Readmission",
+      "Shiftee",
+      "Second-Course"
+    ],
+    "year_level_options": [],
+    "academic_year_id": null
+  },
+  "catalogue_candidate": {
+    "version_no": 1,
+    "status": "draft",
+    "approval_id": null,
+    "effective_at": null,
+    "field_keys": [
+      "full_name",
+      "postal_address",
+      "senior_high_attended",
+      "senior_high_school",
+      "senior_high_strand",
+      "tertiary_vocational_attended",
+      "tertiary_vocational_school",
+      "previous_course_program",
+      "last_school_pathway",
+      "last_school_address",
+      "bsit_first_choice",
+      "bsit_first_choice_reason",
+      "bsit_motivation",
+      "bsit_course_perception",
+      "bsit_practitioner_perception",
+      "bsit_course_background",
+      "bsit_five_year_outlook",
+      "talents",
+      "sports",
+      "portrait_object_ref"
+    ]
+  },
+  "form_candidate": {
+    "version_no": 1,
+    "status": "draft",
+    "program_id": null,
+    "field_catalogue_version_id": null,
+    "template_object_id": null,
+    "approval_id": null,
+    "effective_at": null,
+    "questions": [
+      {
+        "question_key": "initial_bsit_full_name",
+        "field_key": "full_name",
+        "question_order": 1,
+        "prompt": "Name",
+        "proposed_is_required": true,
+        "conditional_rules": {},
+        "source": {
+          "ref": "source_form",
+          "page": 1,
+          "printed_label_only": true
+        }
+      },
+      {
+        "question_key": "initial_bsit_postal_address",
+        "field_key": "postal_address",
+        "question_order": 2,
+        "prompt": "Address",
+        "proposed_is_required": true,
+        "conditional_rules": {},
+        "source": {
+          "ref": "source_form",
+          "page": 1,
+          "printed_label_only": true
+        }
+      },
+      {
+        "question_key": "initial_bsit_senior_high_attended",
+        "field_key": "senior_high_attended",
+        "question_order": 3,
+        "prompt": "Senior High School (attended)",
+        "proposed_is_required": true,
+        "conditional_rules": {},
+        "source": {
+          "ref": "source_form",
+          "page": 1,
+          "printed_label_only": true
+        }
+      },
+      {
+        "question_key": "initial_bsit_senior_high_school",
+        "field_key": "senior_high_school",
+        "question_order": 4,
+        "prompt": "Senior High School",
+        "proposed_is_required": false,
+        "conditional_rules": {
+          "field": "senior_high_attended",
+          "equals": true,
+          "required_when_applicable": true
+        },
+        "source": {
+          "ref": "source_form",
+          "page": 1,
+          "printed_label_only": true
+        }
+      },
+      {
+        "question_key": "initial_bsit_senior_high_strand",
+        "field_key": "senior_high_strand",
+        "question_order": 5,
+        "prompt": "Strand",
+        "proposed_is_required": false,
+        "conditional_rules": {
+          "field": "senior_high_attended",
+          "equals": true,
+          "required_when_applicable": true
+        },
+        "source": {
+          "ref": "source_form",
+          "page": 1,
+          "printed_label_only": true
+        }
+      },
+      {
+        "question_key": "initial_bsit_tertiary_vocational_attended",
+        "field_key": "tertiary_vocational_attended",
+        "question_order": 6,
+        "prompt": "Tertiary/Vocational School (attended)",
+        "proposed_is_required": true,
+        "conditional_rules": {},
+        "source": {
+          "ref": "source_form",
+          "page": 1,
+          "printed_label_only": true
+        }
+      },
+      {
+        "question_key": "initial_bsit_tertiary_vocational_school",
+        "field_key": "tertiary_vocational_school",
+        "question_order": 7,
+        "prompt": "Tertiary/Vocational School",
+        "proposed_is_required": false,
+        "conditional_rules": {
+          "field": "tertiary_vocational_attended",
+          "equals": true,
+          "required_when_applicable": true
+        },
+        "source": {
+          "ref": "source_form",
+          "page": 1,
+          "printed_label_only": true
+        }
+      },
+      {
+        "question_key": "initial_bsit_previous_course_program",
+        "field_key": "previous_course_program",
+        "question_order": 8,
+        "prompt": "Course/Program",
+        "proposed_is_required": false,
+        "conditional_rules": {
+          "field": "tertiary_vocational_attended",
+          "equals": true,
+          "required_when_applicable": true
+        },
+        "source": {
+          "ref": "source_form",
+          "page": 1,
+          "printed_label_only": true
+        }
+      },
+      {
+        "question_key": "initial_bsit_last_school_pathway",
+        "field_key": "last_school_pathway",
+        "question_order": 9,
+        "prompt": "Which was your last school attended?",
+        "proposed_is_required": false,
+        "conditional_rules": {
+          "all": [
+            {
+              "field": "senior_high_attended",
+              "equals": true
+            },
+            {
+              "field": "tertiary_vocational_attended",
+              "equals": true
+            }
+          ],
+          "required_when_applicable": true
+        },
+        "source": {
+          "ref": "owner_decision_2026_12_16",
+          "page": null,
+          "printed_label_only": false,
+          "not_printed_on_original_form": true
+        }
+      },
+      {
+        "question_key": "initial_bsit_last_school_address",
+        "field_key": "last_school_address",
+        "question_order": 10,
+        "prompt": "Address of the last school attended",
+        "proposed_is_required": false,
+        "conditional_rules": {
+          "any": [
+            {
+              "field": "senior_high_attended",
+              "equals": true
+            },
+            {
+              "field": "tertiary_vocational_attended",
+              "equals": true
+            }
+          ],
+          "required_when_applicable": true
+        },
+        "source": {
+          "ref": "source_form",
+          "page": 1,
+          "printed_label_only": true,
+          "printed_label": "Address of the School"
+        }
+      },
+      {
+        "question_key": "initial_bsit_bsit_first_choice",
+        "field_key": "bsit_first_choice",
+        "question_order": 11,
+        "prompt": "Is BSIT your first choice?",
+        "proposed_is_required": true,
+        "conditional_rules": {},
+        "source": {
+          "ref": "source_form",
+          "page": 1,
+          "printed_label_only": true
+        }
+      },
+      {
+        "question_key": "initial_bsit_bsit_first_choice_reason",
+        "field_key": "bsit_first_choice_reason",
+        "question_order": 12,
+        "prompt": "Why?",
+        "proposed_is_required": true,
+        "conditional_rules": {},
+        "source": {
+          "ref": "source_form",
+          "page": 1,
+          "printed_label_only": true
+        }
+      },
+      {
+        "question_key": "initial_bsit_bsit_motivation",
+        "field_key": "bsit_motivation",
+        "question_order": 13,
+        "prompt": "What motivates you to take BSIT program/course?",
+        "proposed_is_required": true,
+        "conditional_rules": {},
+        "source": {
+          "ref": "source_form",
+          "page": 1,
+          "printed_label_only": true
+        }
+      },
+      {
+        "question_key": "initial_bsit_bsit_course_perception",
+        "field_key": "bsit_course_perception",
+        "question_order": 14,
+        "prompt": "What is your perception on the course?",
+        "proposed_is_required": true,
+        "conditional_rules": {},
+        "source": {
+          "ref": "source_form",
+          "page": 1,
+          "printed_label_only": true
+        }
+      },
+      {
+        "question_key": "initial_bsit_bsit_practitioner_perception",
+        "field_key": "bsit_practitioner_perception",
+        "question_order": 15,
+        "prompt": "What is your perception on IT practitioners (in terms of their behavior, attitude, skills, ability and outlook in life)?",
+        "proposed_is_required": true,
+        "conditional_rules": {},
+        "source": {
+          "ref": "source_form",
+          "page": 1,
+          "printed_label_only": true
+        }
+      },
+      {
+        "question_key": "initial_bsit_bsit_course_background",
+        "field_key": "bsit_course_background",
+        "question_order": 16,
+        "prompt": "Do you have any background on the course and its graduates?",
+        "proposed_is_required": true,
+        "conditional_rules": {},
+        "source": {
+          "ref": "source_form",
+          "page": 1,
+          "printed_label_only": true
+        }
+      },
+      {
+        "question_key": "initial_bsit_bsit_five_year_outlook",
+        "field_key": "bsit_five_year_outlook",
+        "question_order": 17,
+        "prompt": "How do you imagine yourself five years from now as an IT graduate?",
+        "proposed_is_required": true,
+        "conditional_rules": {},
+        "source": {
+          "ref": "source_form",
+          "page": 1,
+          "printed_label_only": true
+        }
+      },
+      {
+        "question_key": "initial_bsit_talents",
+        "field_key": "talents",
+        "question_order": 18,
+        "prompt": "Talent (singing, dancing, etc.):",
+        "proposed_is_required": false,
+        "conditional_rules": {},
+        "source": {
+          "ref": "source_form",
+          "page": 1,
+          "printed_label_only": true
+        }
+      },
+      {
+        "question_key": "initial_bsit_sports",
+        "field_key": "sports",
+        "question_order": 19,
+        "prompt": "Sport (basketball, volleyball, etc.):",
+        "proposed_is_required": false,
+        "conditional_rules": {},
+        "source": {
+          "ref": "source_form",
+          "page": 1,
+          "printed_label_only": true
+        }
+      }
+    ],
+    "initial_questionnaire_once_per_program": true,
+    "repeat_on_annual_renewal": false
+  },
+  "fields": [
+    {
+      "field_key": "registration_program_id",
+      "label": "Program",
+      "layer": "registration",
+      "collection_rule": "not_collected",
+      "proposed_collection_rule": "mandatory",
+      "data_class": "pending_university_privacy_classification",
+      "purpose_proposal": "Record provisional academic choices for account onboarding; never establish verification.",
+      "legal_basis_ref": null,
+      "retention_policy_id": null,
+      "permissions": [],
+      "proposed_access_policy": "student_own_and_scoped_review",
+      "validation": {
+        "type": "approved_reference",
+        "trim": false,
+        "unknown_fields": "reject"
+      },
+      "applicability": {
+        "mode": "initial_registration",
+        "assurance": "provisional"
+      },
+      "source": {
+        "ref": "srs",
+        "page": null,
+        "printed_label_only": false
+      },
+      "srs_trace": [
+        "FR-ID-001",
+        "FR-ID-002"
+      ],
+      "included_in_required_completion": false,
+      "approval_status": "pending",
+      "notes": [
+        "Resolve to an approved program; no seeded IDs."
+      ]
+    },
+    {
+      "field_key": "registration_department_id",
+      "label": "Department",
+      "layer": "registration",
+      "collection_rule": "not_collected",
+      "proposed_collection_rule": "mandatory",
+      "data_class": "pending_university_privacy_classification",
+      "purpose_proposal": "Record provisional academic choices for account onboarding; never establish verification.",
+      "legal_basis_ref": null,
+      "retention_policy_id": null,
+      "permissions": [],
+      "proposed_access_policy": "student_own_and_scoped_review",
+      "validation": {
+        "type": "approved_reference",
+        "trim": false,
+        "unknown_fields": "reject"
+      },
+      "applicability": {
+        "mode": "initial_registration",
+        "assurance": "provisional"
+      },
+      "source": {
+        "ref": "srs",
+        "page": null,
+        "printed_label_only": false
+      },
+      "srs_trace": [
+        "FR-ID-001",
+        "FR-ID-002"
+      ],
+      "included_in_required_completion": false,
+      "approval_status": "pending",
+      "notes": [
+        "Server checks consistency with selected program."
+      ]
+    },
+    {
+      "field_key": "registration_year_level_id",
+      "label": "Year level",
+      "layer": "registration",
+      "collection_rule": "not_collected",
+      "proposed_collection_rule": "mandatory",
+      "data_class": "pending_university_privacy_classification",
+      "purpose_proposal": "Record provisional academic choices for account onboarding; never establish verification.",
+      "legal_basis_ref": null,
+      "retention_policy_id": null,
+      "permissions": [],
+      "proposed_access_policy": "student_own_and_scoped_review",
+      "validation": {
+        "type": "approved_reference",
+        "trim": false,
+        "unknown_fields": "reject"
+      },
+      "applicability": {
+        "mode": "initial_registration",
+        "assurance": "provisional"
+      },
+      "source": {
+        "ref": "srs",
+        "page": null,
+        "printed_label_only": false
+      },
+      "srs_trace": [
+        "FR-ID-001",
+        "FR-ID-002"
+      ],
+      "included_in_required_completion": false,
+      "approval_status": "pending",
+      "notes": [
+        "Allowed levels must come from approved configuration; do not infer 1-4."
+      ]
+    },
+    {
+      "field_key": "registration_classification",
+      "label": "Student classification",
+      "layer": "registration",
+      "collection_rule": "not_collected",
+      "proposed_collection_rule": "mandatory",
+      "data_class": "pending_university_privacy_classification",
+      "purpose_proposal": "Record provisional academic choices for account onboarding; never establish verification.",
+      "legal_basis_ref": null,
+      "retention_policy_id": null,
+      "permissions": [],
+      "proposed_access_policy": "student_own_and_scoped_review",
+      "validation": {
+        "type": "enum",
+        "trim": false,
+        "unknown_fields": "reject",
+        "options": [
+          "Incoming Freshman",
+          "Continuing/Regular",
+          "Transferee",
+          "Returning/Readmission",
+          "Shiftee",
+          "Second-Course"
+        ]
+      },
+      "applicability": {
+        "mode": "initial_registration",
+        "assurance": "provisional"
+      },
+      "source": {
+        "ref": "srs",
+        "page": null,
+        "printed_label_only": false
+      },
+      "srs_trace": [
+        "FR-ID-001",
+        "FR-ID-002"
+      ],
+      "included_in_required_completion": false,
+      "approval_status": "pending",
+      "notes": []
+    },
+    {
+      "field_key": "full_name",
+      "label": "Name",
+      "layer": "core",
+      "collection_rule": "not_collected",
+      "proposed_collection_rule": "mandatory",
+      "data_class": "pending_university_privacy_classification",
+      "purpose_proposal": "Identify and contact the student within the approved profiling purpose.",
+      "legal_basis_ref": null,
+      "retention_policy_id": null,
+      "permissions": [],
+      "proposed_access_policy": "student_own_and_scoped_review",
+      "validation": {
+        "type": "text",
+        "trim": true,
+        "unknown_fields": "reject",
+        "proposed_max_length": 160
+      },
+      "applicability": {
+        "mode": "all_applicable_profiles"
+      },
+      "source": {
+        "ref": "source_form",
+        "page": 1,
+        "printed_label_only": true
+      },
+      "srs_trace": [
+        "FR-PRO-001",
+        "FR-PRO-009",
+        "FR-FRM-018"
+      ],
+      "included_in_required_completion": true,
+      "approval_status": "pending",
+      "notes": [
+        "Unicode names permitted; no name-based uniqueness or automatic identity assurance. Changes to verified identity use M1 review."
+      ]
+    },
+    {
+      "field_key": "postal_address",
+      "label": "Address",
+      "layer": "core",
+      "collection_rule": "not_collected",
+      "proposed_collection_rule": "mandatory",
+      "data_class": "pending_university_privacy_classification",
+      "purpose_proposal": "Identify and contact the student within the approved profiling purpose.",
+      "legal_basis_ref": null,
+      "retention_policy_id": null,
+      "permissions": [],
+      "proposed_access_policy": "student_own_and_scoped_review",
+      "validation": {
+        "type": "multiline",
+        "trim": true,
+        "unknown_fields": "reject",
+        "proposed_max_length": 500
+      },
+      "applicability": {
+        "mode": "all_applicable_profiles"
+      },
+      "source": {
+        "ref": "source_form",
+        "page": 1,
+        "printed_label_only": true
+      },
+      "srs_trace": [
+        "FR-PRO-001",
+        "FR-PRO-009",
+        "FR-FRM-018"
+      ],
+      "included_in_required_completion": true,
+      "approval_status": "pending",
+      "notes": []
+    },
+    {
+      "field_key": "senior_high_attended",
+      "label": "Senior High School (attended)",
+      "layer": "education",
+      "collection_rule": "not_collected",
+      "proposed_collection_rule": "mandatory",
+      "data_class": "pending_university_privacy_classification",
+      "purpose_proposal": "Describe applicable prior education for the approved initial BSIT profile.",
+      "legal_basis_ref": null,
+      "retention_policy_id": null,
+      "permissions": [],
+      "proposed_access_policy": "student_own_and_scoped_review",
+      "validation": {
+        "type": "boolean",
+        "trim": false,
+        "unknown_fields": "reject"
+      },
+      "applicability": {
+        "mode": "initial_bsit_profile"
+      },
+      "source": {
+        "ref": "source_form",
+        "page": 1,
+        "printed_label_only": true
+      },
+      "srs_trace": [
+        "FR-FRM-018"
+      ],
+      "included_in_required_completion": true,
+      "approval_status": "pending",
+      "notes": [
+        "Checkbox selector, not the school name. May coexist with tertiary/vocational history; neither/both policy needs confirmation."
+      ]
+    },
+    {
+      "field_key": "senior_high_school",
+      "label": "Senior High School",
+      "layer": "education",
+      "collection_rule": "not_collected",
+      "proposed_collection_rule": "conditional",
+      "data_class": "pending_university_privacy_classification",
+      "purpose_proposal": "Describe applicable prior education for the approved initial BSIT profile.",
+      "legal_basis_ref": null,
+      "retention_policy_id": null,
+      "permissions": [],
+      "proposed_access_policy": "student_own_and_scoped_review",
+      "validation": {
+        "type": "text",
+        "trim": true,
+        "unknown_fields": "reject",
+        "proposed_max_length": 200
+      },
+      "applicability": {
+        "field": "senior_high_attended",
+        "equals": true,
+        "required_when_applicable": true
+      },
+      "source": {
+        "ref": "source_form",
+        "page": 1,
+        "printed_label_only": true
+      },
+      "srs_trace": [
+        "FR-FRM-018"
+      ],
+      "included_in_required_completion": true,
+      "approval_status": "pending",
+      "notes": []
+    },
+    {
+      "field_key": "senior_high_strand",
+      "label": "Strand",
+      "layer": "education",
+      "collection_rule": "not_collected",
+      "proposed_collection_rule": "conditional",
+      "data_class": "pending_university_privacy_classification",
+      "purpose_proposal": "Describe applicable prior education for the approved initial BSIT profile.",
+      "legal_basis_ref": null,
+      "retention_policy_id": null,
+      "permissions": [],
+      "proposed_access_policy": "student_own_and_scoped_review",
+      "validation": {
+        "type": "text",
+        "trim": true,
+        "unknown_fields": "reject",
+        "proposed_max_length": 120
+      },
+      "applicability": {
+        "field": "senior_high_attended",
+        "equals": true,
+        "required_when_applicable": true
+      },
+      "source": {
+        "ref": "source_form",
+        "page": 1,
+        "printed_label_only": true
+      },
+      "srs_trace": [
+        "FR-FRM-018"
+      ],
+      "included_in_required_completion": true,
+      "approval_status": "pending",
+      "notes": [
+        "No strand list was supplied; proposed bounded text."
+      ]
+    },
+    {
+      "field_key": "tertiary_vocational_attended",
+      "label": "Tertiary/Vocational School (attended)",
+      "layer": "education",
+      "collection_rule": "not_collected",
+      "proposed_collection_rule": "mandatory",
+      "data_class": "pending_university_privacy_classification",
+      "purpose_proposal": "Describe applicable prior education for the approved initial BSIT profile.",
+      "legal_basis_ref": null,
+      "retention_policy_id": null,
+      "permissions": [],
+      "proposed_access_policy": "student_own_and_scoped_review",
+      "validation": {
+        "type": "boolean",
+        "trim": false,
+        "unknown_fields": "reject"
+      },
+      "applicability": {
+        "mode": "initial_bsit_profile"
+      },
+      "source": {
+        "ref": "source_form",
+        "page": 1,
+        "printed_label_only": true
+      },
+      "srs_trace": [
+        "FR-FRM-018"
+      ],
+      "included_in_required_completion": true,
+      "approval_status": "pending",
+      "notes": []
+    },
+    {
+      "field_key": "tertiary_vocational_school",
+      "label": "Tertiary/Vocational School",
+      "layer": "education",
+      "collection_rule": "not_collected",
+      "proposed_collection_rule": "conditional",
+      "data_class": "pending_university_privacy_classification",
+      "purpose_proposal": "Describe applicable prior education for the approved initial BSIT profile.",
+      "legal_basis_ref": null,
+      "retention_policy_id": null,
+      "permissions": [],
+      "proposed_access_policy": "student_own_and_scoped_review",
+      "validation": {
+        "type": "text",
+        "trim": true,
+        "unknown_fields": "reject",
+        "proposed_max_length": 200
+      },
+      "applicability": {
+        "field": "tertiary_vocational_attended",
+        "equals": true,
+        "required_when_applicable": true
+      },
+      "source": {
+        "ref": "source_form",
+        "page": 1,
+        "printed_label_only": true
+      },
+      "srs_trace": [
+        "FR-FRM-018"
+      ],
+      "included_in_required_completion": true,
+      "approval_status": "pending",
+      "notes": []
+    },
+    {
+      "field_key": "previous_course_program",
+      "label": "Course/Program",
+      "layer": "education",
+      "collection_rule": "not_collected",
+      "proposed_collection_rule": "conditional",
+      "data_class": "pending_university_privacy_classification",
+      "purpose_proposal": "Describe applicable prior education for the approved initial BSIT profile.",
+      "legal_basis_ref": null,
+      "retention_policy_id": null,
+      "permissions": [],
+      "proposed_access_policy": "student_own_and_scoped_review",
+      "validation": {
+        "type": "text",
+        "trim": true,
+        "unknown_fields": "reject",
+        "proposed_max_length": 200
+      },
+      "applicability": {
+        "field": "tertiary_vocational_attended",
+        "equals": true,
+        "required_when_applicable": true
+      },
+      "source": {
+        "ref": "source_form",
+        "page": 1,
+        "printed_label_only": true
+      },
+      "srs_trace": [
+        "FR-FRM-018"
+      ],
+      "included_in_required_completion": true,
+      "approval_status": "pending",
+      "notes": []
+    },
+    {
+      "field_key": "last_school_pathway",
+      "label": "Which was your last school attended?",
+      "layer": "education",
+      "collection_rule": "not_collected",
+      "proposed_collection_rule": "conditional",
+      "data_class": "pending_university_privacy_classification",
+      "purpose_proposal": "Disambiguate which attended school the single source-form address describes.",
+      "legal_basis_ref": null,
+      "retention_policy_id": null,
+      "permissions": [],
+      "proposed_access_policy": "student_own_and_scoped_review",
+      "validation": {
+        "type": "enum",
+        "options": [
+          "senior_high",
+          "tertiary_vocational"
+        ],
+        "only_attended_paths_allowed": true,
+        "derive_if_single_attended_path": true
+      },
+      "applicability": {
+        "all": [
+          {
+            "field": "senior_high_attended",
+            "equals": true
+          },
+          {
+            "field": "tertiary_vocational_attended",
+            "equals": true
+          }
+        ],
+        "required_when_applicable": true
+      },
+      "source": {
+        "ref": "owner_decision_2026_12_16",
+        "page": null,
+        "printed_label_only": false,
+        "not_printed_on_original_form": true
+      },
+      "srs_trace": [
+        "FR-FRM-018"
+      ],
+      "included_in_required_completion": true,
+      "approval_status": "pending",
+      "notes": [
+        "Digital disambiguation control derived from owner clarification, not a transcribed source prompt.",
+        "No new box is added to the official print template without approval."
+      ]
+    },
+    {
+      "field_key": "last_school_address",
+      "label": "Address of the last school attended",
+      "layer": "education",
+      "collection_rule": "not_collected",
+      "proposed_collection_rule": "conditional",
+      "data_class": "pending_university_privacy_classification",
+      "purpose_proposal": "Describe applicable prior education for the approved initial BSIT profile.",
+      "legal_basis_ref": null,
+      "retention_policy_id": null,
+      "permissions": [],
+      "proposed_access_policy": "student_own_and_scoped_review",
+      "validation": {
+        "type": "multiline",
+        "trim": true,
+        "unknown_fields": "reject",
+        "proposed_max_length": 500
+      },
+      "applicability": {
+        "any": [
+          {
+            "field": "senior_high_attended",
+            "equals": true
+          },
+          {
+            "field": "tertiary_vocational_attended",
+            "equals": true
+          }
+        ],
+        "required_when_applicable": true
+      },
+      "source": {
+        "ref": "source_form",
+        "page": 1,
+        "printed_label_only": true,
+        "printed_label": "Address of the School"
+      },
+      "srs_trace": [
+        "FR-FRM-018"
+      ],
+      "included_in_required_completion": true,
+      "approval_status": "pending",
+      "notes": [
+        "Owner clarified on 2026-12-16: address belongs to the last school attended, whichever pathway it belongs to.",
+        "When both pathways are attended, require an explicit last-school pathway choice; when only one applies, derive it from that attended pathway. Institutional content/privacy approval still pending."
+      ]
+    },
+    {
+      "field_key": "bsit_first_choice",
+      "label": "Is BSIT your first choice?",
+      "layer": "questionnaire",
+      "collection_rule": "not_collected",
+      "proposed_collection_rule": "mandatory",
+      "data_class": "pending_university_privacy_classification",
+      "purpose_proposal": "Capture the student-authored initial BSIT interview questionnaire.",
+      "legal_basis_ref": null,
+      "retention_policy_id": null,
+      "permissions": [],
+      "proposed_access_policy": "student_own_and_scoped_review",
+      "validation": {
+        "type": "boolean",
+        "trim": false,
+        "unknown_fields": "reject"
+      },
+      "applicability": {
+        "mode": "initial_bsit_profile"
+      },
+      "source": {
+        "ref": "source_form",
+        "page": 1,
+        "printed_label_only": true
+      },
+      "srs_trace": [
+        "FR-FRM-011",
+        "FR-FRM-012",
+        "FR-FRM-018",
+        "FR-FRM-019"
+      ],
+      "included_in_required_completion": true,
+      "approval_status": "pending",
+      "notes": []
+    },
+    {
+      "field_key": "bsit_first_choice_reason",
+      "label": "Why?",
+      "layer": "questionnaire",
+      "collection_rule": "not_collected",
+      "proposed_collection_rule": "mandatory",
+      "data_class": "pending_university_privacy_classification",
+      "purpose_proposal": "Capture the student-authored initial BSIT interview questionnaire.",
+      "legal_basis_ref": null,
+      "retention_policy_id": null,
+      "permissions": [],
+      "proposed_access_policy": "student_own_and_scoped_review",
+      "validation": {
+        "type": "multiline",
+        "trim": true,
+        "unknown_fields": "reject",
+        "proposed_max_length": 2000
+      },
+      "applicability": {
+        "mode": "initial_bsit_profile"
+      },
+      "source": {
+        "ref": "source_form",
+        "page": 1,
+        "printed_label_only": true
+      },
+      "srs_trace": [
+        "FR-FRM-011",
+        "FR-FRM-012",
+        "FR-FRM-018",
+        "FR-FRM-019"
+      ],
+      "included_in_required_completion": true,
+      "approval_status": "pending",
+      "notes": [
+        "Proposed required for BOTH Yes and No; the printed Why? is not restricted to No. Confirm with content owner."
+      ]
+    },
+    {
+      "field_key": "bsit_motivation",
+      "label": "What motivates you to take BSIT program/course?",
+      "layer": "questionnaire",
+      "collection_rule": "not_collected",
+      "proposed_collection_rule": "mandatory",
+      "data_class": "pending_university_privacy_classification",
+      "purpose_proposal": "Capture the student-authored initial BSIT interview questionnaire.",
+      "legal_basis_ref": null,
+      "retention_policy_id": null,
+      "permissions": [],
+      "proposed_access_policy": "student_own_and_scoped_review",
+      "validation": {
+        "type": "multiline",
+        "trim": true,
+        "unknown_fields": "reject",
+        "proposed_max_length": 2000
+      },
+      "applicability": {
+        "mode": "initial_bsit_profile"
+      },
+      "source": {
+        "ref": "source_form",
+        "page": 1,
+        "printed_label_only": true
+      },
+      "srs_trace": [
+        "FR-FRM-011",
+        "FR-FRM-012",
+        "FR-FRM-018",
+        "FR-FRM-019"
+      ],
+      "included_in_required_completion": true,
+      "approval_status": "pending",
+      "notes": []
+    },
+    {
+      "field_key": "bsit_course_perception",
+      "label": "What is your perception on the course?",
+      "layer": "questionnaire",
+      "collection_rule": "not_collected",
+      "proposed_collection_rule": "mandatory",
+      "data_class": "pending_university_privacy_classification",
+      "purpose_proposal": "Capture the student-authored initial BSIT interview questionnaire.",
+      "legal_basis_ref": null,
+      "retention_policy_id": null,
+      "permissions": [],
+      "proposed_access_policy": "student_own_and_scoped_review",
+      "validation": {
+        "type": "multiline",
+        "trim": true,
+        "unknown_fields": "reject",
+        "proposed_max_length": 2000
+      },
+      "applicability": {
+        "mode": "initial_bsit_profile"
+      },
+      "source": {
+        "ref": "source_form",
+        "page": 1,
+        "printed_label_only": true
+      },
+      "srs_trace": [
+        "FR-FRM-011",
+        "FR-FRM-012",
+        "FR-FRM-018",
+        "FR-FRM-019"
+      ],
+      "included_in_required_completion": true,
+      "approval_status": "pending",
+      "notes": []
+    },
+    {
+      "field_key": "bsit_practitioner_perception",
+      "label": "What is your perception on IT practitioners (in terms of their behavior, attitude, skills, ability and outlook in life)?",
+      "layer": "questionnaire",
+      "collection_rule": "not_collected",
+      "proposed_collection_rule": "mandatory",
+      "data_class": "pending_university_privacy_classification",
+      "purpose_proposal": "Capture the student-authored initial BSIT interview questionnaire.",
+      "legal_basis_ref": null,
+      "retention_policy_id": null,
+      "permissions": [],
+      "proposed_access_policy": "student_own_and_scoped_review",
+      "validation": {
+        "type": "multiline",
+        "trim": true,
+        "unknown_fields": "reject",
+        "proposed_max_length": 2000
+      },
+      "applicability": {
+        "mode": "initial_bsit_profile"
+      },
+      "source": {
+        "ref": "source_form",
+        "page": 1,
+        "printed_label_only": true
+      },
+      "srs_trace": [
+        "FR-FRM-011",
+        "FR-FRM-012",
+        "FR-FRM-018",
+        "FR-FRM-019"
+      ],
+      "included_in_required_completion": true,
+      "approval_status": "pending",
+      "notes": []
+    },
+    {
+      "field_key": "bsit_course_background",
+      "label": "Do you have any background on the course and its graduates?",
+      "layer": "questionnaire",
+      "collection_rule": "not_collected",
+      "proposed_collection_rule": "mandatory",
+      "data_class": "pending_university_privacy_classification",
+      "purpose_proposal": "Capture the student-authored initial BSIT interview questionnaire.",
+      "legal_basis_ref": null,
+      "retention_policy_id": null,
+      "permissions": [],
+      "proposed_access_policy": "student_own_and_scoped_review",
+      "validation": {
+        "type": "multiline",
+        "trim": true,
+        "unknown_fields": "reject",
+        "proposed_max_length": 2000
+      },
+      "applicability": {
+        "mode": "initial_bsit_profile"
+      },
+      "source": {
+        "ref": "source_form",
+        "page": 1,
+        "printed_label_only": true
+      },
+      "srs_trace": [
+        "FR-FRM-011",
+        "FR-FRM-012",
+        "FR-FRM-018",
+        "FR-FRM-019"
+      ],
+      "included_in_required_completion": true,
+      "approval_status": "pending",
+      "notes": [
+        "Printed response is narrative, not a new yes/no + details split."
+      ]
+    },
+    {
+      "field_key": "bsit_five_year_outlook",
+      "label": "How do you imagine yourself five years from now as an IT graduate?",
+      "layer": "questionnaire",
+      "collection_rule": "not_collected",
+      "proposed_collection_rule": "mandatory",
+      "data_class": "pending_university_privacy_classification",
+      "purpose_proposal": "Capture the student-authored initial BSIT interview questionnaire.",
+      "legal_basis_ref": null,
+      "retention_policy_id": null,
+      "permissions": [],
+      "proposed_access_policy": "student_own_and_scoped_review",
+      "validation": {
+        "type": "multiline",
+        "trim": true,
+        "unknown_fields": "reject",
+        "proposed_max_length": 2000
+      },
+      "applicability": {
+        "mode": "initial_bsit_profile"
+      },
+      "source": {
+        "ref": "source_form",
+        "page": 1,
+        "printed_label_only": true
+      },
+      "srs_trace": [
+        "FR-FRM-011",
+        "FR-FRM-012",
+        "FR-FRM-018",
+        "FR-FRM-019"
+      ],
+      "included_in_required_completion": true,
+      "approval_status": "pending",
+      "notes": []
+    },
+    {
+      "field_key": "talents",
+      "label": "Talent (singing, dancing, etc.):",
+      "layer": "questionnaire",
+      "collection_rule": "not_collected",
+      "proposed_collection_rule": "optional",
+      "data_class": "pending_university_privacy_classification",
+      "purpose_proposal": "Capture the student-authored initial BSIT interview questionnaire.",
+      "legal_basis_ref": null,
+      "retention_policy_id": null,
+      "permissions": [],
+      "proposed_access_policy": "student_own_and_scoped_review",
+      "validation": {
+        "type": "multiline",
+        "trim": true,
+        "unknown_fields": "reject",
+        "proposed_max_length": 500
+      },
+      "applicability": {
+        "mode": "initial_bsit_profile"
+      },
+      "source": {
+        "ref": "source_form",
+        "page": 1,
+        "printed_label_only": true
+      },
+      "srs_trace": [
+        "FR-FRM-011",
+        "FR-FRM-012",
+        "FR-FRM-018",
+        "FR-FRM-019"
+      ],
+      "included_in_required_completion": false,
+      "approval_status": "pending",
+      "notes": []
+    },
+    {
+      "field_key": "sports",
+      "label": "Sport (basketball, volleyball, etc.):",
+      "layer": "questionnaire",
+      "collection_rule": "not_collected",
+      "proposed_collection_rule": "optional",
+      "data_class": "pending_university_privacy_classification",
+      "purpose_proposal": "Capture the student-authored initial BSIT interview questionnaire.",
+      "legal_basis_ref": null,
+      "retention_policy_id": null,
+      "permissions": [],
+      "proposed_access_policy": "student_own_and_scoped_review",
+      "validation": {
+        "type": "multiline",
+        "trim": true,
+        "unknown_fields": "reject",
+        "proposed_max_length": 500
+      },
+      "applicability": {
+        "mode": "initial_bsit_profile"
+      },
+      "source": {
+        "ref": "source_form",
+        "page": 1,
+        "printed_label_only": true
+      },
+      "srs_trace": [
+        "FR-FRM-011",
+        "FR-FRM-012",
+        "FR-FRM-018",
+        "FR-FRM-019"
+      ],
+      "included_in_required_completion": false,
+      "approval_status": "pending",
+      "notes": []
+    },
+    {
+      "field_key": "portrait_object_ref",
+      "label": "Individual portrait",
+      "layer": "portrait",
+      "collection_rule": "not_collected",
+      "proposed_collection_rule": "mandatory",
+      "data_class": "pending_university_privacy_classification",
+      "purpose_proposal": "Provide the required initial individual portrait without biometric recognition.",
+      "legal_basis_ref": null,
+      "retention_policy_id": null,
+      "permissions": [],
+      "proposed_access_policy": "student_own_and_scoped_review",
+      "validation": {
+        "type": "private_object_reference",
+        "trim": false,
+        "unknown_fields": "reject"
+      },
+      "applicability": {
+        "mode": "all_applicable_profiles"
+      },
+      "source": {
+        "ref": "srs",
+        "page": null,
+        "printed_label_only": false
+      },
+      "srs_trace": [
+        "FR-PRO-006",
+        "FR-PRO-007",
+        "FR-PRO-023"
+      ],
+      "included_in_required_completion": false,
+      "approval_status": "pending",
+      "notes": [
+        "Initial requirement; reuse on renewal; exclude from question completion denominator. Integrate M3 upload security; do not invent a source-PDF portrait box."
+      ]
+    },
+    {
+      "field_key": "acknowledgment_typed_name",
+      "label": "Typed full name",
+      "layer": "acknowledgment",
+      "collection_rule": "not_collected",
+      "proposed_collection_rule": "mandatory",
+      "data_class": "pending_university_privacy_classification",
+      "purpose_proposal": "Record a fresh authenticated declaration bound to the exact submission.",
+      "legal_basis_ref": null,
+      "retention_policy_id": null,
+      "permissions": [],
+      "proposed_access_policy": "student_attestation",
+      "validation": {
+        "type": "text",
+        "trim": true,
+        "unknown_fields": "reject",
+        "proposed_max_length": 160
+      },
+      "applicability": {
+        "mode": "fresh_authenticated_official_submission"
+      },
+      "source": {
+        "ref": "srs",
+        "page": null,
+        "printed_label_only": false
+      },
+      "srs_trace": [
+        "FR-PRO-011",
+        "FR-PRO-012",
+        "FR-PRO-013"
+      ],
+      "included_in_required_completion": false,
+      "approval_status": "pending",
+      "notes": [
+        "User enters explicitly; never import the sample applicant signature."
+      ]
+    },
+    {
+      "field_key": "acknowledgment_declared",
+      "label": "Declaration accepted",
+      "layer": "acknowledgment",
+      "collection_rule": "not_collected",
+      "proposed_collection_rule": "mandatory",
+      "data_class": "pending_university_privacy_classification",
+      "purpose_proposal": "Record a fresh authenticated declaration bound to the exact submission.",
+      "legal_basis_ref": null,
+      "retention_policy_id": null,
+      "permissions": [],
+      "proposed_access_policy": "student_attestation",
+      "validation": {
+        "type": "boolean_true",
+        "trim": false,
+        "unknown_fields": "reject"
+      },
+      "applicability": {
+        "mode": "fresh_authenticated_official_submission"
+      },
+      "source": {
+        "ref": "srs",
+        "page": null,
+        "printed_label_only": false
+      },
+      "srs_trace": [
+        "FR-PRO-011",
+        "FR-PRO-012"
+      ],
+      "included_in_required_completion": false,
+      "approval_status": "pending",
+      "notes": [
+        "Unchecked by default; no automatic declaration or manufactured signature."
+      ]
+    },
+    {
+      "field_key": "interview_date",
+      "label": "Date of interview:",
+      "layer": "interview",
+      "collection_rule": "not_collected",
+      "proposed_collection_rule": "conditional",
+      "data_class": "pending_university_privacy_classification",
+      "purpose_proposal": "Record actual coordinator-observed interview facts separately from student answers.",
+      "legal_basis_ref": null,
+      "retention_policy_id": null,
+      "permissions": [],
+      "proposed_access_policy": "coordinator_interview",
+      "validation": {
+        "type": "date_only",
+        "trim": false,
+        "unknown_fields": "reject"
+      },
+      "applicability": {
+        "mode": "authorized_coordinator_after_actual_interview"
+      },
+      "source": {
+        "ref": "source_form",
+        "page": 1,
+        "printed_label_only": true
+      },
+      "srs_trace": [
+        "FR-FRM-017",
+        "FR-INT-008"
+      ],
+      "included_in_required_completion": false,
+      "approval_status": "pending",
+      "notes": [
+        "Coordinator enters after the actual event; printable field blank beforehand; never substitute acknowledgment date."
+      ]
+    },
+    {
+      "field_key": "interviewer_user_id",
+      "label": "Interviewer",
+      "layer": "interview",
+      "collection_rule": "not_collected",
+      "proposed_collection_rule": "conditional",
+      "data_class": "pending_university_privacy_classification",
+      "purpose_proposal": "Record actual coordinator-observed interview facts separately from student answers.",
+      "legal_basis_ref": null,
+      "retention_policy_id": null,
+      "permissions": [],
+      "proposed_access_policy": "coordinator_interview",
+      "validation": {
+        "type": "authorized_staff_reference",
+        "trim": false,
+        "unknown_fields": "reject"
+      },
+      "applicability": {
+        "mode": "authorized_coordinator_after_actual_interview"
+      },
+      "source": {
+        "ref": "srs",
+        "page": null,
+        "printed_label_only": false
+      },
+      "srs_trace": [
+        "FR-INT-002",
+        "FR-INT-007"
+      ],
+      "included_in_required_completion": false,
+      "approval_status": "pending",
+      "notes": []
+    },
+    {
+      "field_key": "interview_attendance",
+      "label": "Interview attendance",
+      "layer": "interview",
+      "collection_rule": "not_collected",
+      "proposed_collection_rule": "conditional",
+      "data_class": "pending_university_privacy_classification",
+      "purpose_proposal": "Record actual coordinator-observed interview facts separately from student answers.",
+      "legal_basis_ref": null,
+      "retention_policy_id": null,
+      "permissions": [],
+      "proposed_access_policy": "coordinator_interview",
+      "validation": {
+        "type": "enum",
+        "trim": false,
+        "unknown_fields": "reject",
+        "options": [
+          "attended",
+          "absent",
+          "cancelled"
+        ]
+      },
+      "applicability": {
+        "mode": "authorized_coordinator_after_actual_interview"
+      },
+      "source": {
+        "ref": "srs",
+        "page": null,
+        "printed_label_only": false
+      },
+      "srs_trace": [
+        "FR-INT-002",
+        "FR-INT-005"
+      ],
+      "included_in_required_completion": false,
+      "approval_status": "pending",
+      "notes": []
+    },
+    {
+      "field_key": "interview_remarks",
+      "label": "Coordinator interview remarks",
+      "layer": "interview",
+      "collection_rule": "not_collected",
+      "proposed_collection_rule": "optional",
+      "data_class": "pending_university_privacy_classification",
+      "purpose_proposal": "Record actual coordinator-observed interview facts separately from student answers.",
+      "legal_basis_ref": null,
+      "retention_policy_id": null,
+      "permissions": [],
+      "proposed_access_policy": "coordinator_interview",
+      "validation": {
+        "type": "multiline",
+        "trim": true,
+        "unknown_fields": "reject",
+        "proposed_max_length": 2000
+      },
+      "applicability": {
+        "mode": "authorized_coordinator_after_actual_interview"
+      },
+      "source": {
+        "ref": "srs",
+        "page": null,
+        "printed_label_only": false
+      },
+      "srs_trace": [
+        "FR-INT-002",
+        "FR-INT-007"
+      ],
+      "included_in_required_completion": false,
+      "approval_status": "pending",
+      "notes": [
+        "Internal review data; exclude from ordinary student printable forms unless approved access allows it."
+      ]
+    }
+  ],
+  "default_unknown_field_policy": "reject",
+  "default_unapproved_field_rule": "not_collected",
+  "excluded_until_justified_and_approved": [
+    "extended_family_details",
+    "parent_guardian_details",
+    "occupations",
+    "socioeconomic_information",
+    "scholarship_related_information"
+  ],
+  "server_owned_fields": {
+    "system_id": "M1 server-issued permanent identifier; not an editable answer",
+    "verified_student_id": "M1 manual-verification linkage only",
+    "email_verified_at": "Actual successful mail verification only",
+    "acknowledged_at": "Server UTC instant",
+    "submission_content_hash": "Server binds exact answers/form/catalogue/notice versions",
+    "form_revision": "Server optimistic revision and idempotency checks"
+  },
+  "calendar_candidate": {
+    "academic_year_id": null,
+    "approved_calendar_version_id": null,
+    "timezone_candidate": "Asia/Manila",
+    "opens_at": null,
+    "on_time_cutoff_at": null,
+    "closes_at": null,
+    "correction_windows": [],
+    "approval_id": null
+  },
+  "acknowledgment_candidate": {
+    "notice_version_ref": null,
+    "notice_text": null,
+    "privacy_authority_ref": null,
+    "ack_text_version": null,
+    "legal_wording_approved": false,
+    "draft_wording_for_review_only": "I confirm that I have reviewed my answers and that they are accurate to the best of my knowledge.",
+    "explicit_checkbox_required": true,
+    "typed_name_required": true,
+    "bind_exact_submission_hash": true,
+    "manufacture_signature": false
+  },
+  "completion_policy": {
+    "numerator": "valid answered applicable required catalogue fields",
+    "denominator": "applicable required catalogue fields for the active approved rule version",
+    "conditional_false_denominator_contribution": 0,
+    "optional_denominator_contribution": 0,
+    "zero_denominator_result": null,
+    "zero_denominator_label": "No applicable required questions",
+    "exclude_layers": [
+      "registration",
+      "portrait",
+      "acknowledgment",
+      "interview"
+    ],
+    "identity_enrollment_document_certificate_statuses_separate": true
+  },
+  "print_policy": {
+    "clean_template_required": true,
+    "copy_sample_handwriting": false,
+    "copy_sample_signature": false,
+    "date_of_interview_default": "blank",
+    "date_source": "authorized actual interview event only",
+    "typed_name_and_ack_date_notation_requires_approval": true,
+    "continuation_pages": "required when full text does not fit; mapping/layout approval pending",
+    "silent_truncation_allowed": false,
+    "include_internal_remarks_by_default": false
+  },
+  "approval_gates": [
+    {
+      "id": "OD-02",
+      "decision": "Provide and authorize clean blank official BSIT template, branding and continuation layout.",
+      "accepted": false
+    },
+    {
+      "id": "OD-03",
+      "decision": "Approve printed actual interview date treatment; blank before coordinator record.",
+      "accepted": false
+    },
+    {
+      "id": "OD-04",
+      "decision": "Approve exact notice/declaration wording, typed-name notation and version custody.",
+      "accepted": false
+    },
+    {
+      "id": "OD-05",
+      "decision": "Approve field purposes, legal basis, validation, applicability, privacy classes, access and retention.",
+      "accepted": false
+    },
+    {
+      "id": "OD-07",
+      "decision": "Approve required-field denominator and conditional rules.",
+      "accepted": false
+    },
+    {
+      "id": "OD-08",
+      "decision": "Approve actual academic calendar/term/year/timezone/correction boundaries.",
+      "accepted": false
+    },
+    {
+      "id": "OD-27",
+      "decision": "Institutionally approve school-history/last-school applicability, owner-clarified address association, digital disambiguator and narrative limits.",
+      "accepted": false
+    },
+    {
+      "id": "M1-runtime",
+      "decision": "Accept student identity/session/notice runtime and configure actual email delivery.",
+      "accepted": false
+    }
+  ],
+  "target_existing_collections": [
+    "field_catalogue_versions",
+    "form_versions",
+    "calendar_versions",
+    "programs",
+    "departments",
+    "annual_profiles",
+    "profile_revisions",
+    "student_acknowledgments",
+    "interview_events",
+    "institutional_approvals",
+    "audit_events"
+  ],
+  "storage_caveat": "Proposal envelope is not an insertable MongoDB record. Resolve real UUID references and approval evidence; review field-level encryption/permissions and publication transactions before any import.",
+  "existing_reviewer_drafts": "Keep reviewer-draft-v1 and its encrypted history separate; never silently promote reviewer accounts/drafts into student identities or official submissions.",
+  "owner_decisions": [
+    {
+      "id": "last-school-address-2026-12-16",
+      "decision": "The last school attended, whichever pathway it belongs to.",
+      "scope": "technical configuration candidate only; not university approval",
+      "implementation_rule": "Derive last pathway if exactly one attended; require one of the attended pathways if both attended. Address refers only to that school."
+    }
+  ]
+}

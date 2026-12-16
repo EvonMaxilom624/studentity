@@ -25,6 +25,38 @@ login uses provisioned accounts, not public registration/email verification. Rea
 student onboarding and official certificates retain their security/authorization
 gates. No claim that restricted deployment alone completes M1 or later milestones.
 
+## Student configuration proposal prepared (16 December 2026)
+
+Owner requested reconciliation of source profiling form/SRS into a concrete
+student field/questionnaire configuration for review. Added only primary-owned
+m2_student_configuration_candidate_v1.json, m2_student_field_review_v1.csv and
+m2_student_configuration_review_v1.md under docs/proposals. Sources hashed in JSON:
+final SRS v1.1, supplied one-page Profiling Form.pdf, existing API spec and actual
+collection catalogue. PDF rendered/visually reviewed: scan, no extractable text or
+AcroForm fields, filled handwritten sample. No handwritten values/signature copied.
+
+30 inventory items,20 catalogue candidates,18 printed form prompts +1 digital
+last-school selector. Nine BSIT questionnaire prompts:seven proposed required,
+talents/sports optional; school history conditional; portrait/acknowledgment/
+coordinator facts separated from question denominator. Limits are proposed only.
+Owner clarified school address means LAST SCHOOL ATTENDED whichever pathway;
+when both attended, require last-school pathway choice, otherwise derive it.
+This is technical candidate direction, not institutional content/privacy approval.
+
+JSON/CSV/reference/default-deny/source-hash validation PASSED. All current
+collection rules not_collected; empty permissions; activation/submission/import
+false; actual approval/UUID/calendar/notice refs null. Use existing catalogue/form/
+annual-profile/acknowledgment/interview collections and API contracts later; no
+migration/import/seed or runtime code change now. Existing reviewer history stays
+separate. Clean authorized blank template, exact field/privacy/retention/access
+approval, notice/declaration wording, program/year/calendar refs and real M1/mail
+composition still pending. No fabricated university approval or student records.
+
+No Laravel/Vite rerun for this inactive documentation-only proposal. Existing live
+reviewer app remains1166ad3, last UAT verified. M3/M5 files, phpunit change and their
+canonical handoff appendices remain preserved/unstaged. Next: owner technical
+review of recommended fields/limits + actual institutional evidence for activation.
+
 ## Hosted reviewer workflow verified (16 December 2026)
 
 Repair1166ad3 deployed via dep-dcgti20473hc73cfg04g and is LIVE. After deployment,
