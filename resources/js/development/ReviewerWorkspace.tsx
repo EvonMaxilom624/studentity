@@ -3,17 +3,25 @@ import { api, ApiError } from './api';
 import { StudentFormPreview } from './StudentFormPreview';
 
 type Section = 'profile' | 'questionnaire';
-type Values = Record<Section, Record<string, string>>;
-type Field = { key: string; label: string; maxLength: number; multiline?: boolean; options?: { value: string; label: string }[] };
+type Value = string | boolean | null;
+type Values = Record<Section, Record<string, Value>>;
+type Field = { key: string; label: string; maxLength?: number; multiline?: boolean; type?: string; when?: string; options?: { value: string; label: string }[] };
 type Draft = Values & { revision: number; savedAt: string | null; state: 'draft'; formVersion: string; workspaceContext: string;
   form: { sections: Record<Section, Field[]>; officialSubmissionAllowed: false };
+  completion?: { required: number; answered: number } | null;
   requirements: { id: string; label: string; state: 'saved' | 'pending' | 'unavailable' }[] };
 type Identity = { email: string; accountRole: string; academicVerification: string; emailVerification: string };
 type History = { revisions: { revision: number; savedAt: string; formVersion: string }[] };
 type SaveRequest = Values & { revision: number; formVersion: string; requestId: string; workspaceContext: string };
 const copyValues = (draft: Values): Values => ({ profile: { ...draft.profile }, questionnaire: { ...draft.questionnaire } });
 
-export function ReviewerWorkspace() {
+const textValue = (value: Value): string => typeof value === 'boolean' ? (value ? 'Yes' : 'No') : value || 'Not provided';
+function applicable(field: Field, profile: Record<string, Value>): boolean {
+  const s = profile.senior_high_attended === true, t = profile.tertiary_vocational_attended === true;
+  switch (field.when) { case 'senior_high': return s; case 'tertiary_vocational': return t; case 'both': return s && t; case 'any': return s || t; default: return true; }
+}
+export function ReviewerWorkspace({ endpoint = '/api/v1/development/workspace', onUnsavedChange }: { endpoint?: string; onUnsavedChange?: (busy: boolean) => void }) {
+  const local = endpoint === '/api/v1/development/local-profile';
   const [draft, setDraft] = useState<Draft | null>(null);
   const [values, setValues] = useState<Values | null>(null);
   const [identity, setIdentity] = useState<Identity | null>(null);
@@ -29,13 +37,14 @@ export function ReviewerWorkspace() {
   const inFlight = useRef(false);
   const alive = useRef(true);
   const dirty = values !== null && draft !== null && JSON.stringify(values) !== JSON.stringify(copyValues(draft));
+  useEffect(() => { onUnsavedChange?.(dirty || saving || !!pending.current); }, [dirty, saving, paused, draft?.revision, onUnsavedChange]);
   async function load() {
     setLoading(true);
     try {
       const [current, account, revisions] = await Promise.all([
-        api<Draft>('/api/v1/development/workspace'),
+        api<Draft>(endpoint),
         api<{ identity: Identity }>('/api/v1/development/identity'),
-        api<History>('/api/v1/development/workspace/history'),
+        api<History>(`${endpoint}/history`),
       ]);
       if (!alive.current) return;
       setDraft(current); const fresh = copyValues(current); setValues(fresh); valuesRef.current = fresh;
@@ -44,9 +53,18 @@ export function ReviewerWorkspace() {
     finally { if (alive.current) setLoading(false); }
   }
   useEffect(() => { alive.current = true; void load(); return () => { alive.current = false; }; }, []);
-  function edit(section: Section, key: string, value: string) {
+  function edit(section: Section, key: string, value: Value) {
     if (!valuesRef.current) return;
     const next = { ...valuesRef.current, [section]: { ...valuesRef.current[section], [key]: value } };
+    if (local && section === 'profile' && (key === 'senior_high_attended' || key === 'tertiary_vocational_attended')) {
+      const p = next.profile, senior = p.senior_high_attended === true, tertiary = p.tertiary_vocational_attended === true;
+      for (const field of draft?.form.sections.profile || []) {
+        if (field.key !== 'last_school_pathway' && !applicable(field, p)) p[field.key] = '';
+      }
+      if (senior !== tertiary) p.last_school_pathway = senior ? 'senior_high' : 'tertiary_vocational';
+      else if (!senior && !tertiary) p.last_school_pathway = '';
+      else if (senior && tertiary && !(valuesRef.current.profile.senior_high_attended === true && valuesRef.current.profile.tertiary_vocational_attended === true)) p.last_school_pathway = '';
+    }
     valuesRef.current = next; setValues(next);
   }
   async function save() {
@@ -57,7 +75,7 @@ export function ReviewerWorkspace() {
     const request = pending.current;
     try {
       await api<void>('/sanctum/csrf-cookie');
-      const saved = await api<Draft>('/api/v1/development/workspace', 'PUT', request);
+      const saved = await api<Draft>(endpoint, 'PUT', request);
       pending.current = null;
       if (!alive.current) return;
       // A user can keep editing during the request. Never replace newer local edits.
@@ -80,9 +98,10 @@ export function ReviewerWorkspace() {
   }, [values, draft?.revision, saving, paused, loading]);
   if (loading) return <p role="status">Loading your saved workspace...</p>;
   if (!draft || !values) return <section className="card"><p role="alert" className="error">{error}</p><button onClick={() => void load()}>Retry loading</button></section>;
-  const currentFields = tab === 'profile' || tab === 'questionnaire' ? draft.form.sections[tab] : [];
-  const filled = Object.values(values.profile).concat(Object.values(values.questionnaire)).filter(value => value.trim() !== '').length;
+  const currentFields = tab === 'profile' || tab === 'questionnaire' ? draft.form.sections[tab].filter(field => applicable(field, values.profile)) : [];
+  const filled = Object.values(values.profile).concat(Object.values(values.questionnaire)).filter(value => typeof value === 'boolean' || (typeof value === 'string' && value.trim() !== '')).length;
   return <>
+    {local && <p className="pill">Local solo testing - no institutional authority or official submission</p>}
     <nav className="workspace-tabs" aria-label="Workspace sections">{([
       ['identity', 'Identity'], ['profile', 'My profile'], ['questionnaire', 'Questionnaire'], ['review', 'Review draft'], ['requirements', 'Checklist'], ['form-preview', 'Form preview'],
     ] as const).map(([key, label]) => <button className={tab === key ? '' : 'secondary'} key={key} aria-pressed={tab === key} onClick={() => setTab(key)}>{label}</button>)}</nav>
@@ -97,19 +116,21 @@ export function ReviewerWorkspace() {
         <button onClick={() => setTab('profile')}>Continue to my profile</button></>
       : tab === 'profile' || tab === 'questionnaire' ? <>
         <p className="eyebrow">YOUR PRIVATE DRAFT</p><h2>{tab === 'profile' ? 'My profile' : 'Profiling questionnaire'}</h2>
-        <p className="muted">These fields are optional. Save only information you want to provide for your own development review.</p>
+        <p className="muted">{local ? 'Use only your own or clearly labelled test information. Required rules describe local draft completion; incomplete drafts can be saved. Changing attendance clears hidden school fields in this draft; saved history stays preserved.' : 'These fields are optional. Save only information you want to provide for your own development review.'}</p>
         <form onSubmit={event => { event.preventDefault(); void save(); }}>
           {currentFields.map(field => <div className="draft-field" key={field.key}><label htmlFor={`${tab}-${field.key}`}>{field.label}</label>
-            {field.options ? <select id={`${tab}-${field.key}`} value={values[tab][field.key]} onChange={event => edit(tab, field.key, event.target.value)}><option value="">Choose a preference</option>{field.options.map(option => <option value={option.value} key={option.value}>{option.label}</option>)}</select>
-              : field.multiline ? <textarea id={`${tab}-${field.key}`} maxLength={field.maxLength} rows={4} value={values[tab][field.key]} onChange={event => edit(tab, field.key, event.target.value)}/>
-              : <input id={`${tab}-${field.key}`} maxLength={field.maxLength} value={values[tab][field.key]} onChange={event => edit(tab, field.key, event.target.value)} autoComplete={field.key === 'name' ? 'name' : field.key === 'city' ? 'address-level2' : 'off'}/>}
+            {field.type === 'boolean' ? <select id={`${tab}-${field.key}`} value={values[tab][field.key] === true ? 'yes' : values[tab][field.key] === false ? 'no' : ''} onChange={event => edit(tab, field.key, event.target.value === '' ? null : event.target.value === 'yes')}>
+              <option value="">Choose Yes or No</option><option value="yes">Yes</option><option value="no">No</option></select>
+              : field.options ? <select id={`${tab}-${field.key}`} value={typeof values[tab][field.key] === 'string' ? values[tab][field.key] as string : ''} onChange={event => edit(tab, field.key, event.target.value)}><option value="">Choose an option</option>{field.options.map(option => <option value={option.value} key={option.value}>{option.label}</option>)}</select>
+              : field.multiline ? <textarea id={`${tab}-${field.key}`} maxLength={field.maxLength} rows={4} value={typeof values[tab][field.key] === 'string' ? values[tab][field.key] as string : ''} onChange={event => edit(tab, field.key, event.target.value)}/>
+              : <input id={`${tab}-${field.key}`} maxLength={field.maxLength} value={typeof values[tab][field.key] === 'string' ? values[tab][field.key] as string : ''} onChange={event => edit(tab, field.key, event.target.value)} autoComplete={field.key === 'name' ? 'name' : field.key === 'city' ? 'address-level2' : 'off'}/>}
           </div>)}
           <div className="editor-actions"><button type="button" className="secondary" onClick={() => setTab(tab === 'profile' ? 'identity' : 'profile')}>Previous</button>
           <button type="submit" disabled={saving || conflict || (!dirty && !pending.current)}>{saving ? 'Saving - ' : 'Save draft'}</button>
           <button type="button" className="secondary" onClick={() => setTab(tab === 'profile' ? 'questionnaire' : 'review')}>Next</button></div>
         </form></>
-      : tab === 'review' ? <><p className="eyebrow">DRAFT REVIEW</p><h2>Review your answers</h2><p>{filled} of 6 optional fields filled.</p>
-        {(['profile', 'questionnaire'] as const).map(section => <div key={section}><h3>{section === 'profile' ? 'Profile' : 'Questionnaire'}</h3><dl className="review-values">{draft.form.sections[section].map(field => <div key={field.key}><dt>{field.label}</dt><dd>{field.options?.find(option => option.value === values[section][field.key])?.label ?? (values[section][field.key] || 'Not provided')}</dd></div>)}</dl></div>)}
+      : tab === 'review' ? <><p className="eyebrow">DRAFT REVIEW</p><h2>Review your answers</h2><p>{local ? `Saved local required answers: ${draft.completion?.answered ?? 0} of ${draft.completion?.required ?? 0}. Portrait and official submission are separate.` : `${filled} of 6 optional fields filled.`}</p>
+        {(['profile', 'questionnaire'] as const).map(section => <div key={section}><h3>{section === 'profile' ? 'Profile' : 'Questionnaire'}</h3><dl className="review-values">{draft.form.sections[section].map(field => <div key={field.key}><dt>{field.label}</dt><dd>{field.options?.find(option => option.value === values[section][field.key])?.label ?? textValue(values[section][field.key])}</dd></div>)}</dl></div>)}
         <p className="muted">This is a saved draft. Official student submission and acknowledgment require an approved university form.</p>
         <button disabled={saving || conflict || (!dirty && !pending.current)} onClick={() => void save()}>Save draft</button>
         <h3>Saved revision history</h3>{history.revisions.length ? <ol className="revision-history">{history.revisions.map(row => <li key={row.revision}>Revision {row.revision} - {new Date(row.savedAt).toLocaleString()}</li>)}</ol> : <p>No saved revisions yet.</p>}</>

@@ -58,6 +58,7 @@ final class DevelopmentController
         DevelopmentSchema::assertReady(app('db')->connection('development')->getDatabase());
 
         return response()->json(['database' => ['connected' => true, 'studentRecords' => 0],
+            'localProfilesAvailable' => LocalProfileSchema::enabled(),
             'access' => 'restricted-development', 'institutionalWorkflows' => 'pending-integration']);
     }
 

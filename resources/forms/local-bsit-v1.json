@@ -1,0 +1,186 @@
+{
+  "version": "local-bsit-draft-v1",
+  "scope": "local-owner-testing-only",
+  "officialSubmissionAllowed": false,
+  "candidateVersion": "m2-student-config-v0.2",
+  "authorizationSha256": "9a15bded793763a6494afa9ce634bdd95202dafa69fe583d382f8b255f2465ac",
+  "fields": [
+    {
+      "key": "full_name",
+      "label": "Name",
+      "type": "text",
+      "section": "profile",
+      "required": true,
+      "when": "always",
+      "maxLength": 160
+    },
+    {
+      "key": "postal_address",
+      "label": "Address (barangay, municipality/city and province)",
+      "type": "multiline",
+      "section": "profile",
+      "required": true,
+      "when": "always",
+      "maxLength": 500
+    },
+    {
+      "key": "senior_high_attended",
+      "label": "Senior High School (attended)",
+      "type": "boolean",
+      "section": "profile",
+      "required": true,
+      "when": "always"
+    },
+    {
+      "key": "senior_high_school",
+      "label": "Senior High School",
+      "type": "text",
+      "section": "profile",
+      "required": true,
+      "when": "senior_high",
+      "maxLength": 200
+    },
+    {
+      "key": "senior_high_strand",
+      "label": "Strand",
+      "type": "text",
+      "section": "profile",
+      "required": true,
+      "when": "senior_high",
+      "maxLength": 120
+    },
+    {
+      "key": "tertiary_vocational_attended",
+      "label": "Tertiary/Vocational School (attended)",
+      "type": "boolean",
+      "section": "profile",
+      "required": true,
+      "when": "always"
+    },
+    {
+      "key": "tertiary_vocational_school",
+      "label": "Tertiary/Vocational School",
+      "type": "text",
+      "section": "profile",
+      "required": true,
+      "when": "tertiary_vocational",
+      "maxLength": 200
+    },
+    {
+      "key": "previous_course_program",
+      "label": "Course/Program",
+      "type": "text",
+      "section": "profile",
+      "required": true,
+      "when": "tertiary_vocational",
+      "maxLength": 200
+    },
+    {
+      "key": "last_school_pathway",
+      "label": "Which was your last school attended?",
+      "type": "enum",
+      "section": "profile",
+      "required": true,
+      "when": "both",
+      "options": [
+        {
+          "value": "senior_high",
+          "label": "senior high"
+        },
+        {
+          "value": "tertiary_vocational",
+          "label": "tertiary vocational"
+        }
+      ]
+    },
+    {
+      "key": "last_school_address",
+      "label": "Address of the last school attended",
+      "type": "multiline",
+      "section": "profile",
+      "required": true,
+      "when": "any",
+      "maxLength": 500
+    },
+    {
+      "key": "bsit_first_choice",
+      "label": "Is BSIT your first choice?",
+      "type": "boolean",
+      "section": "questionnaire",
+      "required": true,
+      "when": "always"
+    },
+    {
+      "key": "bsit_first_choice_reason",
+      "label": "Why?",
+      "type": "multiline",
+      "section": "questionnaire",
+      "required": true,
+      "when": "always",
+      "maxLength": 2000
+    },
+    {
+      "key": "bsit_motivation",
+      "label": "What motivates you to take BSIT program/course?",
+      "type": "multiline",
+      "section": "questionnaire",
+      "required": true,
+      "when": "always",
+      "maxLength": 2000
+    },
+    {
+      "key": "bsit_course_perception",
+      "label": "What is your perception on the course?",
+      "type": "multiline",
+      "section": "questionnaire",
+      "required": true,
+      "when": "always",
+      "maxLength": 2000
+    },
+    {
+      "key": "bsit_practitioner_perception",
+      "label": "What is your perception on IT practitioners (in terms of their behavior, attitude, skills, ability and outlook in life)?",
+      "type": "multiline",
+      "section": "questionnaire",
+      "required": true,
+      "when": "always",
+      "maxLength": 2000
+    },
+    {
+      "key": "bsit_course_background",
+      "label": "Do you have any background on the course and its graduates?",
+      "type": "multiline",
+      "section": "questionnaire",
+      "required": true,
+      "when": "always",
+      "maxLength": 2000
+    },
+    {
+      "key": "bsit_five_year_outlook",
+      "label": "How do you imagine yourself five years from now as an IT graduate?",
+      "type": "multiline",
+      "section": "questionnaire",
+      "required": true,
+      "when": "always",
+      "maxLength": 2000
+    },
+    {
+      "key": "talents",
+      "label": "Talent (singing, dancing, etc.):",
+      "type": "multiline",
+      "section": "questionnaire",
+      "required": false,
+      "when": "always",
+      "maxLength": 500
+    },
+    {
+      "key": "sports",
+      "label": "Sport (basketball, volleyball, etc.):",
+      "type": "multiline",
+      "section": "questionnaire",
+      "required": false,
+      "when": "always",
+      "maxLength": 500
+    }
+  ]
+}

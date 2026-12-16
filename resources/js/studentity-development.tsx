@@ -5,8 +5,10 @@ import { api, ApiError } from './development/api';
 import { ReviewerWorkspace } from './development/ReviewerWorkspace';
 
 type Account = { id: string; email: string; role: 'developer' | 'reviewer' };
-type Status = { database: { connected: boolean; studentRecords: number }; institutionalWorkflows: string };
+type Status = { database: { connected: boolean; studentRecords: number }; institutionalWorkflows: string; localProfilesAvailable?: boolean };
 function Workspace() {
+  const [draftMode, setDraftMode] = useState('reviewer');
+  const [draftBusy, setDraftBusy] = useState(false);
   const [account, setAccount] = useState<Account | null>(null);
   const [status, setStatus] = useState<Status | null>(null);
   const [loading, setLoading] = useState(true);
@@ -53,7 +55,11 @@ function Workspace() {
           if (e instanceof ApiError && e.status === 401) { setAccount(null); setStatus(null); }
           setError(e.message);
         }).finally(() => setBusy(false)); }}>Refresh connection</button>
-      </section><ReviewerWorkspace /></> : <div className="login-grid"><section className="intro"><p className="eyebrow">STUDENT PROFILING & DOCUMENT MANAGEMENT</p>
+      </section>{status?.localProfilesAvailable && <section className="card"><label htmlFor="draft-mode">Local workspace</label>
+        <select id="draft-mode" disabled={draftBusy} value={draftMode} onChange={event => setDraftMode(event.target.value)}>
+          <option value="reviewer">Existing reviewer draft</option><option value="local-profile">Local full profile and questionnaire</option>
+        </select><p className="muted">Only your own local testing data. Workspaces have separate histories. Finish or resolve a pending save before switching.</p></section>}
+      <ReviewerWorkspace key={draftMode} endpoint={draftMode === 'local-profile' ? '/api/v1/development/local-profile' : '/api/v1/development/workspace'} onUnsavedChange={setDraftBusy} /></> : <div className="login-grid"><section className="intro"><p className="eyebrow">STUDENT PROFILING & DOCUMENT MANAGEMENT</p>
         <h1>A connected foundation for student services.</h1><p>One place for identity, student profiles, requirements and university records.</p>
         <p className="muted">Development access is currently limited to approved project accounts.</p></section>
         <section className="card"><h2>Sign in to the workspace</h2><p className="muted">Use the development account provided by the project owner.</p>

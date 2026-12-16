@@ -1,6 +1,8 @@
 <?php
 
 use App\Infrastructure\Development\DevelopmentSchema;
+use App\Infrastructure\Development\LocalProfileDraftStore;
+use App\Infrastructure\Development\LocalProfileForm;
 use App\Infrastructure\Development\ReviewerDraftStore;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Str;
@@ -9,6 +11,10 @@ use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 // Exact local test fixture only; never connects to cloud or accepted M0 databases.
 require dirname(__DIR__, 2).'/vendor/autoload.php';
 $input = json_decode(stream_get_contents(STDIN), true, 16, JSON_THROW_ON_ERROR);
+$localProfile = ($input['mode'] ?? 'reviewer') === 'local-profile';
+if (! in_array($input['mode'] ?? 'reviewer', ['reviewer', 'local-profile'], true)) {
+    exit(2);
+}
 foreach (['accountId', 'requestId'] as $key) {
     if (! Str::isUuid($input[$key] ?? null)) {
         exit(2);
@@ -21,6 +27,7 @@ foreach (['APP_ENV' => 'testing', 'STUDENTITY_DEVELOPMENT' => 'true', 'DEVELOPME
 }
 $app = require dirname(__DIR__, 2).'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
+config(['development.local_profiles_enabled' => $localProfile]);
 $db = app('db')->connection('development')->getDatabase();
 DevelopmentSchema::assertReady($db);
 $actor = $db->selectCollection('development_accounts')->findOne(['_id' => $input['accountId'], 'email' => $input['accountId'].'@reviewer.invalid', 'enabled' => true]);
@@ -39,8 +46,9 @@ while (! is_file($dir.'/go')) {
     }usleep(10000);
 }
 try {
-    app(ReviewerDraftStore::class)->save($input['accountId'], 0, ['revision' => 0, 'requestId' => $input['requestId'], 'formVersion' => 'reviewer-draft-v1',
-        'profile' => ['name' => 'Concurrent reviewer fixture', 'city' => '', 'about' => ''], 'questionnaire' => ['preference' => '', 'goal' => '', 'note' => '']]);
+    $store = $localProfile ? app(LocalProfileDraftStore::class) : app(ReviewerDraftStore::class);
+    $data = $localProfile ? ['formVersion' => LocalProfileForm::VERSION, ...LocalProfileForm::blank()] : ['formVersion' => 'reviewer-draft-v1', 'profile' => ['name' => 'Concurrent reviewer fixture', 'city' => '', 'about' => ''], 'questionnaire' => ['preference' => '', 'goal' => '', 'note' => '']];
+    $store->save($input['accountId'], 0, ['revision' => 0, 'requestId' => $input['requestId']] + $data);
     echo '200';
 } catch (HttpExceptionInterface $e) {
     echo $e->getStatusCode();

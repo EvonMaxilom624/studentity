@@ -29,6 +29,7 @@ COPY config/ config/
 COPY database/ database/
 COPY public/.htaccess public/favicon.ico public/index.php public/robots.txt public/
 COPY resources/views/ resources/views/
+COPY resources/forms/ resources/forms/
 COPY routes/ routes/
 COPY docs/proposals/m2_student_configuration_candidate_v1.json docs/proposals/
 COPY --from=frontend /build/public/build/ public/build/

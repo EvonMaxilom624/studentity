@@ -25,6 +25,70 @@ login uses provisioned accounts, not public registration/email verification. Rea
 student onboarding and official certificates retain their security/authorization
 gates. No claim that restricted deployment alone completes M1 or later milestones.
 
+## Local full-profile draft slice verified (16 December 2026)
+
+Owner proceeded with authorized LOCAL solo testing. Existing M1 role/session/MFA
+code inspected and preserved; no student/admin/coordinator identity or authority
+granted. First functional slice connects19 field BSIT configuration to OWN local
+developer/reviewer drafts, not institutional student profiles. Actual role-account
+provisioning/mandatory first-sign-in password change/MFA remain NEXT M1 slice.
+Do not claim that full role provisioning or acknowledged submission is complete.
+
+Reuse checkpoint a71a8a7 extracts form rules/normalization/requirements and adapter
+hooks from existing ReviewerDraftForm/Controller/Store. Existing reviewer payload,
+form digest/history/schema/security protocol retained; optional completion metadata
+is additive. Local adapter reuses ciphertext binding,immutable revisions,idempotent
+request binding,stale409,account/session-epoch write fence and short majority/snapshot
+transaction. Account fence stays in development DB; encrypted local revisions use
+SAME Mongo Manager in separate local namespace for cross-database transaction.
+
+New local-only studentity_local_profiles(_test).profile_revisions:strict validator,
+unique(account_id,revision) and unique(account_id,request_id),no TTL/reset/seeds.
+Explicit development:local-profiles:init adds missing metadata only, rejects mismatch.
+Original four hosted development collections and accepted M0 catalogue unchanged.
+Frozen resources/forms/local-bsit-v1.json SHA checked by LocalProfileForm,19fields
+from candidatev0.2 and hashed owner-local approval. Strict booleans preserve No;
+conditional hidden values/unknown keys/invalid paths/types rejected. Single-school
+last path derived; both require own selection. Seven required questions incl Why?
+for either first choice,talents/sports optional,required counts11/14/14/17.
+Incomplete drafts may save; counts never imply portrait/identity/eligibility.
+
+GET/PUT /api/v1/development/local-profile,GET history and revisions/{revision}.
+Require local/testing environment,DEVELOPMENT_LOCAL_PROFILES=true,local rs0,
+loopback IP+Host,exact Origin,current authorized reviewer session and CSRF for PUT.
+Status advertises localProfilesAvailable only locally; UI selector appears then,
+uses separate histories and disables switching while dirty/saving/pending. No new
+UI route/demo application. Hosted mode flag stays false and full-form routes404.
+No local uploads,official submit,acknowledgments,roles or university approvals added.
+
+Focused combined69tests458assertions PASS,including two real-process races
+(original reviewer and cross-database local),revocation fence,scope/type/CSRF
+negatives,history/roundtrip,dependency security,M0MongoLiveIntegration,certificate
+transactions/mail/runtime-policy. TypeScript/all Vite107modules/PowerShell launcher
+syntax PASS. Composer audit first timed out at Packagist; normal retry ZERO advisory,
+no ignore-unreachable/bypass used. Read-only review no important findings. Browser
+UAT found derived last-school preselection when toggling to BOTH:cleared selection
+on that transition,rebuild and browser recheck PASS.
+
+Actual loopback browser using one disposable reviewer in isolated TEST DB:sign-in,
+local switch,conditional fields,explicit save,autosave,No+Why persistence after
+reload and history1-4 PASS;console errors empty. No owner answers changed. Test
+server stopped after PID/path verification; removed exact4 encrypted fixture rows
+after decrypting/checking account ownership,1fixture session,1fixture account.
+No persistent role/test-owner accounts provisioned or student data seeded.
+
+Owner use:from repository run .\scripts\start-local-workspace.ps1 -ProvisionReviewer
+(first time;hidden interactive password);subsequent runs omit switch. Script selects
+loopback rs0/local env,initializes metadata without seeds,builds Vite and serves
+127.0.0.1:8000;choose Local full profile and questionnaire. Existing account is never
+reset. Launcher creates only explicitly requested local REVIEWER,not role-test
+accounts. MongoDB rs0 must already be running. External email remains off.
+
+Docker/publication/hosted regression verification pending below. M3/M5,quarantine
+test/phpunit/external handoff notes preserved unstaged. No SRS/Blueprint/source
+approval edits. Rollback3bd637f preserves hosted four-collection data; local history
+is separate and remains retained,do not drop it when rolling back.
+
 ## Security-patched release live (16 December 2026)
 
 App9e86f63 pushed main and deployed specifically via Render

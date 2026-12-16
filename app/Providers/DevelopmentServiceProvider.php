@@ -7,6 +7,7 @@ use App\Infrastructure\Development\CreateDevelopmentAccount;
 use App\Infrastructure\Development\DevelopmentMailCheck;
 use App\Infrastructure\Development\DevelopmentMailTransport;
 use App\Infrastructure\Development\InitializeDevelopment;
+use App\Infrastructure\Development\InitializeLocalProfiles;
 use App\Infrastructure\Verification\LocalVerificationTarget;
 use App\Models\DevelopmentAccount;
 use Illuminate\Support\ServiceProvider;
@@ -58,7 +59,7 @@ final class DevelopmentServiceProvider extends ServiceProvider
         $this->app->make('mail.manager')->extend('development_resend', fn () => DevelopmentMailTransport::make());
         $this->loadRoutesFrom(base_path('routes/development.php'));
         if ($this->app->runningInConsole()) {
-            $this->commands([InitializeDevelopment::class, CreateDevelopmentAccount::class, DevelopmentMailCheck::class]);
+            $this->commands([InitializeDevelopment::class, CreateDevelopmentAccount::class, DevelopmentMailCheck::class, InitializeLocalProfiles::class]);
         }
     }
 }
