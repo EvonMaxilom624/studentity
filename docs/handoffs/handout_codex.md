@@ -25,6 +25,42 @@ login uses provisioned accounts, not public registration/email verification. Rea
 student onboarding and official certificates retain their security/authorization
 gates. No claim that restricted deployment alone completes M1 or later milestones.
 
+## Restricted local HTTPS email delivered (16 December 2026)
+
+Owner created Resend account and explicitly approved creation/storage of a persistent
+Studentity local mail check key with Sending access. Provider offered All domains
+only(no verified custom domain); application recipient remains fixed to
+projectstudentity@gmail.com. Key saved directly to ignored LOCAL .env; no key in
+chat/commands/Git/tracked content. Temporary loopback-only intake stopped after
+one successful write; no app/public endpoint added. Sender onboarding@resend.dev,
+name Studentity Local Testing; default DEVELOPMENT_MAIL_EXTERNAL_ENABLED=false.
+Render credentials/settings unchanged; hosted delivery/public registration CLOSED.
+
+First Laravel check failed before provider contact: PHP cURL60, no CA configured.
+Downloaded curl official Mozilla CA bundle and verified SHA256
+e356a5219f234da64b8589947e3a6f1ed9fc0906358c8d354d804bf3c0ff2f12.
+Configured curl.cainfo/openssl.cafile in C:/tools/php84/php.ini, backed up to
+C:/tools/php84/php.ini.before-studentity-ca-1797410513.bak. CA file at
+C:/tools/php84/cacert.pem. TLS verification remained enabled; unauthenticated HTTPS
+reachability200. A checksum decoding mistake stopped the first config attempt
+before modifying php.ini; corrected decode/hash match before configuring.
+
+Retried explicit local command development:mail-check --send with process-only
+opt-in after TLS repair:provider accepted. Resend Emails shows one fixed static
+message subject Studentity - restricted email delivery check, delivered to the sole
+allowed mailbox; email01a27e04-1e59-7c7b-8caa-5df9cc53db19. Provider delivered event
+verified; owner inbox/read confirmation not claimed. No additional send/retry loop.
+No verification codes,student records,files or credentials in email.
+
+After send .env default delivery=false confirmed, git check-ignore .env PASS,
+actual key absent from tracked-file content, focused mail5tests30assertions PASS
+(fake network in tests, no further real sends). No application code/schema changes;
+no Vite rebuild/deployment needed for this local setup and evidence-only update.
+M3/M5/external PrivateQuarantineLabTest/phpunit/handoff additions preserved unstaged.
+Next independent backend task: bounded dependency security patch review(49existing
+advisories previously recorded),then authorized local role/profile workflow slice.
+Institutional collection,calendar/privacy/template approvals remain PENDING.
+
 ## Restricted mail preparation release live (16 December 2026)
 
 b9b48e6 pushed main; exact committed Docker build PASS,manifest-list
