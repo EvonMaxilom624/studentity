@@ -25,6 +25,24 @@ login uses provisioned accounts, not public registration/email verification. Rea
 student onboarding and official certificates retain their security/authorization
 gates. No claim that restricted deployment alone completes M1 or later milestones.
 
+## Restricted mail preparation release live (16 December 2026)
+
+b9b48e6 pushed main; exact committed Docker build PASS,manifest-list
+ea03cf037d33609220bcfcc45cd6d7d7c5f56cc812146ed4d9713fd99086b5a7.
+Render explicit deploy dep-dch3cpek1f9s73950efg succeeded/live45.6seconds at
+https://studentity.onrender.com/. Live health200; anonymous workspace/form-preview401;
+public registrations404; new compiled frontend200 and limited-address wording verified.
+Browser before reload showed saved revision4; after reload sign-in required. No new
+hosted authenticated UAT claim, no writes, no account/password/bootstrap changes.
+
+Owner says Resend account still needs creation. Adapter installed, actual local
+inspection verified, external delivery DISABLED/unverified. Owner must create/sign
+into Resend and configure restricted key/authorized sender privately in LOCAL .env
+before single fixed-recipient check; do not request secrets in chat. No hosted mail
+activation under local-only authorization. Security advisory patch review remains
+next independent backend task (49baseline advisories/11packages; newResend0).
+M3/M5 work, external appendices and phpunit remain unstaged. No SRS/Blueprint edits.
+
 ## Local-only authorization and HTTPS mail preparation (16 December 2026)
 
 Read ../Documentations/Studentity_Student_Configuration_Approval.md version1.0
