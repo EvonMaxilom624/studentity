@@ -25,6 +25,34 @@ login uses provisioned accounts, not public registration/email verification. Rea
 student onboarding and official certificates retain their security/authorization
 gates. No claim that restricted deployment alone completes M1 or later milestones.
 
+## Local full-profile release published (16 December 2026)
+
+Commits a71a8a7(reuse),975df55(local feature),c1cf2a1(portable snapshot digest)
+pushed main. Render specific deploy dep-dch5d8mtlv9c7382d1ng succeeded/live39.8s
+at https://studentity.onrender.com/. Local full form remains DISABLED on Render.
+Hosted smoke PASS:health/root/newfrontend200,me/workspace anonymous401,
+local-profile and its history404,workspace PUT withoutCSRF419,registration404.
+No new hosted authenticated writes or login UAT claimed. Original reviewer data
+not modified. New full-form functionality is intentionally local-only.
+
+Exact committed Docker build PASS,manifest-list
+f0a5e1c6e8e8803d060f6f8ed2ac8c9ba4a1557fb1f3eb212eb616cf7cb4c102.
+Windows/Docker LocalProfileForm digest MATCH after canonical CRLF->LF hashing;
+no owner local profiles existed before this version fix. Docker production gate
+explicitly tested with local-profile flag true:still DENIED. Local feature tests
+rerun after digest fix7tests93assertions PASS;combined69tests458assertions earlier
+PASS,frontend rebuilt after UI fix,dependency audit retryZERO. No schema changes
+to hosted/accepted namespaces,no actual role accounts/portrait/submission added.
+
+Owner first local run: .\scripts\start-local-workspace.ps1 -ProvisionReviewer
+then http://127.0.0.1:8000,select Local full profile and questionnaire. Existing
+reviewer is never reset; enter new LOCAL password interactively only if needed.
+This is local own-account draft setup,not university-role provisioning. Next:
+secure local admin/coordinator/student test-account bootstrap with first-password
+change and existing M1 MFA/authority integration,then portrait/acknowledged-submit
+adapters. Institutional approvals remain pending; do not publish official forms.
+External M3/M5,phpunit/quarantine/handoff changes remain preserved unstaged.
+
 ## Local full-profile draft slice verified (16 December 2026)
 
 Owner proceeded with authorized LOCAL solo testing. Existing M1 role/session/MFA
