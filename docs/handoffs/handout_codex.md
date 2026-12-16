@@ -25,6 +25,43 @@ login uses provisioned accounts, not public registration/email verification. Rea
 student onboarding and official certificates retain their security/authorization
 gates. No claim that restricted deployment alone completes M1 or later milestones.
 
+## Dependency security patches verified locally (16 December 2026)
+
+Owner confirmed actual inbox receipt of the previous fixed-recipient check: local
+HTTPS mail verified end-to-end. Default sending remains off; no hosted key/email
+or public registration enabled. No additional real email sent for this task.
+
+Security audit baseline49advisories/11packages resolved with13 dependency updates,
+no package additions/removals or platform/security bypass. Laravel13.42.0->13.46.0
+(root floor^13.46); official Mongo integration5.12.0->5.12.2(exact bounded pin).
+Guzzle7.16.1->7.17.4,promises2.6.0->2.6.2,PSR7 2.13.3->2.13.7,
+Pint1.30.4->1.32.2,Commonmark2.10.7->2.10.9,Carbon3.15.1->3.15.2,
+Symfony foundation/kernel/routing7.4.23->7.4.24,mailer7.4.22->7.4.24,
+phpdotenv5.8.0->5.8.1. Resend1.21.0/PHP8.4/Mongo library/ext unchanged.
+Composer dry-run caught PSR7 floor conflict; resolved to Guzzle-required2.13.7.
+Explicit Symfony7.4.24 constraints avoided unrelated8.x major update. Scripts and
+plugins disabled during bounded Composer resolution; no forced/ignored requirements.
+
+Composer audit NOW ZERO ADVISORIES; platform requirements PASS; composer.json/lock
+valid(exact Mongo pin warning intentional). Two pre-existing test-helper PSR4
+warnings remain, not introduced here. Read-only review: no important findings.
+New DevelopmentDependencySecurityTest proves actual Mongo beforeQuery read/update
+authorization filters, rejected incrementEach expression/field-reference extras with
+unchanged fixture, and extreme numeric exponent rejection. Only isolated temporary
+reviewer fixtures, no seeds/accepted records/destructive DB commands.
+
+Focused combined run62tests365assertions PASS: dependency security,restricted
+access/session/CSRF/revocation,encrypted drafts/concurrency,readonly form rules,
+mail fake-network boundaries,M0MongoLiveIntegration,certificate-year transactions,
+synthetic runtime policy,hosted asset origin. TypeScript/all Vite107modules PASS.
+No giant full-suite or formalM1acceptance claim. Protected file hashes unchanged.
+Docker/push/Render verification pending below. Previous compatible appb9b48e6 is
+rollback checkpoint only; reverting lockfile reintroduces recorded baseline risks.
+No app/schema/role/field permission/secret changes. M3/M5,external quarantine test,
+phpunit and external handoff appendices preserved unstaged. Next: authorized LOCAL
+role/profile workflow slice under supplied solo-testing scope; institutional gates
+stay pending. Do not promote reviewer roles/drafts into real student authority.
+
 ## Restricted local HTTPS email delivered (16 December 2026)
 
 Owner created Resend account and explicitly approved creation/storage of a persistent
