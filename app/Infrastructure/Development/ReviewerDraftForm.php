@@ -25,6 +25,36 @@ final class ReviewerDraftForm
             ]];
     }
 
+    public static function rules(): array
+    {
+        return ['profile' => 'required|array:name,city,about', 'profile.name' => 'present|nullable|string|max:80',
+            'profile.city' => 'present|nullable|string|max:80', 'profile.about' => 'present|nullable|string|max:500',
+            'questionnaire' => 'required|array:preference,goal,note', 'questionnaire.preference' => 'present|nullable|in:reading,practice,discussion',
+            'questionnaire.goal' => 'present|nullable|string|max:500', 'questionnaire.note' => 'present|nullable|string|max:500'];
+    }
+
+    public static function normalize(array $data): array
+    {
+        foreach (self::blank() as $section => $fields) {
+            foreach ($fields as $key => $_) {
+                $data[$section][$key] = trim($data[$section][$key] ?? '');
+            }
+        }
+
+        return $data;
+    }
+
+    public static function requirements(array $data): array
+    {
+        return [
+            ['id' => 'identity', 'label' => 'Institutional identity', 'state' => 'unavailable'],
+            ['id' => 'profile', 'label' => 'Profile draft', 'state' => count(array_filter($data['profile'], static fn (string $value): bool => trim($value) !== '')) > 0 ? 'saved' : 'pending'],
+            ['id' => 'questionnaire', 'label' => 'Questionnaire draft', 'state' => count(array_filter($data['questionnaire'], static fn (string $value): bool => trim($value) !== '')) > 0 ? 'saved' : 'pending'],
+            ['id' => 'submission', 'label' => 'Official submission', 'state' => 'unavailable'],
+            ['id' => 'documents', 'label' => 'Document requirements', 'state' => 'unavailable'],
+        ];
+    }
+
     public static function digest(): string
     {
         return hash('sha256', json_encode(self::definition(), JSON_THROW_ON_ERROR));

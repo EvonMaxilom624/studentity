@@ -7,8 +7,18 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
-final class ReviewerDraftController
+class ReviewerDraftController
 {
+    protected function form(): string
+    {
+        return ReviewerDraftForm::class;
+    }
+
+    protected function store(ReviewerDraftStore $store): ReviewerDraftStore
+    {
+        return $store;
+    }
+
     private function closed(Request $request, array $keys): void
     {
         if (array_diff(array_keys($request->all()), [...$keys, '_token'])) {
@@ -18,6 +28,7 @@ final class ReviewerDraftController
 
     public function load(Request $request, ReviewerDraftStore $store)
     {
+        $store = $this->store($store);
         $this->closed($request, []);
 
         return $this->safe(fn () => $this->contextual($request, $store->load((string) $request->user('development')->getAuthIdentifier())));
@@ -25,6 +36,7 @@ final class ReviewerDraftController
 
     public function history(Request $request, ReviewerDraftStore $store)
     {
+        $store = $this->store($store);
         $this->closed($request, []);
 
         return $this->safe(fn () => $store->history((string) $request->user('development')->getAuthIdentifier()));
@@ -32,6 +44,7 @@ final class ReviewerDraftController
 
     public function revision(Request $request, ReviewerDraftStore $store, string $revision)
     {
+        $store = $this->store($store);
         $this->closed($request, []);
         abort_unless(ctype_digit($revision) && strlen($revision) < 11 && (int) $revision > 0, 404);
 
@@ -40,16 +53,14 @@ final class ReviewerDraftController
 
     public function save(Request $request, ReviewerDraftStore $store)
     {
+        $store = $this->store($store);
+        $form = $this->form();
         $this->closed($request, ['revision', 'formVersion', 'requestId', 'workspaceContext', 'profile', 'questionnaire']);
         $data = $request->validate([
             'workspaceContext' => 'required|string|max:4096',
             'revision' => 'required|integer|min:0|max:2147483646', 'requestId' => 'required|uuid',
-            'formVersion' => 'required|in:'.ReviewerDraftForm::VERSION,
-            'profile' => 'required|array:name,city,about', 'profile.name' => 'present|nullable|string|max:80',
-            'profile.city' => 'present|nullable|string|max:80', 'profile.about' => 'present|nullable|string|max:500',
-            'questionnaire' => 'required|array:preference,goal,note', 'questionnaire.preference' => 'present|nullable|in:reading,practice,discussion',
-            'questionnaire.goal' => 'present|nullable|string|max:500', 'questionnaire.note' => 'present|nullable|string|max:500',
-        ]);
+            'formVersion' => 'required|in:'.$form::VERSION,
+        ] + $form::rules());
         try {
             $context = json_decode(Crypt::decryptString($data['workspaceContext']), true, 8, JSON_THROW_ON_ERROR);
         } catch (\Throwable) {
@@ -57,23 +68,20 @@ final class ReviewerDraftController
         }
         abort_unless(($context['account'] ?? null) === (string) $request->user('development')->getAuthIdentifier()
             && ($context['epoch'] ?? null) === $request->session()->get('development.session_epoch')
-            && ($context['formVersion'] ?? null) === ReviewerDraftForm::VERSION, 409, 'Workspace context changed. Reload your workspace.');
+            && ($context['formVersion'] ?? null) === $form::VERSION, 409, 'Workspace context changed. Reload your workspace.');
         $data['revision'] = (int) $data['revision'];
-        foreach (['profile', 'questionnaire'] as $section) {
-            foreach (ReviewerDraftForm::blank()[$section] as $field => $_) {
-                $data[$section][$field] = trim($data[$section][$field] ?? '');
-            }
-        }
+        $data = $form::normalize($data);
 
         return $this->safe(fn () => $this->contextual($request, $store->save((string) $request->user('development')->getAuthIdentifier(), (int) $request->session()->get('development.session_epoch'), $data)));
     }
 
     private function contextual(Request $request, array $workspace): array
     {
+        $form = $this->form();
         $workspace['workspaceContext'] = Crypt::encryptString(json_encode([
             'account' => (string) $request->user('development')->getAuthIdentifier(),
             'epoch' => $request->session()->get('development.session_epoch'),
-            'formVersion' => ReviewerDraftForm::VERSION,
+            'formVersion' => $form::VERSION,
         ], JSON_THROW_ON_ERROR));
 
         return $workspace;
