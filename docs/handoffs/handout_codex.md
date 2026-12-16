@@ -25,6 +25,22 @@ login uses provisioned accounts, not public registration/email verification. Rea
 student onboarding and official certificates retain their security/authorization
 gates. No claim that restricted deployment alone completes M1 or later milestones.
 
+## Student form preview deployed (16 December 2026)
+
+Commit4fd25be pushed main and deployed explicitly to Render:
+dep-dcgu8oo473hc73chppn0, Deploy succeeded|Live,64seconds. Exact committed
+Docker snapshot built locally (untracked external work excluded), manifest-list
+b53824448d0b21270b38cfd05946ff144338129d8a332183d8eb1cff7cfd7813.
+Live smoke:/up200,root200,form-preview/workspace anonymous401,official annual
+profiles404. Protected UserKind/M0 hashes unchanged. No schema or live data writes.
+
+Before reload existing browser showed SAVED revision4 (owner later edits preserved;
+prior UAT revision2 is historical). Reload requires owner sign-in again; authenticated
+hosted preview UAT NOT YET verified. Do not reset credentials/bootstrap secrets.
+After sign-in inspect Form preview scenarios and existing draft/history without
+changing owner answers. Local22tests255assertions,TypeScript/all Vite entries and
+Docker PASS. M3/M5 working changes remain unstaged; no institutional approval inferred.
+
 ## Read-only student form preview implemented (16 December 2026)
 
 Owner proceeded with the next configuration slice. Authenticated GET development/
