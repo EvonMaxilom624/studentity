@@ -40,3 +40,7 @@ public/hot
 
 !docker/
 !docker/start.sh
+
+!docs/
+!docs/proposals/
+!docs/proposals/m2_student_configuration_candidate_v1.json

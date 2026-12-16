@@ -25,6 +25,26 @@ login uses provisioned accounts, not public registration/email verification. Rea
 student onboarding and official certificates retain their security/authorization
 gates. No claim that restricted deployment alone completes M1 or later milestones.
 
+## Read-only student form preview implemented (16 December 2026)
+
+Owner proceeded with the next configuration slice. Authenticated GET development/
+form-preview exposes only sanitized candidate metadata and four named school-history
+scenarios. New Form preview tab lists19 prompts, proposed required/optional limits,
+conditional applicability and pending approval gates. Last-school address follows
+the owner clarification: derive single pathway, require choice when both attended.
+No student answer controls/persistence, no activation, imports or schema changes;
+existing six-field reviewer drafts and official collection boundaries unchanged.
+
+Unknown queries/bodies, unsupported conditions/validation keys and activation changes
+fail closed. API uses current enabled reviewer/developer session, no source paths.
+Docker includes only the exact inactive JSON proposal needed by this reader.
+Focused real-Mongo access/draft/preview plus unit rules:22 tests/255 assertions PASS.
+TypeScript and all configured Vite entries PASS(107modules). Read-only code review
+found ignored unknown configuration rules; fixed with mutation regressions.
+No full-suite acceptance claim. Publication/Docker/live smoke pending this commit.
+Rollback to1166ad3 or199b3d8 preserves existing four-collection draft history.
+M3/M5 working files, external handoff appendices and phpunit changes preserved.
+
 ## Student configuration proposal prepared (16 December 2026)
 
 Owner requested reconciliation of source profiling form/SRS into a concrete

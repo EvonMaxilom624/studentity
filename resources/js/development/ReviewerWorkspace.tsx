@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { api, ApiError } from './api';
+import { StudentFormPreview } from './StudentFormPreview';
 
 type Section = 'profile' | 'questionnaire';
 type Values = Record<Section, Record<string, string>>;
@@ -17,7 +18,7 @@ export function ReviewerWorkspace() {
   const [values, setValues] = useState<Values | null>(null);
   const [identity, setIdentity] = useState<Identity | null>(null);
   const [history, setHistory] = useState<History>({ revisions: [] });
-  const [tab, setTab] = useState<'identity' | Section | 'review' | 'requirements'>('identity');
+  const [tab, setTab] = useState<'identity' | Section | 'review' | 'requirements' | 'form-preview'>('identity');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -83,13 +84,13 @@ export function ReviewerWorkspace() {
   const filled = Object.values(values.profile).concat(Object.values(values.questionnaire)).filter(value => value.trim() !== '').length;
   return <>
     <nav className="workspace-tabs" aria-label="Workspace sections">{([
-      ['identity', 'Identity'], ['profile', 'My profile'], ['questionnaire', 'Questionnaire'], ['review', 'Review draft'], ['requirements', 'Checklist'],
+      ['identity', 'Identity'], ['profile', 'My profile'], ['questionnaire', 'Questionnaire'], ['review', 'Review draft'], ['requirements', 'Checklist'], ['form-preview', 'Form preview'],
     ] as const).map(([key, label]) => <button className={tab === key ? '' : 'secondary'} key={key} aria-pressed={tab === key} onClick={() => setTab(key)}>{label}</button>)}</nav>
     <div className="save-state" role="status" aria-live="polite">{saving ? 'Saving draft...' : paused ? 'Saving paused - your edits are kept on this page.' : dirty ? 'Unsaved changes - autosave shortly' : draft.savedAt ? `Saved draft - revision ${draft.revision} - ${new Date(draft.savedAt).toLocaleString()}` : 'No saved draft yet'}</div>
     {error && <div className="error" role="alert"><p>{error}</p>{conflict ? <button disabled={saving} onClick={() => void load()}>Load latest saved version</button> : <button disabled={saving} onClick={() => void save()}>Retry pending save</button>}
       {conflict && <p>Loading replaces your unsaved edits with the saved version.</p>}</div>}
     <section className="card editor-card">
-      {tab === 'identity' ? <><p className="eyebrow">YOUR ACCOUNT</p><h2>Identity and access</h2>
+      {tab === 'form-preview' ? <StudentFormPreview/> : tab === 'identity' ? <><p className="eyebrow">YOUR ACCOUNT</p><h2>Identity and access</h2>
         <dl className="identity-facts"><div><dt>Email</dt><dd>{identity?.email}</dd></div><div><dt>Account role</dt><dd>{identity?.accountRole}</dd></div>
           <div><dt>Email verification</dt><dd>Not recorded</dd></div><div><dt>Academic identity</dt><dd>Not verified</dd></div></dl>
         <p className="muted">Your reviewer account can save its own drafts. University identity review and public registration are not open yet.</p>
