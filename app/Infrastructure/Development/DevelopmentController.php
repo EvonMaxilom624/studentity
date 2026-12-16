@@ -41,6 +41,18 @@ final class DevelopmentController
         return response()->json(['user' => ['id' => (string) $user->getAuthIdentifier(), 'email' => $user->email, 'role' => $user->role]]);
     }
 
+    public function identity()
+    {
+        $user = Auth::guard('development')->user();
+
+        return response()->json(['identity' => [
+            'accountId' => (string) $user->getAuthIdentifier(), 'email' => $user->email,
+            'accountRole' => $user->role, 'accountStatus' => 'active',
+            'emailVerification' => 'not_recorded', 'academicVerification' => 'not_verified',
+            'systemId' => null, 'publicRegistration' => 'unavailable',
+        ]]);
+    }
+
     public function status()
     {
         DevelopmentSchema::assertReady(app('db')->connection('development')->getDatabase());

@@ -1,26 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './development/workspace.css';
+import { api, ApiError } from './development/api';
+import { ReviewerWorkspace } from './development/ReviewerWorkspace';
 
 type Account = { id: string; email: string; role: 'developer' | 'reviewer' };
 type Status = { database: { connected: boolean; studentRecords: number }; institutionalWorkflows: string };
-class ApiError extends Error { constructor(public status: number, message: string) { super(message); } }
-async function api<T>(path: string, method = 'GET', data?: Record<string, string>): Promise<T> {
-  const csrf = document.cookie.split('; ').find(c => c.startsWith('XSRF-TOKEN='))?.slice(11);
-  const response = await fetch(path, { method, credentials: 'same-origin', headers: {
-    Accept: 'application/json', ...(data ? { 'Content-Type': 'application/json' } : {}),
-    ...(csrf ? { 'X-XSRF-TOKEN': decodeURIComponent(csrf) } : {}),
-  }, body: data ? JSON.stringify(data) : undefined });
-  if (!response.ok) {
-    const message = response.status === 401 ? 'Sign in with an authorized development account.'
-      : response.status === 419 ? 'Your session expired. Refresh and try again.'
-      : response.status === 429 ? 'Too many attempts. Wait one minute before trying again.'
-      : response.status === 503 ? 'The development database is not ready. Please contact the project owner.'
-      : 'The request could not be completed. Please try again.';
-    throw new ApiError(response.status, message);
-  }
-  return response.status === 204 ? undefined as T : response.json() as Promise<T>;
-}
 function Workspace() {
   const [account, setAccount] = useState<Account | null>(null);
   const [status, setStatus] = useState<Status | null>(null);
@@ -63,12 +48,12 @@ function Workspace() {
         <h2>Your development workspace is ready</h2><p>This environment is restricted to authorized developers and reviewers.</p>
         <div className="facts"><div><strong>{status?.database.studentRecords ?? '—'}</strong><span>Student records</span></div>
         <div><strong>Private</strong><span>Account access</span></div><div><strong>In progress</strong><span>Identity and profiling integration</span></div></div>
-        <p className="muted">The database starts empty. Student onboarding, profiling, documents and certificates will appear as their secure workflows are connected.</p>
+        <p className="muted">Your identity view, private profile and questionnaire drafts are connected. Official student workflows remain subject to their approval requirements.</p>
         <button disabled={busy} onClick={() => { setBusy(true); setError(''); void refresh().catch(e => {
           if (e instanceof ApiError && e.status === 401) { setAccount(null); setStatus(null); }
           setError(e.message);
         }).finally(() => setBusy(false)); }}>Refresh connection</button>
-      </section></> : <div className="login-grid"><section className="intro"><p className="eyebrow">STUDENT PROFILING & DOCUMENT MANAGEMENT</p>
+      </section><ReviewerWorkspace /></> : <div className="login-grid"><section className="intro"><p className="eyebrow">STUDENT PROFILING & DOCUMENT MANAGEMENT</p>
         <h1>A connected foundation for student services.</h1><p>One place for identity, student profiles, requirements and university records.</p>
         <p className="muted">Development access is currently limited to approved project accounts.</p></section>
         <section className="card"><h2>Sign in to the workspace</h2><p className="muted">Use the development account provided by the project owner.</p>

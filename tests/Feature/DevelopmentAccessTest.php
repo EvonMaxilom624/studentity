@@ -3,73 +3,14 @@
 namespace Tests\Feature;
 
 use App\Infrastructure\Development\DevelopmentSchema;
-use App\Models\DevelopmentAccount;
-use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
-use Illuminate\Support\Env;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 use MongoDB\Database;
+use Tests\Support\DevelopmentBrowser;
 use Tests\TestCase;
 
 /** Real local MongoDB; temporary authorized reviewer account, never student data. */
 final class DevelopmentAccessTest extends TestCase
 {
-    private array $previous = [];
-
-    private array $sessions = [];
-
-    private string $accountId;
-
-    private $database;
-
-    protected function setUp(): void
-    {
-        $env = Env::getRepository();
-        foreach (['STUDENTITY_DEVELOPMENT' => 'true', 'DEVELOPMENT_DATABASE' => 'studentity_development_test',
-            'STUDENTITY_SYNTHETIC_M1' => 'false', 'STUDENTITY_STUDENT_DEMO' => 'false'] as $key => $value) {
-            $this->previous[$key] = $env->get($key);
-            $env->set($key, $value);
-        }
-        parent::setUp();
-        $this->app->bind(PreventRequestForgery::class, fn ($app) => new class($app, $app['encrypter']) extends PreventRequestForgery
-        {
-            protected function runningUnitTests()
-            {
-                return false;
-            }
-        });
-        $this->database = app('db')->connection('development')->getDatabase();
-        DevelopmentSchema::initialize($this->database);
-        $this->accountId = (string) Str::uuid();
-        config(['development.throttle_namespace' => $this->accountId]);
-        DevelopmentAccount::forceCreate(['_id' => $this->accountId, 'email' => $this->accountId.'@reviewer.invalid',
-            'password' => Hash::make('Authorized-reviewer-test-password!'), 'role' => 'reviewer', 'enabled' => true]);
-        $this->withCredentials();
-    }
-
-    private function callBrowser(string $method, string $url, array $data = [])
-    {
-        $response = $this->json($method, $url, $data);
-        foreach ($response->headers->getCookies() as $cookie) {
-            $this->withUnencryptedCookie($cookie->getName(), $cookie->getValue());
-        }
-        $this->sessions[] = app('session')->driver()->getId();
-
-        return $response;
-    }
-
-    private function token(): string
-    {
-        $this->callBrowser('GET', '/sanctum/csrf-cookie')->assertNoContent();
-
-        return app('session')->driver()->token();
-    }
-
-    private function login(): void
-    {
-        $this->callBrowser('POST', '/api/v1/development/login', ['email' => $this->accountId.'@reviewer.invalid',
-            'password' => 'Authorized-reviewer-test-password!', '_token' => $this->token()])->assertOk();
-    }
+    use DevelopmentBrowser;
 
     public function test_anonymous_access_and_legacy_business_surfaces_are_denied(): void
     {
@@ -152,23 +93,17 @@ final class DevelopmentAccessTest extends TestCase
         $this->callBrowser('GET', '/api/v1/development/me')->assertUnauthorized();
     }
 
-    protected function tearDown(): void
+    public function test_identity_reports_only_server_owned_development_facts(): void
     {
-        try {
-            if ($this->database && isset($this->accountId)) {
-                $this->database->selectCollection('development_accounts')->deleteOne(['_id' => $this->accountId]);
-                $this->database->selectCollection('development_sessions')->deleteMany(['_id' => ['$in' => array_values(array_unique($this->sessions))]]);
-                $this->database->selectCollection('development_login_limits')->deleteOne(['_id' => $this->accountId.':'.hash('sha256', '127.0.0.1')]);
-            }
-        } finally {
-            parent::tearDown();
-            foreach ($this->previous as $key => $value) {
-                if ($value === null) {
-                    Env::getRepository()->clear($key);
-                } else {
-                    Env::getRepository()->set($key, $value);
-                }
-            }
-        }
+        $this->callBrowser('GET', '/api/v1/development/identity')->assertUnauthorized();
+        $this->login();
+        $this->callBrowser('GET', '/api/v1/development/identity')->assertOk()
+            ->assertJsonPath('identity.accountId', $this->accountId)
+            ->assertJsonPath('identity.accountRole', 'reviewer')
+            ->assertJsonPath('identity.academicVerification', 'not_verified')
+            ->assertJsonPath('identity.emailVerification', 'not_recorded')
+            ->assertJsonPath('identity.systemId', null)
+            ->assertJsonMissingPath('identity.password');
+        $this->callBrowser('PATCH', '/api/v1/development/identity', ['academicVerification' => 'verified', '_token' => $this->token()])->assertStatus(405);
     }
 }

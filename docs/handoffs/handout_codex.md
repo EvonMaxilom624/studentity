@@ -25,6 +25,49 @@ login uses provisioned accounts, not public registration/email verification. Rea
 student onboarding and official certificates retain their security/authorization
 gates. No claim that restricted deployment alone completes M1 or later milestones.
 
+## Connected reviewer draft workflow (16 December 2026)
+
+Owner approved LIMITED REVIEWER-OWNED draft fields: name/city/about and learning
+preference/goal/note. Keep official student submission CLOSED. SRS FR-PRO-001 and
+FR-FRM-001 still require institutional catalogue/form approval; email delivery
+pending. This implements real Atlas-backed reviewer drafts, not official student
+identity/profile acceptance, public registration or university authority.
+
+Primary adds authenticated GET identity, GET/PUT workspace, GET workspace/history
+(last20 revision metadata) and GET workspace/revisions/{revision}, all under
+/api/v1/development. Identity reports server-owned account role, unrecorded email
+verification and unverified academic identity. Client cannot set role/SystemID,
+verified identity, actor or submission state. Reads/saves/history use current actor.
+Workspace context cryptographically binds original account/session epoch/form;
+stale tabs cannot save A's private answers into B after shared-browser login switch.
+
+New development_profile_revisions only, in isolated studentity_development; no
+accepted62 collection/schema or institutional records changed. Explicit startup
+adds validator + unique(account_id,revision), unique(account_id,request_id). No TTL,
+drops, metadata repair or seeds. Each encrypted immutable revision includes actor,
+request, form digest and timestamp. Short majority/snapshot transaction fences
+account vs logout/disable, checks revision and request-content binding, then inserts.
+Exact retry returns original revision, altered retry/stale write409; corruption503.
+UI: own identity, profile/questionnaire steps, autosave, explicit save/retry, final
+review, revision history, separate pending/unavailable checklist. Only actual saved
+values update checklist; optional fields have no official eligibility percentage.
+
+Focused tests46/234 assertions passed with actual local rs0, including two real
+worker processes racing for initial revision ([200,409]), encrypted round-trip,
+history, stale/idempotent saves, CSRF/unknown fields, cross-account isolation,
+revocation fence, ciphertext/digest corruption and account-switch context canary.
+TypeScript and four-entry Vite passed(106 modules). Code review found stale-tab P1,
+fixed and re-reviewed; no remaining important findings. Early test-helper naming
+collision caused recursive cleanup, stopped only owned test process and fixed alias;
+final suite passed. Protected UserKind/M0 live-test hashes unchanged.
+
+Rollback checkpoint199b3d8 contains compatible metadata with previous UI. After new
+collection creation do NOT roll back to fa0ce24 (it rejects unknown collections).
+Deploy199b3d8 to hide new workflows while retaining accounts/sessions/revisions;
+no deletion or reset required. Docker build will use exact committed git archive,
+excluding external uncommitted M3/M5 and phpunit edits. Their handoff additions and
+files remain byte-preserved/unstaged. Deployment and live evidence pending below.
+
 ## Bootstrap cleanup completed (16 December 2026)
 
 Owner confirmed removal of DEVELOPMENT_BOOTSTRAP_EMAIL and
