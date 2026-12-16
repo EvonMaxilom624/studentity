@@ -25,6 +25,28 @@ login uses provisioned accounts, not public registration/email verification. Rea
 student onboarding and official certificates retain their security/authorization
 gates. No claim that restricted deployment alone completes M1 or later milestones.
 
+## Security-patched release live (16 December 2026)
+
+App9e86f63 pushed main and deployed specifically via Render
+dep-dch51p8473hc7388r4t0:Deploy succeeded|Live39.6seconds. Stable URL
+https://studentity.onrender.com/. Exact committed Docker snapshot PASS; manifest-list
+58deae2996be17fa11697122ee90b9d0d3e14ce62f737b65e420ddfd0b20b942.
+Container inspection confirms Laravel13.46.0,Mongo integration5.12.2,PHP8.4.28
+and no .env. Real app startup/Atlas schema readiness passed hosted health checks.
+
+Hosted smoke PASS:GET /up/root/frontend200;me/workspace/form-preview anonymous401;
+PUT workspace withoutCSRF419;public registrations404. No authenticated hosted write
+or fresh login UAT claimed; protected login/draft/concurrency/security tests ran
+locally on real isolated MongoDB. Combined62tests365assertions,TypeScript,Vite,
+platform and Composer audit ZERO advisories retained. No formalM1acceptance claim.
+Mail remains local-only,fixed-recipient;default external sending false,no additional
+real messages or hosted key changes. Institutional collection still closed.
+
+External M3/M5 work,quarantine test,phpunit and handoff appendices remain preserved
+unstaged. Next implementable product slice is authorized LOCAL solo-test role and
+profile/questionnaire workflow integration; do not infer hosted institutional roles
+or collection permission from local testing authorization.
+
 ## Dependency security patches verified locally (16 December 2026)
 
 Owner confirmed actual inbox receipt of the previous fixed-recipient check: local
