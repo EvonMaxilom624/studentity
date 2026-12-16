@@ -4,6 +4,8 @@ namespace App\Providers;
 
 use App\Infrastructure\Database\MongoTransport;
 use App\Infrastructure\Development\CreateDevelopmentAccount;
+use App\Infrastructure\Development\DevelopmentMailCheck;
+use App\Infrastructure\Development\DevelopmentMailTransport;
 use App\Infrastructure\Development\InitializeDevelopment;
 use App\Infrastructure\Verification\LocalVerificationTarget;
 use App\Models\DevelopmentAccount;
@@ -53,9 +55,10 @@ final class DevelopmentServiceProvider extends ServiceProvider
         if (config('development.enabled') !== true) {
             return;
         }
+        $this->app->make('mail.manager')->extend('development_resend', fn () => DevelopmentMailTransport::make());
         $this->loadRoutesFrom(base_path('routes/development.php'));
         if ($this->app->runningInConsole()) {
-            $this->commands([InitializeDevelopment::class, CreateDevelopmentAccount::class]);
+            $this->commands([InitializeDevelopment::class, CreateDevelopmentAccount::class, DevelopmentMailCheck::class]);
         }
     }
 }

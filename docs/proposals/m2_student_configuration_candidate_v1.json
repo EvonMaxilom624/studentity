@@ -1,5 +1,5 @@
 {
-  "candidate_version": "m2-student-config-v0.1",
+  "candidate_version": "m2-student-config-v0.2",
   "prepared_on": "2026-12-16",
   "status": "proposal_pending_content_and_privacy_review",
   "runtime_activation": false,
@@ -22,6 +22,10 @@
     "physical_model": {
       "path": "C:\\Users\\Evon\\Downloads\\Profiling\\studentity\\database\\mongodb\\collection_catalogue.json",
       "sha256": "2fb572b70b6ed1ef2f4bcb94f07e3a79d7b76706a13cc02e02408c79afc32709"
+    },
+    "owner_local_testing": {
+      "path": "C:\\Users\\Evon\\Downloads\\Profiling\\Documentations\\Studentity_Student_Configuration_Approval.md",
+      "sha256": "9a15bded793763a6494afa9ce634bdd95202dafa69fe583d382f8b255f2465ac"
     }
   },
   "source_form_observation": {
@@ -105,7 +109,7 @@
         "question_key": "initial_bsit_postal_address",
         "field_key": "postal_address",
         "question_order": 2,
-        "prompt": "Address",
+        "prompt": "Address (barangay, municipality/city and province)",
         "proposed_is_required": true,
         "conditional_rules": {},
         "source": {
@@ -571,7 +575,7 @@
     },
     {
       "field_key": "postal_address",
-      "label": "Address",
+      "label": "Address (barangay, municipality/city and province)",
       "layer": "core",
       "collection_rule": "not_collected",
       "proposed_collection_rule": "mandatory",
@@ -602,7 +606,9 @@
       ],
       "included_in_required_completion": true,
       "approval_status": "pending",
-      "notes": []
+      "notes": [
+        "Owner local-testing refinement: barangay, municipality/city and province only; no street address or house number required. Institutional approval pending."
+      ]
     },
     {
       "field_key": "senior_high_attended",
@@ -1615,6 +1621,21 @@
       "decision": "The last school attended, whichever pathway it belongs to.",
       "scope": "technical configuration candidate only; not university approval",
       "implementation_rule": "Derive last pathway if exactly one attended; require one of the attended pathways if both attended. Address refers only to that school."
+    },
+    {
+      "id": "owner-local-testing-2026-12-16",
+      "source": "owner_local_testing",
+      "scope": "Local solo testing only; no hosted institutional roles or student collection.",
+      "decision": "Proposed fields technically approved with limited address; Why? required for Yes and No; institutional notice/calendar/retention/content/privacy approvals pending."
     }
-  ]
+  ],
+  "owner_local_testing": {
+    "status": "technical_approval_only",
+    "location": "local_computer_only",
+    "institutional_approval": "pending",
+    "hosted_student_collection_allowed": false,
+    "review_date": "2027-01-31",
+    "external_test_recipient": "projectstudentity@gmail.com",
+    "mail_provider_configuration": "pending"
+  }
 }

@@ -181,3 +181,23 @@ Validated JSON/CSV structure, stable field/question keys, conditional references
 classification labels, default-deny flags and source hashes. No application code, SRS,
 Blueprint, migrations, MongoDB data or Render configuration changed. No full test/build run
 is needed for this inactive documentation/configuration proposal.
+
+## Owner local-testing authorization checked (16 December 2026)
+
+Read `../Documentations/Studentity_Student_Configuration_Approval.md` version 1.0
+completely. Its status is under review, institutional approval pending. It authorizes
+local solo testing only; it supersedes the previously proposed participant pilot.
+It does not authorize hosted student collection, hosted institutional roles, official
+calendar records, branding, certificates or a final privacy notice. Existing restricted
+hosted reviewer drafts remain separate and preserved.
+
+Candidate metadata is now `m2-student-config-v0.2`; source approval hash recorded.
+Owner technically approves proposed fields for local testing, including required
+Why? for either first-choice answer, optional talents/sports, conditional schools,
+and address limited to barangay, municipality/city and province. No street address
+or house number is required. All institutional activation flags remain false.
+
+Local test mail may be inspected without delivery. After provider configuration,
+external checks may target only `projectstudentity@gmail.com`. No messages may be
+sent to illustrative `.test` accounts or other recipients. The console check does
+not create accounts or modify credentials. Sender/provider credentials remain pending.

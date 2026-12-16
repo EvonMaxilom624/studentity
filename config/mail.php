@@ -61,6 +61,10 @@ return [
             // ],
         ],
 
+        'development_resend' => [
+            'transport' => 'development_resend',
+        ],
+
         'resend' => [
             'transport' => 'resend',
         ],

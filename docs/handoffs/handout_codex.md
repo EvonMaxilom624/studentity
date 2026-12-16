@@ -25,6 +25,49 @@ login uses provisioned accounts, not public registration/email verification. Rea
 student onboarding and official certificates retain their security/authorization
 gates. No claim that restricted deployment alone completes M1 or later milestones.
 
+## Local-only authorization and HTTPS mail preparation (16 December 2026)
+
+Read ../Documentations/Studentity_Student_Configuration_Approval.md version1.0
+completely; original preserved and SHA256 recorded in candidate. LOCAL SOLO TESTING
+only, institutional approval PENDING, no hosted institutional roles/student intake.
+No final notice/calendar/retention/branding approval supplied. Owner approves proposed
+fields technically for local testing, address barangay/city-municipality/province only,
+Why? required for both Yes/No. Candidatev0.2/CSV/review/readonlyUI reconciled; all
+official collection/import/activation flags remain false. Existing reviewer data intact.
+
+Added Laravel Resend HTTPS adapter via resend/resend-php1.21.0 only dependency delta;
+no existing package versions changed. Pin api.resend.com, TLS verify,10s request/5s
+connect timeout,no redirects,ignore SDK RESEND_BASE_URL. Console development:mail-check
+uses Laravel array transport by default: actual local static-message inspection PASS,
+no network. --send requires local/testing environment,development enabled,
+DEVELOPMENT_MAIL_EXTERNAL_ENABLED=true,RESEND_API_KEY and provider-authorized
+MAIL_FROM_ADDRESS; fixed projectstudentity@gmail.com recipient,no .test mapping,
+no arbitrary answers/files/tokens,global mail default unchanged. Production command
+denies even with opt-in/key. Generic failures,no fallback/logging secrets/no retry;
+provider acceptance is not inbox receipt. Delivery NOT enabled or verified.
+
+Focused mail/reviewer suites27tests285assertions PASS. Normal-environment baseline
+M0MongoLiveIntegration/certificate/runtime-policy/asset32tests69assertions PASS.
+One earlier baseline invocation inherited local-command opt-in variables and failed
+asset mode(503)/skipped3; corrected fresh environment rerun all32 PASS, no app fix.
+TypeScript/all Vite107modules/platform requirements PASS. Read-only code review:
+no important findings. No full-suite/formal M1 acceptance claim.
+
+Composer audit reports49advisories/11 EXISTING packages; new Resend0. High entries:
+Laravel GHSA-c25c-x5r7-2v5m, Mongo GHSA-frcv-644h-pf97/GHSA-cjcc-3f9w-489v/
+GHSA-jpcp-9c7v-26f6, Symfony CVE-2026-133743. Needs bounded patch review; do not
+call security clean or widen intake. Existing Composer version warns outdated;
+external Reports MongoExportRepository namespace PSR-4 warning belongs to M3/M5
+owner, preserved. Two historical test-helper PSR-4 warnings also remain.
+
+Next: owner creates/signs into Resend, obtains restricted sending key and authorized
+sender privately; configure LOCAL .env, run development:mail-check (inspect) then
+--send to sole allowed mailbox and verify receipt. Never commit keys or enable
+hosted delivery under this local-only document. Do not mark institutional gates
+accepted from this file. No account provisioning/role grants/schema changes performed.
+Publication/Docker/restricted-hosted smoke pending below. M3/M5 files,phpunit and
+external handoff appendices remain unstaged. Rollback4fd25be preserves draft schema.
+
 ## Authenticated student form preview verified (16 December 2026)
 
 Owner signed in. Actual hosted4fd25be browser UAT PASS:19 proposed prompts,

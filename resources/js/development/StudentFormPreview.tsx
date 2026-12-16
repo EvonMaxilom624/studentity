@@ -26,7 +26,7 @@ export function StudentFormPreview() {
   return <>
     <p className="eyebrow">CONFIGURATION REVIEW</p><h2>Student form preview</h2>
     <p>This is the proposed initial BSIT form, pending university content and privacy approval.
-      Student answers cannot be entered or saved here. Your existing private draft is separate.</p>
+      The owner has approved local solo testing only, including an address limited to barangay, municipality/city and province. Student answers cannot be entered or saved here. Your existing private draft is separate.</p>
     <div className="draft-field"><label htmlFor="form-scenario">Review a school-history rule</label>
       <select id="form-scenario" value={scenario} onChange={event => setScenario(event.target.value)}>
         {scenarios.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
