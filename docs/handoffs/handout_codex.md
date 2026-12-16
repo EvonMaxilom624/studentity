@@ -25,6 +25,24 @@ login uses provisioned accounts, not public registration/email verification. Rea
 student onboarding and official certificates retain their security/authorization
 gates. No claim that restricted deployment alone completes M1 or later milestones.
 
+## Hosted reviewer draft UAT and repair (16 December 2026)
+
+Owner signed in on live fab98f6. Verified current identity reviewer, actual database
+Connected, empty draft revision0. Saved a clearly labelled review note only in About
+you ->revision1. Entered a review note only in questionnaire Additional note;
+autosave completed ->revision2. Full page reload preserved BOTH exact notes; user
+name/city/preference/goal left empty. Review screen showed both immutable revision
+entries. No fake student records or academic identity/official approvals created.
+
+UAT found checklist incorrectly required name and preference+goal even though all
+reviewer fields are optional. Corrected section saved-state to any nonblank saved
+field; empty sections remain pending, institutional/submission/documents unavailable.
+Added note-only section persistence regression. Also replaced invalid single-byte
+punctuation in the new TSX save-status/history text with ASCII separators; stored
+reviewer UTF-8 data unaffected. Focused access/profile suite18 tests/182 assertions
+passed; TypeScript and Vite106modules passed. Earlier broader46/234 baseline stands.
+Repair deployment pending below; existing live reviewer session remains signed in.
+
 ## Reviewer draft release live (16 December 2026)
 
 Published199b3d8(schema-compatible rollback) and fab98f6(connected workflow).

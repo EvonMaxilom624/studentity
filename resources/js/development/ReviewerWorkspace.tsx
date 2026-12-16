@@ -77,7 +77,7 @@ export function ReviewerWorkspace() {
     const timer = window.setTimeout(() => void save(), 1500);
     return () => window.clearTimeout(timer);
   }, [values, draft?.revision, saving, paused, loading]);
-  if (loading) return <p role="status">Loading your saved workspace…</p>;
+  if (loading) return <p role="status">Loading your saved workspace...</p>;
   if (!draft || !values) return <section className="card"><p role="alert" className="error">{error}</p><button onClick={() => void load()}>Retry loading</button></section>;
   const currentFields = tab === 'profile' || tab === 'questionnaire' ? draft.form.sections[tab] : [];
   const filled = Object.values(values.profile).concat(Object.values(values.questionnaire)).filter(value => value.trim() !== '').length;
@@ -85,7 +85,7 @@ export function ReviewerWorkspace() {
     <nav className="workspace-tabs" aria-label="Workspace sections">{([
       ['identity', 'Identity'], ['profile', 'My profile'], ['questionnaire', 'Questionnaire'], ['review', 'Review draft'], ['requirements', 'Checklist'],
     ] as const).map(([key, label]) => <button className={tab === key ? '' : 'secondary'} key={key} aria-pressed={tab === key} onClick={() => setTab(key)}>{label}</button>)}</nav>
-    <div className="save-state" role="status" aria-live="polite">{saving ? 'Saving draft…' : paused ? 'Saving paused — your edits are kept on this page.' : dirty ? 'Unsaved changes · autosave shortly' : draft.savedAt ? `Saved draft · revision ${draft.revision} · ${new Date(draft.savedAt).toLocaleString()}` : 'No saved draft yet'}</div>
+    <div className="save-state" role="status" aria-live="polite">{saving ? 'Saving draft...' : paused ? 'Saving paused - your edits are kept on this page.' : dirty ? 'Unsaved changes - autosave shortly' : draft.savedAt ? `Saved draft - revision ${draft.revision} - ${new Date(draft.savedAt).toLocaleString()}` : 'No saved draft yet'}</div>
     {error && <div className="error" role="alert"><p>{error}</p>{conflict ? <button disabled={saving} onClick={() => void load()}>Load latest saved version</button> : <button disabled={saving} onClick={() => void save()}>Retry pending save</button>}
       {conflict && <p>Loading replaces your unsaved edits with the saved version.</p>}</div>}
     <section className="card editor-card">
@@ -104,14 +104,14 @@ export function ReviewerWorkspace() {
               : <input id={`${tab}-${field.key}`} maxLength={field.maxLength} value={values[tab][field.key]} onChange={event => edit(tab, field.key, event.target.value)} autoComplete={field.key === 'name' ? 'name' : field.key === 'city' ? 'address-level2' : 'off'}/>}
           </div>)}
           <div className="editor-actions"><button type="button" className="secondary" onClick={() => setTab(tab === 'profile' ? 'identity' : 'profile')}>Previous</button>
-          <button type="submit" disabled={saving || conflict || (!dirty && !pending.current)}>{saving ? 'Saving…' : 'Save draft'}</button>
+          <button type="submit" disabled={saving || conflict || (!dirty && !pending.current)}>{saving ? 'Saving - ' : 'Save draft'}</button>
           <button type="button" className="secondary" onClick={() => setTab(tab === 'profile' ? 'questionnaire' : 'review')}>Next</button></div>
         </form></>
       : tab === 'review' ? <><p className="eyebrow">DRAFT REVIEW</p><h2>Review your answers</h2><p>{filled} of 6 optional fields filled.</p>
         {(['profile', 'questionnaire'] as const).map(section => <div key={section}><h3>{section === 'profile' ? 'Profile' : 'Questionnaire'}</h3><dl className="review-values">{draft.form.sections[section].map(field => <div key={field.key}><dt>{field.label}</dt><dd>{field.options?.find(option => option.value === values[section][field.key])?.label ?? (values[section][field.key] || 'Not provided')}</dd></div>)}</dl></div>)}
         <p className="muted">This is a saved draft. Official student submission and acknowledgment require an approved university form.</p>
         <button disabled={saving || conflict || (!dirty && !pending.current)} onClick={() => void save()}>Save draft</button>
-        <h3>Saved revision history</h3>{history.revisions.length ? <ol className="revision-history">{history.revisions.map(row => <li key={row.revision}>Revision {row.revision} · {new Date(row.savedAt).toLocaleString()}</li>)}</ol> : <p>No saved revisions yet.</p>}</>
+        <h3>Saved revision history</h3>{history.revisions.length ? <ol className="revision-history">{history.revisions.map(row => <li key={row.revision}>Revision {row.revision} - {new Date(row.savedAt).toLocaleString()}</li>)}</ol> : <p>No saved revisions yet.</p>}</>
       : <><p className="eyebrow">SAVED PROGRESS</p><h2>Requirements checklist</h2><ul className="requirements-list">{draft.requirements.map(item => <li key={item.id}><span>{item.label}</span><strong className={`requirement-${item.state}`}>{item.state === 'saved' ? 'Saved draft' : item.state === 'pending' ? 'Pending' : 'Unavailable'}</strong></li>)}</ul>
         <p className="muted">Draft progress does not establish verified identity, document acceptance or certificate eligibility.</p></>}
     </section>

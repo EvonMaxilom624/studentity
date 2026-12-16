@@ -111,8 +111,8 @@ final class ReviewerDraftStore
             'state' => 'draft', 'formVersion' => ReviewerDraftForm::VERSION, 'form' => ReviewerDraftForm::definition(), ...$data,
             'requirements' => [
                 ['id' => 'identity', 'label' => 'Institutional identity', 'state' => 'unavailable'],
-                ['id' => 'profile', 'label' => 'Profile draft', 'state' => ($data['profile']['name'] !== '') ? 'saved' : 'pending'],
-                ['id' => 'questionnaire', 'label' => 'Questionnaire draft', 'state' => ($data['questionnaire']['preference'] !== '' && $data['questionnaire']['goal'] !== '') ? 'saved' : 'pending'],
+                ['id' => 'profile', 'label' => 'Profile draft', 'state' => count(array_filter($data['profile'], static fn (string $value): bool => trim($value) !== '')) > 0 ? 'saved' : 'pending'],
+                ['id' => 'questionnaire', 'label' => 'Questionnaire draft', 'state' => count(array_filter($data['questionnaire'], static fn (string $value): bool => trim($value) !== '')) > 0 ? 'saved' : 'pending'],
                 ['id' => 'submission', 'label' => 'Official submission', 'state' => 'unavailable'],
                 ['id' => 'documents', 'label' => 'Document requirements', 'state' => 'unavailable'],
             ]];

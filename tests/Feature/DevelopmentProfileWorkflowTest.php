@@ -213,6 +213,18 @@ final class DevelopmentProfileWorkflowTest extends TestCase
         }
     }
 
+    public function test_optional_note_only_sections_are_saved_without_inventing_required_fields(): void
+    {
+        $this->login();
+        $data = $this->draft();
+        $data['profile'] = ['name' => '', 'city' => '', 'about' => 'Reviewer workflow check'];
+        $data['questionnaire'] = ['preference' => '', 'goal' => '', 'note' => 'Reviewer persistence check'];
+        $this->callBrowser('PUT', '/api/v1/development/workspace', $data + ['_token' => $this->token()])->assertOk()
+            ->assertJsonPath('requirements.1.state', 'saved')->assertJsonPath('requirements.2.state', 'saved')
+            ->assertJsonPath('requirements.0.state', 'unavailable')->assertJsonPath('requirements.3.state', 'unavailable');
+        $this->callBrowser('GET', '/api/v1/development/workspace')->assertOk()->assertJsonPath('requirements.1.state', 'saved')->assertJsonPath('requirements.2.state', 'saved');
+    }
+
     protected function tearDown(): void
     {
         try {
