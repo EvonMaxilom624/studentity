@@ -25,6 +25,25 @@ login uses provisioned accounts, not public registration/email verification. Rea
 student onboarding and official certificates retain their security/authorization
 gates. No claim that restricted deployment alone completes M1 or later milestones.
 
+## Reviewer draft release live (16 December 2026)
+
+Published199b3d8(schema-compatible rollback) and fab98f6(connected workflow).
+Exact committed fab98f6 Docker build passed using git archive to exclude external
+untracked work; image manifest7d82ae045bb5bebb773c18e8e58d27b33d2d33b5e0ba6b6f10f998e2571591c5.
+Docker engine was stopped; started existing Docker Desktop, no runtime/dependency
+change. Specific-commit Render deploy dep-dcgteh2vcj2c7394adm0 succeeded/live at
+https://studentity.onrender.com/. Atlas startup metadata verified, no init failure.
+
+Live smoke passed: health/root200; identity/workspace/history anonymous401;
+PUT workspace withoutCSRF419; official submit404; production development JS200.
+Hosted authenticated draft save/reload/browser UAT pending OWNER SIGN-IN. Existing
+reviewer account/password unchanged; bootstrap secrets remain removed. Prepared
+email on live login. Do not claim actual hosted draft writes until verified.
+Final local focused result46 tests/234 assertions; TypeScript/Vite106modules passed.
+M3/M5 work and their handoff additions remain uncommitted/untouched; no full suite
+rerun or official student intake/acceptance claim. Roll back only to199b3d8 or newer
+schema-compatible code after collection creation, preserving encrypted revisions.
+
 ## Connected reviewer draft workflow (16 December 2026)
 
 Owner approved LIMITED REVIEWER-OWNED draft fields: name/city/about and learning
