@@ -25,6 +25,20 @@ login uses provisioned accounts, not public registration/email verification. Rea
 student onboarding and official certificates retain their security/authorization
 gates. No claim that restricted deployment alone completes M1 or later milestones.
 
+## Authenticated student form preview verified (16 December 2026)
+
+Owner signed in. Actual hosted4fd25be browser UAT PASS:19 proposed prompts,
+neither11 required,senior-high-only14,tertiary/vocational-only14,both17. Single
+pathway derives last school; both requires attended-pathway choice. Approval gates
+visible; zero answer textboxes; no student answer entry, activation or save performed.
+Existing saved revision4 and history4/3/2/1 retained. Profile/questionnaire checklist
+Saved draft; institutional identity,official submission,documents Unavailable.
+Browser console error list empty. User remains signed in with Form preview open.
+No application code/schema changes or test rerun needed for browser evidence only.
+M3/M5 and other external working files and appendices preserved unstaged.
+Next: obtain actual field/privacy/notice/calendar approvals and email setup before
+activating student collection; existing reviewer draft workflows remain available.
+
 ## Student form preview deployed (16 December 2026)
 
 Commit4fd25be pushed main and deployed explicitly to Render:
