@@ -25,6 +25,25 @@ login uses provisioned accounts, not public registration/email verification. Rea
 student onboarding and official certificates retain their security/authorization
 gates. No claim that restricted deployment alone completes M1 or later milestones.
 
+## Hosted reviewer workflow verified (16 December 2026)
+
+Repair1166ad3 deployed via dep-dcgti20473hc73cfg04g and is LIVE. After deployment,
+reloaded existing signed-in reviewer session: revision2 retained. Checklist now
+shows Saved draft for both note-only sections, while institutional identity,
+official submission and documents remain Unavailable. Save-status/history separator
+text now readable ASCII; browser console errors empty. Profile and questionnaire
+notes persisted exactly through reload, explicit save and autosave were observed,
+and revision history contains1 and2. No personal name/city/preference/goal invented;
+only labelled reviewer verification notes added. User remains SIGNED IN with app
+open on checklist. No additional hosted writes were required for the repair.
+
+Focused repair verification18 tests/182 assertions plus TypeScript/Vite passed;
+previous broader46/234 suite retained. Official student intake/M1/M2 acceptance
+still gated, no approval implied by own-reviewer draft readiness. M3/M5 working
+files, phpunit change and external canonical-handoff notes preserved/unstaged.
+Next work: approved catalogue/calendar/form and mail-backed onboarding decisions,
+then connect real student scope; preserve current reviewer workflows and history.
+
 ## Hosted reviewer draft UAT and repair (16 December 2026)
 
 Owner signed in on live fab98f6. Verified current identity reviewer, actual database
