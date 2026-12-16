@@ -8,12 +8,12 @@ final class LocalProfileForm
 {
     public const VERSION = 'local-bsit-draft-v1';
 
-    private const SNAPSHOT_HASH = '47ddae706abd79d627b8e23c6eb6439e566edbe5b71d3b2a6e14b153f6926f1a';
+    private const SNAPSHOT_HASH = '8c69ad7868a1147975d5c77ae83bbb52e42bfc26bb8d4c7b8f22933b6b67411e';
 
     public static function definition(): array
     {
         $bytes = file_get_contents(resource_path('forms/local-bsit-v1.json'));
-        if (! hash_equals(self::SNAPSHOT_HASH, hash('sha256', $bytes))) {
+        if (! hash_equals(self::SNAPSHOT_HASH, hash('sha256', str_replace("\r\n", "\n", $bytes)))) {
             throw new \LogicException('Local form snapshot changed; new version review required.');
         }
         $data = json_decode($bytes, true, 32, JSON_THROW_ON_ERROR);
