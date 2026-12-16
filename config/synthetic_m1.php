@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'local_accounts' => (bool) env('SYNTHETIC_M1_LOCAL_ACCOUNTS', false),
     'mfa_key' => env('SYNTHETIC_M1_MFA_KEY'),
     'authentication_key' => env('SYNTHETIC_M1_AUTHENTICATION_KEY'),
     'registration_key' => env('SYNTHETIC_M1_REGISTRATION_KEY'),

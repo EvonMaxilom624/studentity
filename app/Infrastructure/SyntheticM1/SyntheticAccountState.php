@@ -80,6 +80,7 @@ final class SyntheticAccountState
 
     public function checkpoint(AuthorizationContext $context, Session $session): void
     {
+        abort_unless(LocalRoleAccounts::ready($this->database, $context->userId, $session), 401);
         if (! self::emailSafe($this->database, $context->userId, $session)) {
             throw new SecurityStateUnavailable('Recovered email checkpoint mismatch.');
         }

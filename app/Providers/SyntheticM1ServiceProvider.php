@@ -7,6 +7,8 @@ namespace App\Providers;
 use App\Domain\Identifiers\SystemIdIssuer;
 use App\Domain\Security\SecurityStateAuthority;
 use App\Infrastructure\SyntheticM1\InitializeSyntheticM1;
+use App\Infrastructure\SyntheticM1\LocalRoleAccounts;
+use App\Infrastructure\SyntheticM1\ProvisionLocalRoleAccounts;
 use App\Infrastructure\SyntheticM1\SyntheticAuthority;
 use App\Infrastructure\SyntheticM1\SyntheticCredentialProvider;
 use App\Infrastructure\SyntheticM1\SyntheticRuntime;
@@ -36,14 +38,14 @@ final class SyntheticM1ServiceProvider extends ServiceProvider
         config(['database.connections.mongodb.database' => config('synthetic_m1.database'),
             'database.connections.mongodb.dsn' => config('synthetic_m1.uri'),
             'auth.providers.users.driver' => 'synthetic-m1', 'session.driver' => 'array',
-            'session.cookie' => 'studentity_synthetic_m1', 'session.serialization' => 'json']);
+            'session.cookie' => LocalRoleAccounts::enabled() && $this->app->environment('local') ? 'studentity_local_roles' : 'studentity_synthetic_m1', 'session.serialization' => 'json']);
         if (SyntheticRuntime::hosted()) {
             config(['session.secure' => true, 'session.http_only' => true, 'session.same_site' => 'lax']);
         }
         $this->app->bind(SystemIdIssuer::class, fn ($app) => new SyntheticSystemIdIssuer($app['db']->connection('mongodb')->getDatabase()));
         $this->app->singleton(SyntheticAuthority::class, fn () => new SyntheticAuthority((new Client(config('synthetic_m1.uri')))->selectDatabase(config('synthetic_m1.authority'))));
         $this->app->bind(SecurityStateAuthority::class, fn ($app) => $app->make(SyntheticAuthority::class));
-        $this->app->bind(StartSession::class, fn ($app) => request()->is('api/v1/*', 'sanctum/csrf-cookie')
+        $this->app->bind(StartSession::class, fn ($app) => (request()->is('api/v1/*', 'sanctum/csrf-cookie') || (LocalRoleAccounts::enabled() && request()->is('/', 'synthetic/m1')))
             ? new SyntheticSessionStart($app->make(SessionManager::class), (new Client(config('synthetic_m1.uri')))->selectDatabase(config('synthetic_m1.sessions')), $app['encrypter'], fn () => bin2hex(random_bytes(20)))
             : new StartSession($app->make(SessionManager::class)));
     }
@@ -53,7 +55,7 @@ final class SyntheticM1ServiceProvider extends ServiceProvider
         if (config('synthetic_m1.enabled') !== true) {
             return;
         }
-        $this->commands([InitializeSyntheticM1::class]);
+        $this->commands([InitializeSyntheticM1::class, ProvisionLocalRoleAccounts::class]);
         Auth::provider('synthetic-m1', fn ($app) => new SyntheticCredentialProvider($app['hash'], AuthenticatedUser::class));
         Route::middleware('web')->group(base_path('routes/synthetic-m1.php'));
     }

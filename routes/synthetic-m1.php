@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Middleware\EnforceCurrentAuthorization;
+use App\Infrastructure\SyntheticM1\LocalFirstPasswordController;
+use App\Infrastructure\SyntheticM1\LocalRoleAccounts;
+use App\Infrastructure\SyntheticM1\RequireLocalRoleAccounts;
 use App\Infrastructure\SyntheticM1\RequireSyntheticRuntime;
 use App\Infrastructure\SyntheticM1\ResolveSelf;
 use App\Infrastructure\SyntheticM1\SyntheticAuthChallengeController;
@@ -15,6 +18,11 @@ use App\Infrastructure\SyntheticM1\SyntheticStaffController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('api/v1')->middleware(RequireSyntheticRuntime::class)->group(function (): void {
+    Route::get('/local-test/config', function () {
+        return response()->json(['scope' => 'local-test-only', 'roles' => array_map(fn ($role) => ['role' => $role, 'alias' => LocalRoleAccounts::alias($role)], array_keys(LocalRoleAccounts::ROLES))])->header('Cache-Control', 'no-store');
+    })->middleware(RequireLocalRoleAccounts::class);
+    Route::post('/local-test/first-password', LocalFirstPasswordController::class)
+        ->middleware(RequireLocalRoleAccounts::class);
     Route::post('/auth/lost-email-recovery-reconciliations', [SyntheticRecoveryReconciliationController::class, 'lostEmail']);
     Route::post('/auth/privileged-recovery-reconciliations', [SyntheticRecoveryReconciliationController::class, 'privileged']);
     Route::post('/identity/recovery-cases/{caseId}/email-challenges', [SyntheticRecoveryController::class, 'startEmail'])->middleware('auth:sanctum');

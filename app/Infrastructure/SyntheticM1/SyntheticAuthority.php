@@ -39,7 +39,7 @@ final class SyntheticAuthority implements SecurityStateAuthority
 
         $checkpoint = $this->database->selectCollection('accounts')->findOne(['_id' => $userId]);
 
-        $credentialsSafe = $checkpoint !== null && hash_equals($checkpoint['credential_fingerprint'] ?? '', SyntheticAccountState::credentialFingerprint(new Database($this->database->getManager(), 'studentity_synthetic_m1_security'), $userId));
+        $credentialsSafe = LocalRoleAccounts::ready(new Database($this->database->getManager(), 'studentity_synthetic_m1_security'), $userId) && $checkpoint !== null && hash_equals($checkpoint['credential_fingerprint'] ?? '', SyntheticAccountState::credentialFingerprint(new Database($this->database->getManager(), 'studentity_synthetic_m1_security'), $userId));
         $mfaInvalid = ! SyntheticAccountState::emailSafe(new Database($this->database->getManager(), 'studentity_synthetic_m1_security'), $userId);
         if ($row !== null) {
             $security = new Database($this->database->getManager(), 'studentity_synthetic_m1_security');

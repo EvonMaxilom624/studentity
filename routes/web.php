@@ -1,5 +1,6 @@
 <?php
 
+use App\Infrastructure\SyntheticM1\LocalRoleAccounts;
 use Illuminate\Support\Facades\Route;
 
 // M0: safe, synthetic-only foundation endpoints. NO authentication, student, documents,
@@ -10,7 +11,7 @@ Route::get('/m0/health', fn () => response()->json([
     'mode' => 'synthetic-only',
 ]))->name('m0.health');
 
-Route::get('/', fn () => view(config('development.enabled') === true ? 'development-app' : (config('synthetic_demo.enabled') === true ? 'student-demo' : 'studentity-m0')));
+Route::get('/', fn () => view(config('development.enabled') === true ? 'development-app' : (LocalRoleAccounts::enabled() ? 'studentity-m1' : (config('synthetic_demo.enabled') === true ? 'student-demo' : 'studentity-m0'))));
 Route::view('/preview', 'studentity-m0');
 
 // M1: synthetic auth & identity console (IAM-01â€¦IAM-05). Only mounts when the synthetic

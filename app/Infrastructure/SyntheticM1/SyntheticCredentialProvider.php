@@ -20,6 +20,10 @@ final class SyntheticCredentialProvider extends EloquentUserProvider
         $alias = trim($alias);
         $db = app('db')->connection('mongodb')->getDatabase();
         $ids = [];
+        $localId = LocalRoleAccounts::aliasId($db, strtolower($alias));
+        if ($localId !== null) {
+            $ids[$localId] = true;
+        }
         $studentOnly = false;
         foreach ($db->selectCollection('user_emails')->find([
             'email_normalized' => strtolower($alias), 'is_current' => true,
@@ -71,7 +75,7 @@ final class SyntheticCredentialProvider extends EloquentUserProvider
         $checkpoint = (new Database($database->getManager(), 'studentity_synthetic_m1_authority'))->selectCollection('accounts')->findOne(['_id' => (string) $user->getAuthIdentifier()]);
         $currentCredential = SyntheticAccountState::emailSafe($database, (string) $user->getAuthIdentifier()) && $checkpoint && hash_equals($checkpoint['credential_fingerprint'] ?? '', SyntheticAccountState::fingerprint($rows));
 
-        return $user instanceof AuthenticatedUser && $user->exists && $validHash && $validPassword && $matches && $currentCredential;
+        return $user instanceof AuthenticatedUser && $user->exists && $validHash && $validPassword && $matches && $currentCredential && LocalRoleAccounts::ready($database, (string) $user->getAuthIdentifier());
     }
 
     public function rehashPasswordIfRequired(Authenticatable $user, #[\SensitiveParameter] array $credentials, bool $force = false) {}

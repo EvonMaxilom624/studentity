@@ -190,7 +190,9 @@ function csrfHttp(): AxiosInstance {
  * middleware, so the browser stores it and axios replays it as `X-XSRF-TOKEN`.
  */
 export async function bootstrapCsrf(http: AxiosInstance = csrfHttp()): Promise<void> {
-    const response = await http.get(CSRF_PATH, { headers: { Accept: PROBLEM_JSON } });
+    let response;
+    try { response = await http.get(CSRF_PATH, { headers: { Accept: PROBLEM_JSON } }); }
+    catch (error) { throw error instanceof AxiosError ? toProblem(error) : error; }
     if (response.status !== 204) {
         throw {
             status: response.status,

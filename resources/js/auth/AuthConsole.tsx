@@ -25,6 +25,7 @@ import {
 } from './api';
 import { describeProblem, isProblemError, type Problem } from './transport';
 import './auth-console.css';
+import { LocalFirstLogin } from './LocalFirstLogin';
 
 type Values = Record<string, string>;
 type Held = Record<string, string>;
@@ -280,16 +281,17 @@ function Panel(props: PanelProps): ReactElement {
                 <div className="m1-result m1-ok" role="status">
                     {(() => {
                         const { shown, hidden } = maskSecrets(result);
+                        const display = revealed ? result : shown;
 
                         return (
                             <>
                                 <strong>Response</strong>
-                                {hidden.length > 0 && !revealed ? (
-                                    <button type="button" className="m1-ghost" onClick={() => setRevealed(true)}>
-                                        Reveal {hidden.join(' and ')} once
+                                {hidden.length > 0 ? (
+                                    <button type="button" className="m1-ghost" onClick={() => setRevealed(current => !current)}>
+                                        {revealed ? 'Hide' : 'Reveal'} {hidden.join(' and ')}
                                     </button>
                                 ) : null}
-                                <pre>{typeof shown === 'string' ? shown : JSON.stringify(shown, null, 2)}</pre>
+                                <pre>{typeof display === 'string' ? display : JSON.stringify(display, null, 2)}</pre>
                             </>
                         );
                     })()}
@@ -308,6 +310,7 @@ export interface AuthConsoleProps {
 export default function AuthConsole({ api }: AuthConsoleProps): ReactElement {
     const service = useMemo(() => api ?? new SyntheticM1Api(), [api]);
     const [profile, setProfile] = useState<SelfProfile | null>(null);
+    const [mfaSession, setMfaSession] = useState(false);
     const [availability, setAvailability] = useState<'unknown' | 'live' | 'signed-out' | 'offline'>('unknown');
     const [status, setStatus] = useState('Bootstrapping the synthetic session and CSRF cookie…');
     const [held, setHeld] = useState<Held>({});
@@ -316,6 +319,7 @@ export default function AuthConsole({ api }: AuthConsoleProps): ReactElement {
     const refresh = useCallback(async (): Promise<void> => {
         try {
             setProfile(await service.me());
+            setMfaSession(false);
             setAvailability('live');
             setStatus('Session active on the synthetic runtime.');
         } catch (error) {
@@ -325,11 +329,20 @@ export default function AuthConsole({ api }: AuthConsoleProps): ReactElement {
 
                 return;
             }
-            if (error.status === 401) {
+            if (error.status === 403) {
+                // A denied /me never grants staff access. Enable only the MFA
+                // controls; their backend rechecks the actual session/permit.
+                setProfile(null);
+                setMfaSession(true);
+                setAvailability('signed-out');
+                setStatus('Account access is pending or denied. Complete MFA enrollment or verification below; other protected actions remain unavailable.');
+            } else if (error.status === 401) {
+                setMfaSession(false);
                 setProfile(null);
                 setAvailability('signed-out');
                 setStatus('Runtime reachable; this browser has no session yet.');
             } else if (error.status === 404) {
+                setMfaSession(false);
                 setProfile(null);
                 setAvailability('offline');
                 setStatus('404 from /api/v1: the synthetic overlay is off, or this origin is not the loopback host.');
@@ -389,7 +402,7 @@ export default function AuthConsole({ api }: AuthConsoleProps): ReactElement {
                     <button type="button" onClick={() => void refresh()}>Refresh session</button>
                     <button
                         type="button"
-                        disabled={!signedIn}
+                        disabled={!signedIn && !mfaSession}
                         onClick={async () => {
                             try {
                                 await service.logout();
@@ -404,6 +417,7 @@ export default function AuthConsole({ api }: AuthConsoleProps): ReactElement {
                 </div>
             </header>
 
+            <LocalFirstLogin />
             {availability === 'offline' ? (
                 <div className="m1-blocked">
                     <h3>Console inert</h3>
@@ -563,7 +577,7 @@ export default function AuthConsole({ api }: AuthConsoleProps): ReactElement {
                         id="mfa-start"
                         title="IAM-04 · Start MFA enrollment"
                         endpoint="POST /api/v1/me/mfa-enrollments"
-                        gate={signedIn ? undefined : 'session'}
+                        gate={signedIn || mfaSession ? undefined : 'session'}
                         purpose="Returns the enrollment id plus a provisioning URI carrying the TOTP seed. Needs an open bootstrap permit (403 without one) and no existing credential (409 with one)."
                         fields={[{ name: 'password', label: 'Current password', kind: 'password' }]}
                         publish={(response): Held => ((response as MfaEnrollmentStart)?.challengeId
@@ -577,7 +591,7 @@ export default function AuthConsole({ api }: AuthConsoleProps): ReactElement {
                         id="mfa-confirm"
                         title="IAM-04 · Confirm MFA enrollment"
                         endpoint="POST /api/v1/me/mfa-enrollments/{id}/confirm"
-                        gate={signedIn ? undefined : 'session'}
+                        gate={signedIn || mfaSession ? undefined : 'session'}
                         purpose="Confirms the pending enrollment with a 6-digit authenticator code and rotates the session. The body carries oneTimeCode only; the id travels in the path."
                         fields={[
                             { name: 'enrollmentId', label: 'Enrollment ID', help: 'Prefilled from the enrollment start response.' },
@@ -595,7 +609,7 @@ export default function AuthConsole({ api }: AuthConsoleProps): ReactElement {
                         id="mfa-verify"
                         title="IAM-04 · Verify MFA"
                         endpoint="POST /api/v1/auth/sessions/mfa-verifications"
-                        gate={signedIn ? undefined : 'session'}
+                        gate={signedIn || mfaSession ? undefined : 'session'}
                         purpose="Completes a sign-in that reported mfaPending. The challenge id is optional and must match the pinned credential when supplied."
                         fields={[
                             { name: 'oneTimeCode', label: 'Authenticator code', placeholder: '6 digits' },
@@ -777,7 +791,7 @@ export default function AuthConsole({ api }: AuthConsoleProps): ReactElement {
 
             <footer className="m1-foot">
                 <p>
-                    Cookie-only Sanctum SPA transport: session cookie <code>studentity_synthetic_m1</code>, CSRF replayed as
+                    Cookie-only Sanctum SPA transport with the current runtime session cookie. CSRF replayed as
                     {' '}<code>X-XSRF-TOKEN</code> from the encrypted cookie, one renew-and-replay on 419, no bearer token and no
                     synthesized <code>_token</code>. Request bodies carry exactly the allow-listed keys, and every response is
                     treated as uncacheable per <code>Cache-Control: no-store</code>.

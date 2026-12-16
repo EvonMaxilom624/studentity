@@ -59,12 +59,11 @@ final class SyntheticM1StaffTest extends SyntheticM1TestCase
     private function staff(string $kind = 'system_admin', bool $permit = true): void
     {
         $this->db->selectCollection('users')->updateOne(['_id' => $this->id], ['$set' => ['kind' => $kind], '$unset' => ['system_id' => '']]);
-        // Deactivate any existing system_admin grant to avoid unique index conflicts in parallel test runs
-        if ($kind === 'system_admin') {
-            $this->db->selectCollection('role_grants')->updateMany(
-                ['user_id' => ['$ne' => $this->id], 'role_name' => 'system_admin', 'is_active' => true],
-                ['$set' => ['is_active' => false, 'revoked_at' => new UTCDateTime]]
-            );
+        // A fixture may never revoke another account to satisfy the single-admin index.
+        if ($kind === 'system_admin' && $this->db->selectCollection('role_grants')->countDocuments(
+            ['user_id' => ['$ne' => $this->id], 'role_name' => 'system_admin', 'is_active' => true]
+        )) {
+            $this->markTestSkipped('Existing active administrator preserved; use an isolated fixture database for admin coverage.');
         }
         $permissions = $kind === 'system_admin' ? ['account.read' => true, 'admin.invite' => true, 'admin.revoke' => true] : ['account.read' => true, 'student.read' => true, 'identity.review' => true];
         $set = ['role_name' => $kind, 'permission_set' => (object) $permissions, 'is_active' => true];

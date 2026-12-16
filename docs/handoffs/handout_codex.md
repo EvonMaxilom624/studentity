@@ -25,6 +25,68 @@ login uses provisioned accounts, not public registration/email verification. Rea
 student onboarding and official certificates retain their security/authorization
 gates. No claim that restricted deployment alone completes M1 or later milestones.
 
+## Local role accounts and first password setup (17 December 2026)
+
+Owner authorized local developer-controlled admin/coordinator/student accounts.
+Immutable local-only approval source: ../Documentations/
+Studentity_Student_Configuration_Approval.md, SHA256
+9a15bded793763a6494afa9ce634bdd95202dafa69fe583d382f8b255f2465ac.
+No institutional appointments, verified email aliases, official System IDs or
+student records created. Render local-account flag remains FALSE; production,
+hosted composition, nonloopback and wrong-origin requests are denied.
+
+Implemented LocalRoleAccounts metadata + transactional LocalRoleAccountService,
+console studentity:local-accounts and mandatory first-password HTTP/UI setup.
+Three owner-local-v1 accounts CREATED PENDING on loopback rs0 only:
+admin@studentity.test,coordinator@studentity.test,student@studentity.test.
+Unrevealed random temporary hashes were used for initial enrollment. No real
+password has been chosen for these accounts. Use the hidden console prompts:
+.\scripts\start-local-identity.ps1 -PreparePasswords -NoServe -Port 8001
+Then open http://127.0.0.1:8001/, replace each temporary password with a different
+16-72-byte permanent password and sign in. Admin/coordinator then start MFA
+enrollment, reveal/import the provisioning URI into an authenticator and confirm
+a current six-digit code. Later staff logins require MFA verification. No mail is
+sent to .test aliases. Complete initial MFA within24h; expiry needs reviewed
+recovery, not an automatic permit renewal or configured-account reset.
+
+Existing owner workspace on port8000 left running. Local identity server started
+separately on port8001. Restart with start-local-identity.ps1 -Port8001 when needed;
+stop its own process before restarting. Switching to start-local-workspace.ps1
+returns to existing reviewer/profile mode without deleting identity accounts.
+Role-based profile/portrait/submission adapters remain NEXT; the full-profile
+reviewer draft mode is not yet wired to these M1 local-role sessions.
+
+Temporary credentials cannot sign in normally. Setup is anonymous+CSRF protected,
+closed-body validated, throttled5/min/IP, expires24h and consumes one pending
+credential atomically. Credential history retained, epoch/pins updated, sessions
+revoked; same password, replay, stale/disabled/revoked/held/missing-authority
+accounts fail closed. Rerun provisioning never resets configured identities or
+reactivates grants. Unique active-admin index preserved. Coordinator/student
+share an isolated test program UUID, not an approved academic catalogue.
+Two additive strict authority collections:local_test_accounts_v1 and
+local_test_account_controls_v1; no accepted M0 or hosted schema changes.
+
+Review fixed HTML validation flashing of temporaryPassword, authority recovery
+hold checks and HTML/API session mismatch. Local mode uses separate
+studentity_local_roles cookie and encrypted Mongo session transport on both HTML
+entry and API. Browser confirmed first-password form and all aliases visible.
+A403 /me enables only MFA controls/signout; it grants no staff privileges.
+StaffTest/IdentityTest previously revoked foreign active-admin grants in fixture
+helpers. Replaced with safe skips, preserving actual owner accounts.
+Other legacy admin suites may conflict with the unique index; do not deactivate
+owner accounts or weaken uniqueness to make broad suites pass.
+
+Focused evidence:72tests519assertions PASS before owner provisioning, including
+admin+coordinator TOTP and real two-process setup race. Final focused rerun after
+owner creation:71passed489assertions,2safe skips (existing owner admin preserved).
+Added HTML-entry/session test and reran race/runtime subset:4passed19assertions.
+Legacy StaffTest single fixture now safely skips rather than revoking the owner.
+TypeScript PASS; all4 configured Vite entries PASS(108modules); launcher syntax
+PASS; root/health/config200 and local CSRF204. Protected UserKind/M0 test unchanged.
+No owner password/setup/login or MFA UAT completed; owner must enter passwords
+personally. Existing M3/M5/phpunit/quarantine/handoff appendix work preserved.
+M1 institutional acceptance remains pending; this is local authorized testing.
+
 ## Local full-profile release published (16 December 2026)
 
 Commits a71a8a7(reuse),975df55(local feature),c1cf2a1(portable snapshot digest)

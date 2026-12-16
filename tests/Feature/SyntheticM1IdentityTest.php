@@ -72,12 +72,11 @@ final class SyntheticM1IdentityTest extends SyntheticM1TestCase
     private function actor(string $kind = 'coordinator', ?string $program = null): void
     {
         $this->db->selectCollection('users')->updateOne(['_id' => $this->id], ['$set' => ['kind' => $kind], '$unset' => ['system_id' => '']]);
-        // Deactivate any existing system_admin grant to avoid unique index conflicts in parallel test runs
-        if ($kind === 'system_admin') {
-            $this->db->selectCollection('role_grants')->updateMany(
-                ['user_id' => ['$ne' => $this->id], 'role_name' => 'system_admin', 'is_active' => true],
-                ['$set' => ['is_active' => false, 'revoked_at' => new UTCDateTime]]
-            );
+        // A fixture may never revoke another account to satisfy the single-admin index.
+        if ($kind === 'system_admin' && $this->db->selectCollection('role_grants')->countDocuments(
+            ['user_id' => ['$ne' => $this->id], 'role_name' => 'system_admin', 'is_active' => true]
+        )) {
+            $this->markTestSkipped('Existing active administrator preserved; use an isolated fixture database for admin coverage.');
         }
         $set = ['role_name' => $kind, 'permission_set' => (object) ['account.read' => true, 'student.read' => true, 'identity.review' => true, 'admin.duplicates' => true], 'is_active' => true];
         if ($kind === 'coordinator') {
